@@ -4191,7 +4191,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
    */
   async toMessage(options={}) {
     const messageData = await this._prepareMessage(options);
-    return ChatMessage.create(messageData, options);
+    return ChatMessage.create(messageData, {chatBubble: false, ...options});
   }
 
   /* -------------------------------------------- */
