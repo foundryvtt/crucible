@@ -2360,10 +2360,14 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
    * action-scoped constraints, and statuses applied by earlier events - and the realized change is written back so the
    * recorded stream is exact and reverses accurately.
    * Resolving again treats the realized deltas as intended, re-resolving them against each actor's current state.
+   * @param {object} [options]
+   * @param {boolean} [options.dryRun=false]  Simulate without recording realized deltas or marking the stream resolved
+   * @returns {Promise<Map<CrucibleActor, CrucibleActor>>}  The simulated end state of each affected actor
    */
-  async resolveEventStream() {
-    await this.#simulateEventStream({record: true});
-    this.#eventStreamResolved = true;
+  async resolveEventStream({dryRun=false}={}) {
+    const outcomes = await this.#simulateEventStream({record: !dryRun});
+    if ( !dryRun ) this.#eventStreamResolved = true;
+    return outcomes;
   }
 
   /* -------------------------------------------- */

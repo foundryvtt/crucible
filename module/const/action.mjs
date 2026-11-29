@@ -1027,39 +1027,26 @@ export const TAGS = {
     configure() {
       this.target.isAttack = false; // An environmental hazard is not an attack made by a creature
     },
-    postActivate() {
-      if ( this.tags.has("severe") ) return; // Severe damage is already dealt to reserve pools
-
-      // Sum the total damage dealt to each resource pool
-      const totals = new Map();
-      for ( const event of this.events ) {
-        const damage = event.roll?.data.damage;
-        if ( event.negated || !event.roll?.hasDamage || damage.restoration ) continue;
-        if ( !event.target?.system?.usesReserveResources ) continue;
-        const cfg = RESOURCES[damage.resource];
-        const reserve = (cfg?.type === "active") ? cfg.sibling : null;
-        if ( !reserve ) continue;
-        const key = `${event.target.uuid}.${reserve}`;
-        const entry = totals.get(key) ?? {damage: 0, damageType: damage.type, resource: damage.resource, reserve};
-        entry.damage += damage.total;
-        entry.event = event;
-        totals.set(key, entry);
-      }
-
-      // Each full increment of damage the active pool absorbs also inflicts one Wound or Madness; damage beyond the
-      // pool already overflows into the reserve
-      const rate = TAGS.hazard.woundRate;
-      for ( const {damage, damageType, event, resource, reserve} of totals.values() ) {
-        const absorbed = Math.min(damage, event.target.system.resources[resource].value);
-        const delta = Math.floor(absorbed / rate);
-        if ( delta > 0 ) event.resources.push({resource: reserve, delta, damageType});
-      }
-    },
     async roll(target) {
       const n = this.target.multiple ?? 1;
       for ( let i = 0; i < n; i++ ) {
         const roll = await target.receiveAttack(this);
         this.recordEvent({type: "strike", target, roll});
+      }
+    },
+    async confirm(reverse) {
+      if ( reverse || this.tags.has("severe") ) return; // Severe damage is already dealt to reserve pools
+      const outcomes = await this.resolveEventStream({dryRun: true});
+      const rate = TAGS.hazard.woundRate;
+      const damageType = this.usage.damageType;
+      for ( const [target, outcome] of outcomes ) {
+        if ( !target.system.usesReserveResources ) continue;
+        for ( const {id, type, sibling} of Object.values(RESOURCES) ) {
+          if ( (type !== "active") || !sibling ) continue;
+          const loss = target.system.resources[id].value - outcome.system.resources[id].value;
+          const delta = Math.floor(loss / rate);
+          if ( delta > 0 ) this.recordEvent({type: "other", target, resources: [{resource: sibling, delta, damageType}]});
+        }
       }
     }
   },
