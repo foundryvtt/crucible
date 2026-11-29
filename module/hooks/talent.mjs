@@ -2026,9 +2026,10 @@ HOOKS.noxiousStrikes00 = {
 /* -------------------------------------------- */
 
 HOOKS.safecracker00000 = {
-  useAction(item, action) {
-    if ( (action.id !== "interact") || !action.tags.has("stealth") ) return;
-    action.usage.boons[item.id] = {label: item.name, number: 1};
+  prepareAction(item, action) {
+    if ( action.id !== "bypassLock" ) return;
+    if ( action.tags.has("stealth") ) action.usage.boons[item.id] = {label: item.name, number: 2};
+    else delete action.usage.boons[item.id];
   }
 };
 

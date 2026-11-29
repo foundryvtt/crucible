@@ -5,5 +5,9 @@
     {{formGroup weaponChoice.field value=weaponChoice.value valueAttr="id" disabled=weaponChoice.disabled}}
     {{/if}}
 
+    {{#each additionalChoices as |choice|}}
+    {{formGroup choice.field value=choice.value valueAttr="id"}}
+    {{/each}}
+
     {{> "systems/crucible/templates/dice/partials/action-use-footer.hbs"}}
 </form>

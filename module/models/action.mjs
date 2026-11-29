@@ -40,6 +40,15 @@ import {resolveReferences} from "../enrichers.mjs";
  */
 
 /**
+ * @typedef ActionChoice
+ * @property {string} name                                  The name of this choice
+ * @property {string} label                                 The label to show for this choice in the action use dialog
+ * @property {string} value                                 The current value of this choice
+ * @property {{id: string, label: string} & object} choices The possible ChoiceInputConfig choices for this choice
+ * @property {string} [hint]                                The hint to show for this choice in the action use dialog
+ */
+
+/**
  * @typedef ActionUsage
  * @property {object} actorStatus           Actor status updates applied when the action is confirmed
  * @property {object} actorUpdates          Other non-status actor data updates applied when this action is confirmed
@@ -55,6 +64,7 @@ import {resolveReferences} from "../enrichers.mjs";
  * @property {ActionRegionUsage} region     Overrides applied to a RegionDocument placed by this action
  * @property {ActionRestUsage} rest         Configuration for an action used as part of a Rest
  * @property {boolean} restoration          Default {@link AttackRollData#restoration} seeding this action's rolls
+ * @property {ActionChoice[]} [additionalChoices] Additional choices selectable via dropdown in the action use dialog
  * @property {boolean} [allowFlanking]      Force flanking boons on or off, overriding the melee-attack default
  * @property {number} [availableHands]      How many hands does the actor this action is on have available?
  * @property {string} [messageMode]         A message visibility mode to apply to the chat message
@@ -1146,6 +1156,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       actorFlags: {},
       actorStatus: {},
       actorUpdates: {},
+      additionalChoices: [],
       bonuses: {ability: 0, skill: 0, enchantment: 0, damageBonus: 0, multiplier: 1, criticalSuccessThreshold: 0},
       boons: {},
       banes: {},
