@@ -6,7 +6,7 @@ system:
   description: >-
     <p>Anticipation leads to decisive action. When you have the highest
     <strong>Initiative</strong> score for a round of combat, you gain
-    @Rule[resource.focus]{+1 Focus}.</p><p></p>
+    @Rule[resource.focus]{+1 Focus}.</p>
   keywords:
     - initiative
     - resource.focus

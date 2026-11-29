@@ -565,6 +565,14 @@ export const INFLECTIONS = {
       focus: 1
     }
   },
+  reach: {
+    id: "reach",
+    name: "SPELL.INFLECTIONS.Reach",
+    cost: {
+      action: 1,
+      focus: 1
+    }
+  },
   react: {
     id: "react",
     name: "SPELL.INFLECTIONS.React",

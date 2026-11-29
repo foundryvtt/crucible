@@ -305,7 +305,8 @@ pages:
         inline]</p><h2 class="divider">Tier 2 Inflections</h2><p>The following
         inflections are available within Tier 2 of the talent tree, from
         character levels
-        7-12.</p><p>@Embed[Compendium.crucible.talent.Item.inflectionReshap
+        7-12.</p><p>@Embed[Compendium.crucible.talent.Item.inflectionreach0
+        inline]</p><p>@Embed[Compendium.crucible.talent.Item.inflectionReshap
         inline]</p>
     video:
       controls: true

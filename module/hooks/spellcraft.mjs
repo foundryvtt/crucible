@@ -133,6 +133,23 @@ HOOKS.life = {
 
 /* -------------------------------------------- */
 
+HOOKS.reach = {
+  prepare() {
+    const region = SYSTEM.ACTION.TARGET_TYPES[this.target.type]?.region;
+
+    // A region anchored to the caster extends half again as far: its size, or a line's length
+    if ( region?.anchor === "self" ) {
+      if ( this.target.size && (region.shape !== "line") ) this.target.size = Math.floor(this.target.size * 1.5);
+      else if ( this.range.maximum ) this.range.maximum = Math.floor(this.range.maximum * 1.5);
+    }
+
+    // Any other spell reaches twice as far
+    else if ( this.range.maximum ) this.range.maximum *= 2;
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.react = {
   initialize() {
     this.tags.add("reaction");

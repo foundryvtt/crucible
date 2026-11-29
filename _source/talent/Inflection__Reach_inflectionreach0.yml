@@ -1,0 +1,38 @@
+folder: mFfsius4gpT45Q2R
+name: 'Inflection: Reach'
+type: talent
+_id: inflectionreach0
+img: icons/magic/light/beam-layered-teal.webp
+system:
+  description: >-
+    <p>Enhance a <strong>Spell</strong> by projecting its power farther at the
+    cost of <strong>1 Action</strong> and <strong>1 Focus</strong>.</p><p>Spells
+    which affect a distant target or region, or which carry you to a distant
+    location, have their range doubled, including any range provided by your
+    weapon. Spells which produce a region anchored to yourself have the distance
+    of that region increased by half.</p>
+  actions: []
+  iconicSpells: 1
+  training: enchanting
+  spellcraft: reach
+  keywords:
+    - playstyle.spellcraft
+    - spell.inflection
+  nodes:
+    - wispre4
+effects: []
+sort: 100000
+ownership:
+  default: 0
+flags: {}
+_stats:
+  compendiumSource: null
+  duplicateSource: null
+  coreVersion: '14.367'
+  systemId: crucible
+  systemVersion: 0.10.2
+  createdTime: null
+  modifiedTime: null
+  lastModifiedBy: null
+  exportSource: null
+_key: '!items!inflectionreach0'
