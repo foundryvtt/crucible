@@ -50,6 +50,16 @@ export default class CrucibleActor extends Actor {
   static #DETAIL_ITEM_TYPES = Object.freeze(["ancestry", "archetype", "background", "taxonomy"]);
 
   /**
+   * A shared transient Environment actor at its default level, created on first use.
+   * @type {CrucibleActor}
+   */
+  static get environment() {
+    return CrucibleActor.#environment ??= CrucibleActor.createEnvironment();
+  }
+
+  static #environment;
+
+  /**
    * The Actions which this Actor has available to use.
    */
   get actions() {
@@ -3763,9 +3773,14 @@ export default class CrucibleActor extends Actor {
     const _id = SYSTEM.TALENT.ENVIRONMENT_TALENT_ID;
     const name = _loc("HAZARD.EnvironmentTalent");
     const talent = {_id, name, type: "talent"};
-    const effect = {_id, name, statuses: ["invulnerable", "limitless"]};
-    const system = (level === undefined) ? {} : {advancement: {level}};
-    return new this({name: _loc("HAZARD.DefaultActor"), type: "adversary", system, items: [talent],
-      effects: [effect]});
+    const effect = {_id, name, statuses: ["invulnerable"]};
+
+    // A flat Taxonomy and Archetype, so every ability starts and scales equally
+    const actorName = _loc("HAZARD.DefaultActor");
+    const abilities = () => Object.fromEntries(Object.keys(SYSTEM.ABILITIES).map(k => [k, 2]));
+    const system = {details: {taxonomy: {name: actorName, abilities: abilities()},
+      archetype: {name: actorName, abilities: abilities()}}};
+    if ( level !== undefined ) system.advancement = {level};
+    return new this({name: actorName, type: "adversary", system, items: [talent], effects: [effect]});
   }
 }

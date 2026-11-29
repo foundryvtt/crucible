@@ -9,7 +9,7 @@ system:
     - spell.spiritual
     - damageType.radiant
   nodes:
-    - wis4d
+    - wis4c
   description: >-
     <p>You do not shed light so much as drive it, a blaze forced upon your foes
     by sheer strength of will until it burns. Your usage of the <strong>Rune of

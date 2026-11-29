@@ -740,7 +740,8 @@ function enrichSpell([match, ownerUUID, spellId]) {
   let spell;
   if ( !spellId.startsWith("spell.") ) spellId = `spell.${spellId}`;
   try {
-    spell = crucible.api.models.CrucibleSpellAction.fromId(spellId, {actor});
+    spell = crucible.api.models.CrucibleSpellAction.fromId(spellId,
+      {actor: actor ?? crucible.api.documents.CrucibleActor.environment});
   } catch(err) {
     return new Text(match);
   }

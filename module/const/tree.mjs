@@ -115,17 +115,17 @@ const TIER_4A = [
   {id: "str4b", abilities: ["strength"], type: "melee", connected: ["str3a", "sig3.strength", "str4a"]},
   {id: "str4c", abilities: ["strength"], type: "ranged", connected: ["sig3.strength", "str3b", "str4b"]},
   {id: "str4d", abilities: ["strength"], type: "attack", connected: ["str3b", "sig3.strength.wisdom", "str4c"]},
-  {id: "wis4a", abilities: ["wisdom"], type: "attack", connected: ["sig3.strength.wisdom", "wis3a"]},
-  {id: "wis4b", abilities: ["wisdom"], type: "heal", connected: ["wis3a", "sig3.wisdom", "wis4a"]},
-  {id: "wis4c", abilities: ["wisdom"], type: "spell", connected: ["sig3.wisdom", "wis3b", "wis4b"]},
+  {id: "wis4a", abilities: ["wisdom"], type: "utility", connected: ["sig3.strength.wisdom", "wis3a"]},
+  {id: "wis4b", abilities: ["wisdom"], type: "skill", connected: ["wis3a", "sig3.wisdom", "wis4a"]},
+  {id: "wis4c", abilities: ["wisdom"], type: "magic", connected: ["sig3.wisdom", "wis3b", "wis4b"]},
   {id: "wis4d", abilities: ["wisdom"], type: "spell", connected: ["wis3b", "sig3.wisdom.presence", "wis4c"]},
-  {id: "pre4a", abilities: ["presence"], type: "attack", connected: ["sig3.wisdom.presence", "pre3a"]},
+  {id: "pre4a", abilities: ["presence"], type: "magic", connected: ["sig3.wisdom.presence", "pre3a"]},
   {id: "pre4b", abilities: ["presence"], type: "ranged", connected: ["pre3a", "sig3.presence", "pre4a"]},
   {id: "pre4c", abilities: ["presence"], type: "skill", connected: ["sig3.presence", "pre3b", "pre4b"]},
   {id: "pre4d", abilities: ["presence"], type: "spell", connected: ["pre3b", "sig3.presence.intellect", "pre4c"]},
   {id: "int4a", abilities: ["intellect"], type: "spell", connected: ["sig3.presence.intellect", "int3a"]},
-  {id: "int4b", abilities: ["intellect"], type: "skill", connected: ["int3a", "sig3.intellect", "int4a"]},
-  {id: "int4c", abilities: ["intellect"], type: "magic", connected: ["sig3.intellect", "int3b", "int4b"]},
+  {id: "int4b", abilities: ["intellect"], type: "magic", connected: ["int3a", "sig3.intellect", "int4a"]},
+  {id: "int4c", abilities: ["intellect"], type: "skill", connected: ["sig3.intellect", "int3b", "int4b"]},
   {id: "int4d", abilities: ["intellect"], type: "utility", connected: ["int3b", "sig3.intellect.dexterity", "int4c"]}
 ];
 

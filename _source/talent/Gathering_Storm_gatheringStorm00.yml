@@ -7,7 +7,7 @@ system:
     - spell.elemental
     - damageType.electricity
   nodes:
-    - wis4d
+    - wis4c
   description: >-
     <p>You understand that a storm is not sudden chaos but a patient, gathering
     force that breaks only when it must. Your usage of the <strong>Rune of

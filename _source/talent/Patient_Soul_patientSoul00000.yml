@@ -10,7 +10,7 @@ system:
     - damageType.void
     - target.rallying
   nodes:
-    - wis4d
+    - wis4c
   description: >-
     <p>Your breadth of experience has taught you that healing wounds to the soul
     cannot be rushed, but requires methodical effort. Your usage of the

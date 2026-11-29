@@ -134,7 +134,8 @@ export default class CrucibleTooltipManager extends foundry.helpers.interaction.
     }
     let spell;
     try {
-      spell = crucible.api.models.CrucibleSpellAction.fromId(spellId, {actor});
+      spell = crucible.api.models.CrucibleSpellAction.fromId(spellId,
+        {actor: actor ?? crucible.api.documents.CrucibleActor.environment});
     } catch(err) {
       return;
     }

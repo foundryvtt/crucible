@@ -7,7 +7,7 @@ system:
     - spell.elemental
     - damageType.fire
   nodes:
-    - pre4d
+    - pre4a
   description: >-
     <p>Your fire burns with your refusal to yield; the harder the world presses
     against you, the hotter it answers. Your usage of the <strong>Rune of

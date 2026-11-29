@@ -16,7 +16,7 @@ system:
     - action.noncombat
     - skill.enchanting
   nodes:
-    - int4b
+    - int4c
   spellcraft: ''
   iconicSpells: 0
   training: enchanting

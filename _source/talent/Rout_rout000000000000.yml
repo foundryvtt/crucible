@@ -12,7 +12,7 @@ system:
   keywords:
     - target.morale
   nodes:
-    - pre4a
+    - pre4c
   iconicSpells: 0
   training: intimidation
 effects: []

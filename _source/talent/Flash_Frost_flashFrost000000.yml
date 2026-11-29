@@ -7,7 +7,7 @@ system:
     - spell.elemental
     - damageType.cold
   nodes:
-    - int4a
+    - int4b
   description: >-
     <p>You freeze with the speed of thought, creating cold that arrives all at
     once. Your usage of the <strong>Rune of Frost</strong> scales with

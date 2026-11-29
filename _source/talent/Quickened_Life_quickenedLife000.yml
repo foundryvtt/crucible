@@ -10,7 +10,7 @@ system:
     - damageType.poison
     - target.healing
   nodes:
-    - int4a
+    - int4b
   description: >-
     <p>Life springs up at the flicker of a thought, mending flesh in the instant
     it takes you to imagine it whole. Your usage of the <strong>Rune of

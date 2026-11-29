@@ -816,6 +816,12 @@ HOOKS.eldritchBargain0 = {
 /* -------------------------------------------- */
 
 HOOKS[ENVIRONMENT_TALENT_ID] = {
+  prepareResources(_item, resources) {
+    for ( const id of ["action", "focus", "heroism"] ) { // Pools so deep that no action is ever unaffordable
+      resources[id].bonus += 99;
+      resources[id].value += 99;
+    }
+  },
   prepareGrimoire(_item, grimoire) {
     const {RUNES, GESTURES, INFLECTIONS} = SYSTEM.SPELL;
     grimoire.runeIds.push(...Object.keys(RUNES));

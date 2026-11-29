@@ -7,7 +7,7 @@ system:
     - spell.elemental
     - damageType.acid
   nodes:
-    - int4a
+    - int4b
   description: >-
     <p>You wield earth as a chemist wields reagents, its caustic bite answering
     a sharp and incisive mind. Your usage of the <strong>Rune of Earth</strong>

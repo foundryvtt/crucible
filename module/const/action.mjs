@@ -1040,16 +1040,18 @@ export const TAGS = {
         const reserve = (cfg?.type === "active") ? cfg.sibling : null;
         if ( !reserve ) continue;
         const key = `${event.target.uuid}.${reserve}`;
-        const entry = totals.get(key) ?? {damage: 0, damageType: damage.type, reserve};
+        const entry = totals.get(key) ?? {damage: 0, damageType: damage.type, resource: damage.resource, reserve};
         entry.damage += damage.total;
         entry.event = event;
         totals.set(key, entry);
       }
 
-      // Each full increment of damage also inflicts one Wound or Madness
+      // Each full increment of damage the active pool absorbs also inflicts one Wound or Madness; damage beyond the
+      // pool already overflows into the reserve
       const rate = TAGS.hazard.woundRate;
-      for ( const {damage, damageType, event, reserve} of totals.values() ) {
-        const delta = Math.floor(damage / rate);
+      for ( const {damage, damageType, event, resource, reserve} of totals.values() ) {
+        const absorbed = Math.min(damage, event.target.system.resources[resource].value);
+        const delta = Math.floor(absorbed / rate);
         if ( delta > 0 ) event.resources.push({resource: reserve, delta, damageType});
       }
     },

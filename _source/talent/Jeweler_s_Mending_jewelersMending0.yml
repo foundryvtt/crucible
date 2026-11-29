@@ -20,7 +20,7 @@ system:
     - action.noncombat
     - skill.jewelcraft
   nodes:
-    - wis4c
+    - wis4b
   spellcraft: ''
   iconicSpells: 0
   training: jewelcraft
