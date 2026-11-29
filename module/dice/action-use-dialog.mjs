@@ -135,6 +135,7 @@ export default class ActionUseDialog extends StandardCheckDialog {
     return foundry.utils.mergeObject(context, {
       action: this.action,
       actor: this.actor,
+      additionalChoices: this.#prepareAdditionalChoices(),
       descriptionHTML,
       tags,
       hasActionTags: !tags.action.empty,
@@ -218,6 +219,23 @@ export default class ActionUseDialog extends StandardCheckDialog {
   /* -------------------------------------------- */
 
   /**
+   * Prepare the field and value for each additional choice dropdown (if any) provided via action hooks.
+   * @returns {{field: StringField, value: string}[]}
+   */
+  #prepareAdditionalChoices() {
+    return this.action.usage.additionalChoices.map(c => {
+      const field = new foundry.data.fields.StringField({
+        blank: false, required: true, choices: c.choices,
+        label: _loc(c.label), hint: _loc(c.hint)
+      });
+      field.name = c.name;
+      return {field, value: c.value};
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Prepare the list of targets for rendering in the action use dialog.
    * @returns {ActionUseTarget[]}
    */
@@ -287,6 +305,13 @@ export default class ActionUseDialog extends StandardCheckDialog {
       this.#weaponChoice = this.action.usage.weaponChoice = event.target.value; // Lock explicit choice
       this.action.reset();
       this.action._configureFlanking(); // A different weapon choice may change flanking eligibility
+      this.#rebuildRoll();
+      this.render();
+    }
+    const additionalChoice = this.action.usage.additionalChoices.find(c => c.name === event.target.name);
+    if ( additionalChoice ) {
+      additionalChoice.value = event.target.value;
+      this.action.reset();
       this.#rebuildRoll();
       this.render();
     }

@@ -403,6 +403,81 @@ Object.assign(HOOKS.bullrush, HOOKS.bullrush._passThroughCreature(1));
 
 /* -------------------------------------------- */
 
+HOOKS.bypassLock = {
+  suppressFromSheet: true,
+  canUse() {
+    const inCombat = game.combat?.started && game.combat.getCombatantsByActor(this.actor).length;
+    if ( inCombat && (game.combat.combatant?.actor !== this.actor) ) {
+      throw new Error(_loc("ACTION.WARNINGS.NotYourTurn", {action: this}));
+    }
+    const wall = fromUuidSync(this.metadata.interaction?.uuid);
+    if ( wall && !wall.tokenInRange(this.token?.object) ) {
+      throw new Error(_loc("ACTION.WARNINGS.InteractRange"));
+    }
+  },
+  initialize() {
+    // Add bypass mechanism choice if missing
+    if ( !this.usage.additionalChoices.find(c => c.name === "bypassMechanism") ) {
+      this.usage.additionalChoices.push({
+        name: "bypassMechanism",
+        label: "ACTION.DEFAULT_ACTIONS.BypassLock.Mechanism",
+        choices: [{
+          id: "bash",
+          label: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Bash")
+        }, {
+          id: "pick",
+          label: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Pick"),
+          disabled: !this.actor.equipment.toolbelt.some(t => t.system.identifier === "lockpicks")
+        }],
+        value: "bash"
+      });
+    }
+
+    // Set name & image, increase action cost if picking
+    const bypassMechanism = this.usage.additionalChoices.find(c => c.name === "bypassMechanism")?.value;
+    if ( bypassMechanism === "bash" ) {
+      this.name = _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Bash");
+      this.img = "icons/skills/melee/shield-damaged-broken-gold.webp";
+    } else {
+      this.name = _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Pick");
+      this.img = "icons/tools/hand/lockpicks-steel-grey.webp";
+      this.cost.action += 1;
+    }
+
+    // Add appropriate tags & run initialize for appropriate skill tag
+    const skillId = (bypassMechanism === "pick") ? "stealth" : "athletics";
+    this.tags.add(skillId);
+    this.tags.add("harmless");
+    SYSTEM.ACTION.TAGS[skillId].initialize.call(this);
+  },
+  preActivate() {
+    // Set DC according to selected bypass mechanism, and store selected bypass mechanism
+    const bypassMechanism = this.usage.additionalChoices.find(c => c.name === "bypassMechanism")?.value;
+    const wall = fromUuidSync(this.metadata.interaction?.uuid);
+    if ( !wall ) return;
+    const dc = wall.unlockDCs[bypassMechanism];
+    if ( Number.isNumeric(dc) ) this.usage.dc = dc;
+    this.metadata.interaction.bypassMechanism = bypassMechanism;
+  },
+  async confirm(reverse) {
+    const {uuid, bypassMechanism} = this.metadata.interaction ?? {};
+    const wall = uuid ? await fromUuid(uuid) : null;
+    if ( !wall ) return;
+
+    // If failed roll, no changes
+    if ( this.selfEvents?.hasRoll && !this.selfEvents.isSuccess ) return;
+
+    // If reversing, re-lock door; if bashing, open door; if picking, unlock door
+    let newState;
+    if ( reverse ) newState = CONST.WALL_DOOR_STATES.LOCKED;
+    else if ( bypassMechanism === "bash" ) newState = CONST.WALL_DOOR_STATES.OPEN;
+    else newState = CONST.WALL_DOOR_STATES.CLOSED;
+    await wall.update({ds: newState});
+  }
+};
+
+/* -------------------------------------------- */
+
 /**
  * Shared helper for checking eligibility of an action based on the result of the most recent action
  * @param {CrucibleAction} action

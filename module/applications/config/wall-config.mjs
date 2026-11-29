@@ -23,7 +23,7 @@ export default class CrucibleWallConfig extends foundry.applications.sheets.Wall
     const fieldset = document.createElement("fieldset");
     fieldset.className = "crucible-door-config";
     const legend = document.createElement("legend");
-    legend.textContent = _loc("WALL.BashPickLegend");
+    legend.textContent = game.system.title;
     fieldset.append(legend);
     const schema = CrucibleWall.doorSchema;
     for ( const [name, field] of Object.entries(schema.fields) ) {
@@ -31,6 +31,6 @@ export default class CrucibleWallConfig extends foundry.applications.sheets.Wall
       fieldset.append(field.toFormGroup({}, {name: `flags.crucible.${name}`, value}));
     }
     fieldset.disabled = fieldset.hidden = !this.document.isDoor;
-    doorFieldset.insertAdjacentElement("beforeend", fieldset);
+    doorFieldset.insertAdjacentElement("afterEnd", fieldset);
   }
 }
