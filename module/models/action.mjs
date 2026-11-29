@@ -2355,6 +2355,54 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
   /* -------------------------------------------- */
 
   /**
+   * Get the most recent attack to which this reaction responds, throwing a warning for the first requirement it fails.
+   * @param {object} [options]
+   * @param {CrucibleActor|null} [options.target]  The actor who must have been attacked, or null for the sole target
+   * @param {number[]} [options.results]           Accepted results in AttackRoll.RESULT_TYPES, any if omitted
+   * @param {string} [options.defense]             The defense the attack must have targeted, any if omitted
+   * @param {boolean} [options.melee=false]        Require a melee attack
+   * @param {boolean} [options.strike=false]       Require a weapon Strike
+   * @param {boolean} [options.single=false]       Require an attack with a single target
+   * @param {boolean} [options.unconfirmed=false]  Require an attack which has not yet been confirmed
+   * @returns {{action: CrucibleAction, target: CrucibleActor, events: CrucibleActionEvent[]}}  The attack, its
+   *   attacked actor, and that actor's attack events which satisfy the requirements
+   * @throws {Error} If the most recent action does not satisfy every requirement
+   */
+  requirePriorAttack({target=this.actor, results, defense, melee=false, strike=false, single=false,
+    unconfirmed=false}={}) {
+    const fail = (key, data={}) => {
+      throw new Error(_loc(`ACTION.WARNINGS.${key}`, {action: this.name, ...data}));
+    };
+    const action = ChatMessage.implementation.getLastAction();
+    if ( unconfirmed && action?.message.flags.crucible.confirmed ) fail("AlreadyConfirmed");
+    if ( !action?.target.isAttack ) fail("MustReactAttack");
+    if ( strike && !action.tags.has("strike") ) fail("MustReactStrike");
+    if ( melee && (action.range.category !== "melee") ) fail("MustReactMelee");
+    const attacked = Array.from(action.eventsByTarget.keys());
+    if ( (single || (target === null)) && (attacked.length !== 1) ) fail("MustReactSingleTarget");
+    target ??= attacked[0];
+    if ( !action.eventsByTarget.has(target) ) fail("MustReactTargeted");
+
+    // The attacked actor's attack rolls which targeted the required defense with an accepted result
+    let events = action.eventsByTarget.get(target).roll;
+    if ( defense ) {
+      events = events.filter(e => e.roll.data.defenseType === defense);
+      if ( !events.length ) fail("MustReactDefense", {defense: _loc(SYSTEM.DEFENSES[defense].label)});
+    }
+    if ( results ) {
+      events = events.filter(e => results.includes(e.roll.data.result));
+      if ( !events.length ) {
+        const labels = results.map(r => _loc(crucible.api.dice.AttackRoll.RESULT_TYPE_LABELS[r]));
+        const list = new Intl.ListFormat(game.i18n.lang, {style: "long", type: "disjunction"}).format(labels);
+        fail("MustReactResult", {results: list});
+      }
+    }
+    return {action, target, events};
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Resolve the event stream against an ephemeral simulation of each affected actor. Each event's intended resource
    * deltas are applied to the actor's clone in chronological order - honoring pool overflow, clamps, status- and
    * action-scoped constraints, and statuses applied by earlier events - and the realized change is written back so the

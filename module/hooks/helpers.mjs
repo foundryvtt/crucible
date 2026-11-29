@@ -53,6 +53,95 @@ export async function interruptAction(action, messageId, {reverse=false}={}) {
 /* -------------------------------------------- */
 
 /**
+ * Retarget a prior attack onto another actor, re-evaluating its rolls against that actor's defenses, or reverse the
+ * retargeted attack when the retargeting is reversed.
+ * @param {CrucibleAction} action             The reaction performing the retargeting
+ * @param {string} messageId                  The chat message ID of the attack being retargeted
+ * @param {object} options
+ * @param {CrucibleActor} options.target      The actor who becomes the target of the attack
+ * @param {TokenDocument} [options.token]     The new target's token
+ * @param {boolean} [options.reverse=false]   Undo the retargeting instead of applying it
+ * @returns {Promise<void>}
+ */
+export async function retargetAction(action, messageId, {target, token, reverse=false}={}) {
+  const CrucibleAction = crucible.api.models.CrucibleAction;
+
+  // Reversal undoes the retargeted attack, while the original attack stays reversed
+  if ( reverse ) {
+    const retargeted = game.messages.get(action.message?.getFlag("crucible", "rewrittenMessageId"));
+    if ( retargeted?.getFlag("crucible", "confirmed") ) await CrucibleAction.confirmMessage(retargeted, {reverse: true});
+    return;
+  }
+  const message = game.messages.get(messageId);
+  if ( !message ) return;
+
+  // Reverse the original attack, unapplying it if it was confirmed, then mark it negated (superseded by the rewrite)
+  if ( message.getFlag("crucible", "confirmed") ) await CrucibleAction.confirmMessage(message, {reverse: true});
+  else await message.setFlag("crucible", "reversed", true);
+  const original = CrucibleAction.fromChatMessage(message);
+  original.negate();
+  await original.updateMessage();
+
+  // Rewrite the event stream onto a clone, re-evaluating attacks against the new target's defenses
+  const rewritten = original.clone({}, {message: null, lazy: true});
+  rewritten.targets = new Map([[target, {actor: target, token, name: target.name, uuid: target.uuid}]]);
+  for ( const event of original.events ) {
+    if ( ((event.type === "strike") || (event.type === "spell")) && event.roll ) _retargetAttack(rewritten, event, target);
+    else if ( (event.type === "activation") || (event.type === "actorUpdate") ) {
+      rewritten.recordEvent({type: event.type, resources: event.resources, actorUpdates: event.actorUpdates,
+        itemSnapshots: event.itemSnapshots}, {start: true});
+    }
+    else {
+      const {type, resources, effects} = event;
+      rewritten.recordEvent({type, target: (event.target === original.actor) ? original.actor : target, resources,
+        effects});
+    }
+  }
+
+  // Post the rewritten attack as confirmed
+  await rewritten.resolveEventStream();
+  const rewrittenMessage = await rewritten.toMessage({confirmed: false});
+  await CrucibleAction.confirmMessage(rewrittenMessage);
+  await action.message.setFlag("crucible", "rewrittenMessageId", rewrittenMessage.id);
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Re-evaluate an attack event against a new target's Physical Defense and record it on the rewritten action.
+ * Preserves the original roll total but recomputes the defense result and damage.
+ * @param {CrucibleAction} action             The rewritten action to record events on
+ * @param {CrucibleActionEvent} event         The original strike or spell event
+ * @param {CrucibleActor} target              The actor who receives the attack
+ */
+function _retargetAttack(action, event, target) {
+  const CrucibleAction = crucible.api.models.CrucibleAction;
+  const {GLANCE} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+  const roll = Object.create(event.roll); // Shallow copy
+  roll.data = foundry.utils.deepClone(event.roll.data);
+
+  // Re-evaluate defense with the new target's physical defense, discarding the original defender's adjustments
+  roll.data.dc = target.system.defenses.physical.total;
+  roll.data.defenseModifiers = {};
+  roll.data.result = target.testDefense("physical", roll);
+
+  // Recompute damage against the new target, or zero it if the attack does not connect
+  const dmg = roll.data.damage;
+  const connected = roll.data.result >= GLANCE;
+  if ( connected ) {
+    dmg.overflow = roll.overflow;
+    dmg.resistance = target.getResistance(dmg.resource, dmg.type, dmg.restoration);
+    dmg.total = CrucibleAction.computeDamage(dmg);
+  }
+  else dmg.total = 0;
+  const effects = connected ? event.effects : [];
+  target.callActorHooks("receiveAttack", action, roll);
+  action.recordEvent({type: event.type, target, roll, weapon: event.weapon, effects});
+}
+
+/* -------------------------------------------- */
+
+/**
  * Format an effect name with parenthetical context, abbreviating each long context entry.
  * @param {string} name                       The base name of the effect
  * @param {...(string|number|null)} context   Context entries, omitting any which are empty

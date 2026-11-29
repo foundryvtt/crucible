@@ -1,4 +1,4 @@
-import {formatEffectName, interruptAction, recordPushMovement} from "./helpers.mjs";
+import {formatEffectName, interruptAction, recordPushMovement, retargetAction} from "./helpers.mjs";
 import {TEMPLATES} from "../chat.mjs";
 
 const HOOKS = {};
@@ -292,26 +292,9 @@ HOOKS.blastFlask = {
 
 HOOKS.bodyBlock = {
   canUse() {
-    const targetAction = ChatMessage.implementation.getLastAction();
-    if ( targetAction?.message.flags.crucible.confirmed ) {
-      throw new Error(_loc("ACTION.WARNINGS.AlreadyConfirmed"));
-    }
-    const {RESULT_TYPES, RESULT_TYPE_LABELS} = game.system.api.dice.AttackRoll;
-    const validResultTypes = [RESULT_TYPES.GLANCE, RESULT_TYPES.ARMOR];
-    const listFormatter = new Intl.ListFormat(game.i18n.lang, {style: "long", type: "disjunction"});
-    const validDefenses = listFormatter.format(validResultTypes.map(r => _loc(RESULT_TYPE_LABELS[r])));
-    const invalidError = _loc("ACTION.WARNINGS.MustFollowMeleeDefense", {action: this.name, defense: validDefenses});
-    if ( !targetAction?.target.isAttack || (targetAction.range.category !== "melee") ) {
-      throw new Error(invalidError);
-    }
-    const myEvents = targetAction.eventsByActor.get(this.actor);
-    for ( const event of myEvents?.roll ?? [] ) {
-      if ( validResultTypes.includes(event.roll.data.result) ) {
-        this.usage.targetAction = targetAction.message.id;
-        return true;
-      }
-    }
-    throw new Error(invalidError);
+    const {GLANCE, ARMOR} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action} = this.requirePriorAttack({melee: true, unconfirmed: true, results: [GLANCE, ARMOR]});
+    this.usage.targetAction = action.message.id;
   }
 };
 
@@ -400,25 +383,6 @@ HOOKS.bullrush = {
   }
 };
 Object.assign(HOOKS.bullrush, HOOKS.bullrush._passThroughCreature(1));
-
-/* -------------------------------------------- */
-
-/**
- * Shared helper for checking eligibility of an action based on the result of the most recent action
- * @param {CrucibleAction} action
- * @param {object} options
- * @param {number} options.requiredResult
- * @throws {Error}
- */
-function _canUsePostDefend(action, {requiredResult}) {
-  const lastAction = ChatMessage.implementation.getLastAction();
-  const rolls = lastAction?.eventsByTarget.get(action.actor)?.roll ?? [];
-  if ( !lastAction?.target.isAttack || (lastAction.range.category !== "melee")
-    || !rolls.some(r => r.roll.data.result === requiredResult) ) {
-    const resultLabel = _loc(crucible.api.dice.AttackRoll.RESULT_TYPE_LABELS[requiredResult]);
-    throw new Error(_loc("ACTION.WARNINGS.MustFollowMeleeDefense", {action: action.name, defense: resultLabel}));
-  }
-}
 
 /* -------------------------------------------- */
 
@@ -579,7 +543,7 @@ HOOKS.convalesce = {
 
 HOOKS.counterEvade = {
   canUse() {
-    _canUsePostDefend(this, {requiredResult: crucible.api.dice.AttackRoll.RESULT_TYPES.DODGE});
+    this.requirePriorAttack({melee: true, results: [crucible.api.dice.AttackRoll.RESULT_TYPES.DODGE]});
   }
 };
 
@@ -587,7 +551,7 @@ HOOKS.counterEvade = {
 
 HOOKS.counterRiposte = {
   canUse() {
-    _canUsePostDefend(this, {requiredResult: crucible.api.dice.AttackRoll.RESULT_TYPES.PARRY});
+    this.requirePriorAttack({melee: true, results: [crucible.api.dice.AttackRoll.RESULT_TYPES.PARRY]});
   }
 };
 
@@ -595,7 +559,7 @@ HOOKS.counterRiposte = {
 
 HOOKS.counterStrike = {
   canUse() {
-    _canUsePostDefend(this, {requiredResult: crucible.api.dice.AttackRoll.RESULT_TYPES.BLOCK});
+    this.requirePriorAttack({melee: true, results: [crucible.api.dice.AttackRoll.RESULT_TYPES.BLOCK]});
   }
 };
 
@@ -774,7 +738,7 @@ HOOKS.defensiveRoll = {
     this.range.maximum = this.actor.system.movement.size;
   },
   canUse() {
-    _canUsePostDefend(this, {requiredResult: crucible.api.dice.AttackRoll.RESULT_TYPES.DODGE});
+    this.requirePriorAttack({melee: true, results: [crucible.api.dice.AttackRoll.RESULT_TYPES.DODGE]});
   }
 };
 
@@ -1771,21 +1735,9 @@ HOOKS.intercept = {
 
 HOOKS.interpose = {
   canUse() {
-    const targetAction = ChatMessage.implementation.getLastAction();
-    if ( !targetAction?.tags.has("strike") ) {
-      throw new Error(_loc("ACTION.WARNINGS.MustReactStrike", {action: this.name}));
-    }
-    const targetActors = [...targetAction.eventsByTarget.keys()];
-    if ( targetActors.length !== 1 ) {
-      throw new Error(_loc("ACTION.WARNINGS.MustReactSingleTarget", {action: this.name}));
-    }
-    const targetEvents = targetAction.eventsByTarget.get(targetActors[0]);
-    const {RESULT_TYPES} = game.system.api.dice.AttackRoll;
-    const wasHit = targetEvents.roll?.some(e => e.roll?.data?.result >= RESULT_TYPES.GLANCE);
-    if ( !wasHit ) {
-      throw new Error(_loc("ACTION.WARNINGS.MustReactHit", {action: this.name}));
-    }
-    this.usage.priorAction = targetAction;
+    const {HIT, GLANCE} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action} = this.requirePriorAttack({target: null, strike: true, results: [HIT, GLANCE]});
+    this.usage.priorAction = action;
   },
   acquireTargets(targets) {
     const targetAction = this.usage.priorAction;
@@ -1798,101 +1750,32 @@ HOOKS.interpose = {
     this.metadata.targetMessageId = this.usage.priorAction.message.id;
   },
   async confirm(reverse) {
-    if ( reverse ) return HOOKS.interpose._reverse.call(this);
-    const targetMessage = game.messages.get(this.metadata.targetMessageId);
-    if ( targetMessage ) await HOOKS.interpose._rewrite.call(this, targetMessage);
-  },
-  /**
-   * Rewrite the original action to target the interposing actor instead of the original ally.
-   * Reverses and negates the original action, re-evaluates each strike against the interposer's defenses,
-   * and posts a new confirmed chat message with the rewritten results.
-   * @param {ChatMessage} targetMessage    The chat message of the original action being interposed
-   * @this {CrucibleAction}
-   * @internal
-   */
-  async _rewrite(targetMessage) {
-    const CrucibleAction = this.constructor;
+    await retargetAction(this, this.metadata.targetMessageId, {target: this.actor, token: this.token, reverse});
+  }
+};
 
-    // Reverse the original action, unapplying it if it was confirmed, then mark it negated (superseded by the rewrite)
-    const wasConfirmed = !!targetMessage.getFlag("crucible", "confirmed");
-    if ( wasConfirmed ) await CrucibleAction.confirmMessage(targetMessage, {reverse: true});
-    else await targetMessage.setFlag("crucible", "reversed", true);
-    const originalAction = CrucibleAction.fromChatMessage(targetMessage);
-    originalAction.negate();
-    await originalAction.updateMessage();
+/* -------------------------------------------- */
 
-    // Clone the original for the rewrite
-    const rewrittenAction = originalAction.clone({}, {message: null, lazy: true});
-    const interposer = this.actor;
-    rewrittenAction.targets = new Map([[interposer, {
-      actor: interposer, token: this.token, name: interposer.name, uuid: interposer.uuid
-    }]]);
-
-    // Rewrite the event stream, re-evaluating strikes against the interposer's defenses
-    for ( const event of originalAction.events ) {
-      if ( (event.type === "strike") && event.roll ) {
-        HOOKS.interpose._rewriteStrike(rewrittenAction, event, interposer);
-      }
-      else if ( (event.type === "activation") || (event.type === "actorUpdate") ) {
-        rewrittenAction.recordEvent({type: event.type, resources: event.resources,
-          actorUpdates: event.actorUpdates, itemSnapshots: event.itemSnapshots}, {start: true});
-      }
-      else {
-        const target = (event.target === originalAction.actor) ? originalAction.actor : interposer;
-        rewrittenAction.recordEvent({type: event.type, target, resources: event.resources, effects: event.effects});
-      }
+HOOKS.livingShield = {
+  canUse() {
+    const captive = HOOKS.throw._getCaptive.call(this);
+    if ( !captive ) throw new Error(_loc("ACTION.WARNINGS.MustBeGrappling", {action: this.name}));
+    const {HIT, GLANCE} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action} = this.requirePriorAttack({single: true, defense: "physical", results: [HIT, GLANCE]});
+    if ( action.actor === captive.actor ) { // The captive cannot be hauled into the path of its own attack
+      throw new Error(_loc("ACTION.WARNINGS.CannotUse", {name: this.actor.name, action: this.name}));
     }
-
-    // Post rewritten action as confirmed
-    await rewrittenAction.resolveEventStream();
-    const rewrittenMessage = await rewrittenAction.toMessage({confirmed: false});
-    await CrucibleAction.confirmMessage(rewrittenMessage);
-    await this.message.setFlag("crucible", "rewrittenMessageId", rewrittenMessage.id);
+    this.usage.priorAction = action;
   },
-  /**
-   * Re-evaluate a strike against the interposing actor's defenses and record it on the rewritten action.
-   * Preserves the original roll total but recomputes the defense result and damage.
-   * @param {CrucibleAction} action              The rewritten action to record events on
-   * @param {CrucibleActionEvent} event          The original strike event
-   * @param {CrucibleActor} interposer           The actor interposing to receive the attack
-   * @internal
-   */
-  _rewriteStrike(action, event, interposer) {
-    const CrucibleAction = crucible.api.models.CrucibleAction;
-    const RESULTS = game.system.api.dice.AttackRoll.RESULT_TYPES;
-    const roll = Object.create(event.roll); // Shallow copy
-    roll.data = foundry.utils.deepClone(event.roll.data);
-
-    // Re-evaluate defense with the interposer's physical defense, discarding the original defender's adjustments
-    roll.data.dc = interposer.system.defenses.physical.total;
-    roll.data.defenseModifiers = {};
-    roll.data.result = interposer.testDefense("physical", roll);
-
-    // Recompute damage against the interposer, or zero it if the attack does not connect against the interposer
-    const dmg = roll.data.damage;
-    const connected = roll.data.result >= RESULTS.GLANCE;
-    if ( connected ) {
-      dmg.overflow = roll.overflow;
-      dmg.resistance = interposer.getResistance(dmg.resource, dmg.type, dmg.restoration);
-      dmg.total = CrucibleAction.computeDamage(dmg);
-    }
-    else dmg.total = 0;
-    const effects = connected ? event.effects : [];
-    interposer.callActorHooks("receiveAttack", action, roll);
-    action.recordEvent({type: "strike", target: interposer, roll, weapon: event.weapon, effects});
+  acquireTargets(targets) {
+    HOOKS.throw.acquireTargets.call(this, targets);
   },
-  /**
-   * Reverse a previously confirmed Interpose by reversing its rewritten action. The original action stays reversed.
-   * @this {CrucibleAction}
-   * @internal
-   */
-  async _reverse() {
-    const CrucibleAction = this.constructor;
-    const rewrittenMessageId = this.message?.getFlag("crucible", "rewrittenMessageId");
-    const rewrittenMessage = game.messages.get(rewrittenMessageId);
-    if ( rewrittenMessage?.getFlag("crucible", "confirmed") ) {
-      await CrucibleAction.confirmMessage(rewrittenMessage, {reverse: true});
-    }
+  preActivate() {
+    this.metadata.targetMessageId = this.usage.priorAction.message.id;
+  },
+  async confirm(reverse) {
+    const [[target, {token}]] = this.targets;
+    await retargetAction(this, this.metadata.targetMessageId, {target, token, reverse});
   }
 };
 
@@ -2664,12 +2547,9 @@ HOOKS.reload = {
 
 HOOKS.repercussiveBlock = {
   canUse() {
-    const targetAction = ChatMessage.implementation.getLastAction();
-    if ( targetAction?.message.flags.crucible.confirmed ) {
-      throw new Error(_loc("ACTION.WARNINGS.AlreadyConfirmed"));
-    }
-    _canUsePostDefend(this, {requiredResult: crucible.api.dice.AttackRoll.RESULT_TYPES.BLOCK});
-    this.usage.targetAction = targetAction.message.id;
+    const {action} = this.requirePriorAttack({melee: true, unconfirmed: true,
+      results: [crucible.api.dice.AttackRoll.RESULT_TYPES.BLOCK]});
+    this.usage.targetAction = action.message.id;
   }
 };
 

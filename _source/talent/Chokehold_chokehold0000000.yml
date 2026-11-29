@@ -1,0 +1,37 @@
+folder: fldAthletics0000
+name: Chokehold
+type: talent
+img: icons/magic/control/debuff-chains-ropes-net-red-orange.webp
+system:
+  description: >-
+    <p>Your grip closes around the throat. A creature you
+    @Action[Compendium.crucible.talent.Item.grapple000000000 grapple] is also
+    @Condition[silenced] for as long as your Grapple holds, leaving it unable
+    to perform any action with the @Rule[action.vocal] tag or to cast a
+    <strong>Spell</strong> which includes a metamagic
+    <strong>Inflection</strong>.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+    - skill.athletics
+  nodes:
+    - str4d
+  iconicSpells: 0
+  training: unarmed
+effects: []
+flags: {}
+_stats:
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+  coreVersion: '14.367'
+  systemId: crucible
+  systemVersion: 0.10.2
+  createdTime: null
+  modifiedTime: null
+  lastModifiedBy: null
+ownership:
+  default: 0
+_id: chokehold0000000
+sort: 100000
+_key: '!items!chokehold0000000'

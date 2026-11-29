@@ -20,7 +20,7 @@ system:
     - action.noncombat
     - skill.smithing
   nodes:
-    - str4a
+    - str4d
   spellcraft: ''
   iconicSpells: 0
   training: smithing

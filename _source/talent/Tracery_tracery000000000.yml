@@ -59,7 +59,7 @@ system:
     - action.noncombat
     - skill.glyphweaving
   nodes:
-    - dex2b
+    - str2b
   spellcraft: ''
   iconicSpells: 0
   training: glyphweaving

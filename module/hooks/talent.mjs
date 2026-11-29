@@ -647,6 +647,16 @@ HOOKS.chirurgeon000000 = {
 
 /* -------------------------------------------- */
 
+HOOKS.chokehold0000000 = {
+  prepareAction(_item, action) {
+    if ( action.id !== "grapple" ) return;
+    const captiveEffect = action.effects.find(e => e.scope !== SYSTEM.ACTION.TARGET_SCOPES.SELF);
+    if ( captiveEffect ) captiveEffect.statuses = Array.from(new Set(captiveEffect.statuses).add("silenced"));
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.concussiveblows0 = {
   applyCriticalEffects(_item, action) {
     for ( const [_target, events] of action.eventsByTarget ) {
