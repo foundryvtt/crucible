@@ -13,7 +13,7 @@ system:
   keywords:
     - initiative
   nodes:
-    - wis3a
+    - wis4a
   iconicSpells: 0
 effects: []
 flags: {}

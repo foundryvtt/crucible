@@ -13,7 +13,7 @@ system:
     - playstyle.defensive
     - initiative
   nodes:
-    - wis3a
+    - wis2a
   iconicSpells: 0
 effects: []
 folder: BevAJzzLeFbSaVic

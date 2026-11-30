@@ -84,7 +84,7 @@ const TIER_3A = [
   {id: "pre3a", type: "defense", abilities: ["presence"], tier: 6, connected: ["wispre2", "pre2a", "pre2b"]},
   {id: "pre3b", type: "spell", abilities: ["presence"], tier: 6, connected: ["pre2b", "pre2c", "preint2"]},
   {id: "int3a", type: "spell", abilities: ["intellect"], tier: 6, connected: ["preint2", "int2a", "int2b"]},
-  {id: "int3b", type: "move", abilities: ["intellect"], tier: 6, connected: ["int2b", "int2c", "intdex2"]}
+  {id: "int3b", type: "defense", abilities: ["intellect"], tier: 6, connected: ["int2b", "int2c", "intdex2"]}
 ];
 
 const TIER_3B = [

@@ -440,21 +440,14 @@ export function exposed(actor, {turns=1}={}) {
  * @returns {Partial<ActiveEffectData>}
  */
 export function hexed(actor, {turns=1}={}) {
-  let {name, img} = CONFIG.statusEffects.hexed;
-  name = _loc(name);
+  const {name, img} = CONFIG.statusEffects.hexed;
   return {
     _id: getEffectId("Hexed"),
-    name,
+    name: _loc(name),
     img,
     duration: {value: turns, units: "rounds", expiry: "turnEnd"},
     origin: actor?.uuid,
-    statuses: ["hexed"],
-    system: {
-      changes: [
-        {key: "system.rollBonuses.banes.hexed.number", type: "override", value: 1, phase: "initial"},
-        {key: "system.rollBonuses.banes.hexed.label", type: "override", value: name, phase: "initial"}
-      ]
-    }
+    statuses: ["hexed"]
   };
 }
 

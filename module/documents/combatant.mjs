@@ -28,6 +28,7 @@ export default class CrucibleCombatant extends Combatant {
       const {weapons, armor} = this.actor.equipment;
       if ( weapons.slow ) banes.slow = {label: "Slow Weaponry", number: weapons.slow};
       if ( this.actor.statuses.has("broken") ) banes.broken = {label: "Broken", number: 2};
+      if ( this.actor.statuses.has("hexed") ) banes.hexed = {label: CONFIG.statusEffects.hexed.name, number: 1};
       if ( armor.system.properties.has("bulky") ) banes.bulky = {label: "Bulky Armor", number: 2};
 
       // Adversary Ranks

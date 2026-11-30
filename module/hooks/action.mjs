@@ -2555,6 +2555,25 @@ HOOKS.repercussiveBlock = {
 
 /* -------------------------------------------- */
 
+const RESIST_REACTION_HOOKS = {
+  canUse() {
+    const {RESIST} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action} = this.requirePriorAttack({defense: ["reflex", "fortitude", "willpower"], results: [RESIST]});
+    this.usage.priorAction = action;
+  },
+  acquireTargets(targets) {
+    targets.length = 0; // Target the attacker whose attack you resisted
+    const {actor, token} = this.usage.priorAction ?? {};
+    if ( actor && token ) targets.push({token, actor, uuid: actor.uuid, name: token.name});
+  }
+};
+
+HOOKS.composedResistance = {...RESIST_REACTION_HOOKS};
+HOOKS.duplicitousResistance = {...RESIST_REACTION_HOOKS};
+HOOKS.scornfulResistance = {...RESIST_REACTION_HOOKS};
+
+/* -------------------------------------------- */
+
 HOOKS.rest = {
   canUse() {
     if ( this.actor.system.isDead || this.actor.system.isInsane ) {
@@ -3286,21 +3305,6 @@ HOOKS.tumble = HOOKS.bullrush._passThroughCreature(2);
 HOOKS.tuskCharge = {
   prepare() {
     this.range.maximum = this.actor.system.movement.stride;
-  }
-};
-
-/* -------------------------------------------- */
-
-HOOKS.unbowed = {
-  canUse() {
-    const {RESIST} = crucible.api.dice.AttackRoll.RESULT_TYPES;
-    const {action} = this.requirePriorAttack({defense: ["reflex", "fortitude", "willpower"], results: [RESIST]});
-    this.usage.priorAction = action;
-  },
-  acquireTargets(targets) {
-    targets.length = 0; // Target the attacker whose attack you resisted
-    const {actor, token} = this.usage.priorAction ?? {};
-    if ( actor && token ) targets.push({token, actor, uuid: actor.uuid, name: token.name});
   }
 };
 

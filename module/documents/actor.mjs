@@ -427,6 +427,7 @@ export default class CrucibleActor extends Actor {
 
     // Global conditions
     if ( this.statuses.has("broken") ) banes.broken = {label: statuses.broken.name, number: 2};
+    if ( this.statuses.has("hexed") ) banes.hexed = {label: statuses.hexed.name, number: 1};
 
     // Attack-related conditions
     if ( isAttack ) {
@@ -645,6 +646,9 @@ export default class CrucibleActor extends Actor {
     };
     if ( boons ) rollData.boons.special = {label: "Special", number: boons};
     if ( banes ) rollData.banes.special = {label: "Special", number: banes};
+    if ( this.statuses.has("hexed") ) {
+      rollData.banes.hexed = {label: CONFIG.statusEffects.hexed.name, number: 1};
+    }
 
     // Apply talent hooks
     this.callActorHooks("prepareStandardCheck", rollData);
