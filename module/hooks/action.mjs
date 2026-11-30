@@ -1,4 +1,5 @@
-import {formatEffectName, interruptAction, recordPushMovement, retargetAction} from "./helpers.mjs";
+import {findWorstDamageOverTime, formatEffectName, interruptAction, recordPushMovement,
+  retargetAction} from "./helpers.mjs";
 import {TEMPLATES} from "../chat.mjs";
 
 const HOOKS = {};
@@ -2993,9 +2994,12 @@ HOOKS.secondWind = {
 /* -------------------------------------------- */
 
 HOOKS.selfRepair = {
+  prepare() {
+    this.usage.bonuses.base = this.actor.abilities.toughness.value;
+  },
   postActivate() {
-    const activation = this.events.find(e => e.type === "activation");
-    if ( activation ) activation.resources.push({resource: "health", delta: this.actor.abilities.toughness.value});
+    const worst = findWorstDamageOverTime(this.actor);
+    if ( worst ) this.recordEvent({type: "effect", target: this.actor, effects: [{_id: worst.id, _action: "delete"}]});
   }
 };
 

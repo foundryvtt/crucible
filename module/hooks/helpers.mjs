@@ -1,5 +1,6 @@
 /**
  * @import CrucibleAction from "../models/action.mjs";
+ * @import CrucibleActiveEffect from "../documents/active-effect.mjs";
  * @import CrucibleActor from "../documents/actor.mjs";
  * @import CrucibleItem from "../documents/item.mjs";
  */
@@ -137,6 +138,48 @@ function _retargetAttack(action, event, target) {
   const effects = connected ? event.effects : [];
   target.callActorHooks("receiveAttack", action, roll);
   action.recordEvent({type: event.type, target, roll, weapon: event.weapon, effects});
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Find the active damage-over-time effect which would deal an actor the most damage over its remaining duration.
+ * Damage is resisted as damage-over-time is at turn start; ties are broken by damage per round.
+ * @param {CrucibleActor} actor           The actor affected by damage-over-time
+ * @param {object} [options]
+ * @param {string} [options.damageType]   Only consider damage of this type
+ * @returns {CrucibleActiveEffect|null}
+ */
+export function findWorstDamageOverTime(actor, {damageType}={}) {
+  let worst = null;
+  let worstTotal = 0;
+  let worstPerRound = 0;
+  for ( const effect of actor.effects ) {
+    if ( !effect.active || !effect.system.dot?.length ) continue;
+
+    // Damage per round after resistance
+    let perRound = 0;
+    for ( const dot of effect.system.dot ) {
+      if ( dot.restoration || (damageType && (dot.damageType !== damageType)) ) continue;
+      perRound += Math.clamp(dot.amount - actor.getResistance(dot.resource, dot.damageType), 0, 2 * dot.amount);
+    }
+    if ( !perRound ) continue;
+
+    // Total damage over the remaining duration
+    const {units, remaining} = effect.duration;
+    let rounds = Infinity;
+    if ( Number.isFinite(remaining) ) {
+      rounds = (units === "rounds") ? remaining
+        : game.time.calendar.componentsToTime({[units.slice(0, -1)]: remaining}) / SYSTEM.TIME.roundSeconds;
+    }
+    const total = perRound * Math.max(rounds, 1);
+    if ( (total > worstTotal) || ((total === worstTotal) && (perRound > worstPerRound)) ) {
+      worst = effect;
+      worstTotal = total;
+      worstPerRound = perRound;
+    }
+  }
+  return worst;
 }
 
 /* -------------------------------------------- */

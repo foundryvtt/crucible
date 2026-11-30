@@ -16,9 +16,12 @@ system:
       img: icons/tools/hand/wrench-iron-grey.webp
       condition: ''
       description: >-
-        <p>The construct recovers its @Rule[ability.toughness] value in
-        @Rule[resource.health] and immediately ends a single status condition of
-        its choice that is currently affecting it.</p>
+        <p>The construct performs an @Rule[skill.athletics]{Athletics Check}
+        against its own @Rule[defense.wounds]. If successful, its
+        @Rule[resource.health] is increased by its @Rule[ability.toughness]
+        score plus the overflow of the check. The construct also ends the
+        damage-over-time effect currently affecting it which deals the most
+        damage.</p>
       cost:
         action: 3
         focus: 1
@@ -35,7 +38,11 @@ system:
         scope: 1
         self: false
       effects: []
-      tags: []
+      tags:
+        - healing
+        - health
+        - skill
+        - athletics
       summon:
         actorUuid: null
         permanent: true
