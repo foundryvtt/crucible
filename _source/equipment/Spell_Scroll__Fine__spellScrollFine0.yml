@@ -32,7 +32,7 @@ system:
       condition: ''
       description: >-
         <p>Read this spell scroll, temporarily gaining knowledge of its
-        spellcraft components for 10 minutes.</p><p>You may only have one spell
+        spellcraft components for 1 hour.</p><p>You may only have one spell
         scroll effect active at a given time. Reading a different scroll
         replaces any current effect.</p>
       cost:
@@ -58,9 +58,9 @@ system:
             all: false
           statuses: []
           duration:
-            value: 60
-            units: rounds
-            expiry: turnEnd
+            value: 1
+            units: hours
+            expiry: null
           system:
             dot: []
             maintenance: null

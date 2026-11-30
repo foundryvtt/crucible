@@ -1654,10 +1654,9 @@ export default class CrucibleActor extends Actor {
       }
     }
     for ( const created of effectChanges.toCreate ) {
-      const showDuration = created.duration.units === "rounds";
-      const duration = showDuration ? _loc("ACTION.DurationRounds", {value: created.duration.value}) : "";
+      const duration = SYSTEM.EFFECTS.formatDuration(created.duration);
       effects.push({name: created.name,
-        changeLabel: _loc(`COMBAT.SUMMARY.EffectGained${showDuration ? "Duration" : ""}`, {duration})});
+        changeLabel: _loc(`COMBAT.SUMMARY.EffectGained${duration ? "Duration" : ""}`, {duration})});
     }
 
     // Bail out if there are no changes to track

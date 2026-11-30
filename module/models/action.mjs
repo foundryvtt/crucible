@@ -1248,10 +1248,9 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       }
       effect.tags.scope = _loc("ACTION.AffectsScope", {scope: _loc(SYSTEM.ACTION.TARGET_SCOPES.label(effect.scope || this.target.scope))});
       if ( effect.duration ) {
-        const {units, value} = effect.duration;
-        if ( !Number.isFinite(value) ) effect.tags.duration = _loc("ACTION.DurationUntilEnded");
-        if ( units === "seconds" ) effect.tags.duration = _loc("ACTION.DurationSeconds", {value});
-        else if ( units === "rounds" ) effect.tags.duration = _loc("ACTION.DurationRounds", {value});
+        const label = SYSTEM.EFFECTS.formatDuration(effect.duration);
+        if ( label ) effect.tags.duration = label;
+        else if ( !Number.isFinite(effect.duration.value) ) effect.tags.duration = _loc("ACTION.DurationUntilEnded");
       }
     }
 
@@ -4084,9 +4083,9 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       return sections.get(actor);
     };
     const formatDuration = d => {
-      if ( (d?.units === "rounds") && d.value ) return _loc("ACTIVE_EFFECT.DURATION.Rounds", {value: d.value});
-      else if ( d?.expiry === "combatEnd" ) return _loc("ACTIVE_EFFECT.DURATION.Combat");
-      else return _loc("ACTIVE_EFFECT.DURATION.Infinite");
+      const label = SYSTEM.EFFECTS.formatDuration(d);
+      if ( label ) return label;
+      return _loc(d?.expiry === "combatEnd" ? "ACTIVE_EFFECT.DURATION.Combat" : "ACTIVE_EFFECT.DURATION.Infinite");
     };
     for ( const event of this.events ) {
       const target = event.target;

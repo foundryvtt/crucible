@@ -581,8 +581,6 @@
     "DelayLabel": "Delayed Initiative",
     "DelayTitle": "Delay Turn",
     "DragToHotbar": "Drag to the hotbar to create a Macro for this Action.",
-    "DurationRounds": "{value}R",
-    "DurationSeconds": "{value}S",
     "DurationUntilEnded": "Until Ended",
     "EffectSpecific": "Effect: {effect}",
     "NoTargets": "No Targets",
@@ -1526,7 +1524,7 @@
     }
   },
   "BASE_EFFECT": {
-    "Difficulty": "Difficulty {dc}",
+    "Difficulty": "Removal {dc}",
     "Suspended": "Suspended",
     "ACTIONS": {
       "AddDoT": "Add Damage Over Time",

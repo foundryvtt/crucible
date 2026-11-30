@@ -2389,7 +2389,7 @@ HOOKS.readScroll = {
     }
     Object.assign(effect, {
       origin: this.item.uuid,
-      duration: {value: 600, units: "seconds", expiry: null},
+      duration: {value: 1, units: "hours", expiry: null},
       system: {changes}
     });
   }

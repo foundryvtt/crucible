@@ -23,6 +23,8 @@ export const SUPPRESSION_REASONS = defineEnum({
   source: {label: "BASE_EFFECT.SUPPRESSION.Source"}
 });
 
+/* -------------------------------------------- */
+
 /**
  * @typedef CrucibleDoTConfig
  * @property {string} [ability]
@@ -42,6 +44,27 @@ export const SUPPRESSION_REASONS = defineEnum({
 export function getEffectId(label, {suffix=""}={}) {
   return `${crucible.api.methods.generateId(label, 16 - suffix.length)}${suffix}`;
 }
+
+/* -------------------------------------------- */
+
+/**
+ * Format the countdown of an effect duration as a compact label, such as "1H 30M" or "3R".
+ * @param {{units?: string, value?: number}|null} [duration]  The effect duration
+ * @returns {string}                  The label, or an empty string if the duration has no supported countdown
+ */
+export function formatDuration(duration) {
+  const {units, value} = duration ?? {};
+  if ( !units || !Number.isFinite(value) || (value <= 0) ) return "";
+  if ( units === "rounds" ) return _loc("ACTIVE_EFFECT.DURATION.Rounds", {value});
+  if ( (units === "months") || !CONST.ACTIVE_EFFECT_TIME_DURATION_UNITS.includes(units) ) return "";
+  const calendar = game.time.calendar;
+  const components = calendar.timeToComponents(calendar.componentsToTime({[units.slice(0, -1)]: value}));
+  components.month = 0; // The day component already counts every day of the year
+  const label = calendar.format(components, "duration", {style: "narrow", maxTerms: 2});
+  return label.toLocaleUpperCase(game.i18n.lang);
+}
+
+/* -------------------------------------------- */
 
 /**
  * Generate a standardized bleeding effect.
