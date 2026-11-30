@@ -43,9 +43,9 @@ export default class CrucibleDoorControl extends foundry.canvas.containers.DoorC
     if ( !game.user.isGM ) return (controlled.length === 1) ? controlled[0].actor : game.user.character;
 
     // A Gamemaster acts only as a controlled combatant, preferring the one whose turn it is. An exception
-    // is made in the case of attempting to bash/pick a locked door, in which case controlled is acceptable
+    // is made in the case of attempting to force/pick a locked door, in which case controlled is acceptable
     const combatants = controlled.filter(t => t.actor && game.combat?.getCombatantsByActor(t.actor).length);
-    if ( !combatants.length && this.isLocked ) return controlled[0]?.actor ?? null;
+    if ( !combatants.length && this.isLocked ) return (controlled.length === 1) ? controlled[0].actor : null;
     const current = combatants.find(t => t.actor === game.combat.combatant?.actor);
     return (current ?? combatants[0])?.actor ?? null;
   }

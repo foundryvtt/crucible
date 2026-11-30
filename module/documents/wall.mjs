@@ -1,3 +1,5 @@
+import CrucibleAction from "../models/action.mjs";
+
 export default class CrucibleWall extends foundry.documents.WallDocument {
 
   /**
@@ -9,7 +11,7 @@ export default class CrucibleWall extends foundry.documents.WallDocument {
   /* -------------------------------------------- */
 
   /**
-   * The fields which can edit the bash & pick difficulties of a door-type Wall document.
+   * The fields which can edit the force & pick difficulties of a door-type Wall document.
    * @type {foundry.data.fields.SchemaField}
    */
   static get doorSchema() {
@@ -23,21 +25,21 @@ export default class CrucibleWall extends foundry.documents.WallDocument {
    * @type {Record<string, number>}
    */
   static #DEFAULT_UNLOCK_DCS = {
-    bash: 15,
+    force: 15,
     pick: 15
   };
 
   /* -------------------------------------------- */
 
   /**
-   * Get the fields which edit the bash & pick difficulties of a door-type Wall document, localized on first use.
+   * Get the fields which edit the force & pick difficulties of a door-type Wall document, localized on first use.
    * @returns {foundry.data.fields.SchemaField}
    */
   static #getDoorSchema() {
     if ( CrucibleWall.#doorSchema ) return CrucibleWall.#doorSchema;
     const {SchemaField, NumberField} = foundry.data.fields;
     const schema = new SchemaField({
-      bash: new NumberField({required: true, integer: true, min: 0, initial: CrucibleWall.#DEFAULT_UNLOCK_DCS.bash}),
+      force: new NumberField({required: true, integer: true, min: 0, initial: CrucibleWall.#DEFAULT_UNLOCK_DCS.force}),
       pick: new NumberField({required: true, integer: true, min: 0, initial: CrucibleWall.#DEFAULT_UNLOCK_DCS.pick})
     });
     foundry.helpers.Localization.localizeSchema(schema, ["WALL"]);
@@ -52,7 +54,7 @@ export default class CrucibleWall extends foundry.documents.WallDocument {
    */
   get unlockDCs() {
     return {
-      bash: this.getFlag("crucible", "bash") ?? CrucibleWall.#DEFAULT_UNLOCK_DCS.bash,
+      force: this.getFlag("crucible", "force") ?? CrucibleWall.#DEFAULT_UNLOCK_DCS.force,
       pick: this.getFlag("crucible", "pick") ?? CrucibleWall.#DEFAULT_UNLOCK_DCS.pick
     };
   }
@@ -71,7 +73,7 @@ export default class CrucibleWall extends foundry.documents.WallDocument {
 
   /**
    * Measure the separation in feet between a token's border and the nearest point of this door.
-   * @param {CrucibleToken} token
+   * @param {CrucibleTokenObject} token
    * @returns {number}
    */
   #measureDistance(token) {
@@ -141,10 +143,14 @@ export default class CrucibleWall extends foundry.documents.WallDocument {
    * @returns {Promise<void>}
    */
   async bypassLock(actor) {
-    const bypass = actor.actions.bypassLock;
-    const interaction = {uuid: this.uuid};
-    const action = bypass.clone({}, {lazy: true, metadata: {interaction}});
-    action.prepare();
+    const action = new CrucibleAction({
+      id: "bypassLock",
+      name: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Name"),
+      img: "icons/sundries/misc/lock-open-yellow.webp",
+      description: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Description"),
+      cost: {action: 2},
+      target: {type: "self", scope: 1}
+    }, {actor, metadata: {interaction: {uuid: this.uuid}}});
     await action.use();
   }
 }

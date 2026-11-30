@@ -1647,21 +1647,6 @@ export const DEFAULT_ACTIONS = Object.freeze([
     }
   },
 
-  // Bypass Lock
-  {
-    id: "bypassLock",
-    name: "ACTION.DEFAULT_ACTIONS.BypassLock.Name",
-    img: "icons/sundries/misc/lock-open-yellow.webp",
-    description: "ACTION.DEFAULT_ACTIONS.BypassLock.Description",
-    target: {
-      type: "self",
-      scope: 1
-    },
-    cost: {
-      action: 2
-    }
-  },
-
   // Reactive Strike
   {
     id: "reactiveStrike",

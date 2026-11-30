@@ -41,11 +41,11 @@ import {resolveReferences} from "../enrichers.mjs";
 
 /**
  * @typedef ActionChoice
- * @property {string} name                                  The name of this choice
- * @property {string} label                                 The label to show for this choice in the action use dialog
- * @property {string} value                                 The current value of this choice
- * @property {{id: string, label: string} & object} choices The possible ChoiceInputConfig choices for this choice
- * @property {string} [hint]                                The hint to show for this choice in the action use dialog
+ * @property {string} name               The name of this choice
+ * @property {string} label              The label to show for this choice in the action use dialog
+ * @property {string} value              The current value of this choice
+ * @property {{id: string, label: string, disabled?: boolean}[]} choices  The options available for this choice
+ * @property {string} [hint]             The hint to show for this choice in the action use dialog
  */
 
 /**

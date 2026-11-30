@@ -47,8 +47,8 @@
     },
     "DEFAULT_ACTIONS": {
       "BypassLock": {
-        "Bash": "Bash Lock",
-        "Description": "You attempt to bypass a lock, bashing it open using @Rule[skill.athletics] or, if you have @UUID[Compendium.crucible.equipment.Item.lockpicks0000000] equipped, picking it using @Rule[skill.stealth].",
+        "Description": "You attempt to bypass a lock, forcing it open using @Rule[skill.athletics] or, if you have @UUID[Compendium.crucible.equipment.Item.lockpicks0000000] equipped, picking it using @Rule[skill.stealth]. An equipped @UUID[Compendium.crucible.equipment.Item.crowbar000000000] makes forcing a lock intuitive, and an equipped crowbar or set of lockpicks improves the attempt by its quality and enchantment.",
+        "Force": "Force Lock",
         "Mechanism": "Bypass Mechanism",
         "Name": "Bypass Lock",
         "Pick": "Pick Lock"
@@ -3117,9 +3117,9 @@
   },
   "WALL": {
     "FIELDS": {
-      "bash": {
-        "hint": "The DC for an Athletics skill check to break down this door, if locked.",
-        "label": "Door Bash DC"
+      "force": {
+        "hint": "The DC for an Athletics skill check to force this door open, if locked.",
+        "label": "Door Force DC"
       },
       "pick": {
         "hint": "The DC for a Stealth skill check to pick this door's lock, if locked.",

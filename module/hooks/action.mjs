@@ -388,39 +388,38 @@ Object.assign(HOOKS.bullrush, HOOKS.bullrush._passThroughCreature(1));
 /* -------------------------------------------- */
 
 HOOKS.bypassLock = {
-  suppressFromSheet: true,
   canUse() {
     const inCombat = game.combat?.started && game.combat.getCombatantsByActor(this.actor).length;
     if ( inCombat && (game.combat.combatant?.actor !== this.actor) ) {
-      throw new Error(_loc("ACTION.WARNINGS.NotYourTurn", {action: this}));
+      throw new Error(_loc("ACTION.WARNINGS.NotYourTurn", {action: this.name}));
     }
     const wall = fromUuidSync(this.metadata.interaction?.uuid);
-    if ( wall && !wall.tokenInRange(this.token?.object) ) {
-      throw new Error(_loc("ACTION.WARNINGS.InteractRange"));
-    }
+    if ( !wall?.isLocked ) return false;
+    if ( !wall.tokenInRange(this.token?.object) ) throw new Error(_loc("ACTION.WARNINGS.InteractRange"));
   },
   initialize() {
     // Add bypass mechanism choice if missing
     if ( !this.usage.additionalChoices.find(c => c.name === "bypassMechanism") ) {
+      const hasLockpicks = !!HOOKS.bypassLock._getTool(this.actor, "pick");
       this.usage.additionalChoices.push({
         name: "bypassMechanism",
         label: "ACTION.DEFAULT_ACTIONS.BypassLock.Mechanism",
         choices: [{
-          id: "bash",
-          label: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Bash")
+          id: "force",
+          label: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Force")
         }, {
           id: "pick",
           label: _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Pick"),
-          disabled: !this.actor.equipment.toolbelt.some(t => t.system.identifier === "lockpicks")
+          disabled: !hasLockpicks
         }],
-        value: "bash"
+        value: hasLockpicks ? "pick" : "force"
       });
     }
 
     // Set name & image, increase action cost if picking
     const bypassMechanism = this.usage.additionalChoices.find(c => c.name === "bypassMechanism")?.value;
-    if ( bypassMechanism === "bash" ) {
-      this.name = _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Bash");
+    if ( bypassMechanism === "force" ) {
+      this.name = _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Force");
       this.img = "icons/skills/melee/shield-damaged-broken-gold.webp";
     } else {
       this.name = _loc("ACTION.DEFAULT_ACTIONS.BypassLock.Pick");
@@ -433,30 +432,34 @@ HOOKS.bypassLock = {
     this.tags.add(skillId);
     this.tags.add("harmless");
     SYSTEM.ACTION.TAGS[skillId].initialize.call(this);
+
+    // The tool used improves the attempt by its quality and enchantment
+    const tool = HOOKS.bypassLock._getTool(this.actor, bypassMechanism);
+    if ( tool ) {
+      if ( bypassMechanism === "force" ) this.usage.bonuses.skill = this.actor.getSkillBonus([skillId], {intuitive: true});
+      const {quality, enchantment} = tool.system.config;
+      this.usage.bonuses.skill += quality.bonus;
+      this.usage.bonuses.enchantment = Math.max(this.usage.bonuses.enchantment, enchantment.bonus);
+    }
+  },
+  prepare() {
+    const bypassMechanism = this.usage.additionalChoices.find(c => c.name === "bypassMechanism")?.value;
+    const dc = fromUuidSync(this.metadata.interaction.uuid)?.unlockDCs[bypassMechanism];
+    if ( Number.isNumeric(dc) ) this.usage.dc = dc;
   },
   preActivate() {
-    // Set DC according to selected bypass mechanism, and store selected bypass mechanism
+    const {OPEN, CLOSED, LOCKED} = CONST.WALL_DOOR_STATES;
     const bypassMechanism = this.usage.additionalChoices.find(c => c.name === "bypassMechanism")?.value;
-    const wall = fromUuidSync(this.metadata.interaction?.uuid);
-    if ( !wall ) return;
-    const dc = wall.unlockDCs[bypassMechanism];
-    if ( Number.isNumeric(dc) ) this.usage.dc = dc;
-    this.metadata.interaction.bypassMechanism = bypassMechanism;
+    const ds = (bypassMechanism === "force") ? OPEN : CLOSED;
+    Object.assign(this.metadata.interaction, {changes: {ds}, prior: {ds: LOCKED}});
   },
   async confirm(reverse) {
-    const {uuid, bypassMechanism} = this.metadata.interaction ?? {};
-    const wall = uuid ? await fromUuid(uuid) : null;
-    if ( !wall ) return;
-
-    // If failed roll, no changes
-    if ( this.selfEvents?.hasRoll && !this.selfEvents.isSuccess ) return;
-
-    // If reversing, re-lock door; if bashing, open door; if picking, unlock door
-    let newState;
-    if ( reverse ) newState = CONST.WALL_DOOR_STATES.LOCKED;
-    else if ( bypassMechanism === "bash" ) newState = CONST.WALL_DOOR_STATES.OPEN;
-    else newState = CONST.WALL_DOOR_STATES.CLOSED;
-    await wall.update({ds: newState});
+    await HOOKS.interact.confirm.call(this, reverse);
+  },
+  _TOOLS: {force: "crowbar", pick: "lockpicks"},
+  _getTool(actor, mechanism) {
+    const identifier = HOOKS.bypassLock._TOOLS[mechanism];
+    return actor.equipment.toolbelt.find(t => (t.system.identifier === identifier) && !t.system.broken);
   }
 };
 
