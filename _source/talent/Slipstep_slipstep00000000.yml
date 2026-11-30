@@ -42,6 +42,7 @@ system:
       tags:
         - reaction
         - movement
+        - elusive
       summon: null
   iconicSpells: 0
   training: athletics

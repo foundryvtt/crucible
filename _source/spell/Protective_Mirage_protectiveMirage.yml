@@ -48,6 +48,7 @@ system:
       tags:
         - spell
         - iconicSpell
+        - elusive
       name: Protective Mirage
       condition: ''
       description: >-

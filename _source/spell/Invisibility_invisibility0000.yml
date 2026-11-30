@@ -57,6 +57,7 @@ system:
         - spell
         - iconicSpell
         - maintained
+        - elusive
       summon: null
       rune: illumination
       gesture: aspect

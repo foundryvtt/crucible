@@ -842,6 +842,16 @@ HOOKS[ENVIRONMENT_TALENT_ID] = {
 
 /* -------------------------------------------- */
 
+HOOKS.elusiveFlight000 = {
+  prepareAction(_item, action) {
+    const {movement, token} = action;
+    if ( !action.tags.has("movement") || !token || !movement?.waypoints.every(w => w.action === "fly") ) return;
+    if ( token._testRestingMovementState(movement.origin, {action: "fly"}) === "flying" ) action.tags.add("elusive");
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.eyeofthestorm000 = {
   prepareAttack(item, action, target, rollData) {
     if ( HOOKS.eyeofthestorm000._isDelayedAttack.call(this, action, target) ) {

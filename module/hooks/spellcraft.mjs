@@ -120,6 +120,14 @@ HOOKS.create = {
 
 /* -------------------------------------------- */
 
+HOOKS.eluding = {
+  initialize() {
+    this.tags.add("elusive");
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.life = {
   initialize() {
     if ( this.inflection?.id === "negate" ) this.usage.restoration = false;

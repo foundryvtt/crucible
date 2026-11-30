@@ -474,6 +474,14 @@ export const TAGS = {
     category: "modifiers"
   },
 
+  // Cannot be answered by a reaction which involves a Strike
+  elusive: {
+    tag: "elusive",
+    label: "ACTION.TAG.Elusive",
+    tooltip: "ACTION.TAG.ElusiveTooltip",
+    category: "modifiers"
+  },
+
   // Happens to a creature rather than being chosen, may be used while Incapacitated
   involuntary: {
     tag: "involuntary",
@@ -848,6 +856,13 @@ export const TAGS = {
       else if ( this.tags.has("thrown") ) {
         const thrownRange = Math.min(...strikes.map(w => w.system.thrownRange));
         this.range.maximum = (this._source.range.maximum ?? 0) + thrownRange;
+      }
+    },
+    canUse() {
+      if ( !this.tags.has("reaction") ) return;
+      const lastAction = ChatMessage.implementation.getLastAction();
+      if ( lastAction?.tags.has("elusive") ) {
+        throw new Error(_loc("ACTION.WARNINGS.CannotReact", {action: this.name, target: lastAction.name}));
       }
     },
     acquireTargets(targets) {
