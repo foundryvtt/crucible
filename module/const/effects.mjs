@@ -416,6 +416,24 @@ export function shocked(actor, {ability="intellect", amount, turns=3}={}) {
 }
 
 /**
+ * Generate a standardized exposed effect, applying the exposed status condition to the target.
+ * @param {Actor} actor
+ * @param {{turns?: number}} [options]
+ * @returns {Partial<ActiveEffectData>}
+ */
+export function exposed(actor, {turns=1}={}) {
+  const {name, img} = CONFIG.statusEffects.exposed;
+  return {
+    _id: getEffectId("Exposed"),
+    name: _loc(name),
+    img,
+    duration: {value: turns, units: "rounds", expiry: "turnEnd"},
+    origin: actor?.uuid,
+    statuses: ["exposed"]
+  };
+}
+
+/**
  * Generate a standardized hexed effect.
  * @param {Actor} actor
  * @param {{turns?: number}} [options]

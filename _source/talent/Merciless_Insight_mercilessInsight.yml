@@ -1,0 +1,32 @@
+folder: c0nl6X8tp4Of0Y4O
+name: Merciless Insight
+type: talent
+img: icons/magic/perception/eye-slit-orange.webp
+system:
+  description: >-
+    <p>A mind thrown off its balance reveals every flaw in its guard. Your
+    attacks against a creature which is @Condition[disoriented] have their
+    @Rule[dice.criticalSuccess] threshold reduced by 1.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+  nodes:
+    - wis4a
+  iconicSpells: 0
+effects: []
+flags: {}
+_stats:
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+  coreVersion: '14.367'
+  systemId: crucible
+  systemVersion: 0.10.2
+  createdTime: null
+  modifiedTime: null
+  lastModifiedBy: null
+ownership:
+  default: 0
+_id: mercilessInsight
+sort: 100000
+_key: '!items!mercilessInsight'

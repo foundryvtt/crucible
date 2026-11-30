@@ -3291,6 +3291,21 @@ HOOKS.tuskCharge = {
 
 /* -------------------------------------------- */
 
+HOOKS.unbowed = {
+  canUse() {
+    const {RESIST} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action} = this.requirePriorAttack({defense: ["reflex", "fortitude", "willpower"], results: [RESIST]});
+    this.usage.priorAction = action;
+  },
+  acquireTargets(targets) {
+    targets.length = 0; // Target the attacker whose attack you resisted
+    const {actor, token} = this.usage.priorAction ?? {};
+    if ( actor && token ) targets.push({token, actor, uuid: actor.uuid, name: token.name});
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.unshakeablePoise = {
   postActivate() {
     const activation = this.events.find(e => e.type === "activation");

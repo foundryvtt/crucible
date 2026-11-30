@@ -1,0 +1,35 @@
+folder: p4F0SmUoKJr0riBd
+name: Unarmored Discipline
+type: talent
+img: icons/skills/melee/unarmed-punch-fist-white.webp
+system:
+  description: >-
+    <p>Unburdened by armor, you trust your body and mind to carry you clear of
+    harm. While <strong>Unarmored</strong>, you gain a +2 bonus to your
+    @Rule[defense.reflex] and @Rule[defense.willpower] defenses.</p>
+  actions: []
+  keywords:
+    - playstyle.defensive
+    - armor.unarmored
+    - defense.reflex
+    - defense.willpower
+  nodes:
+    - wis4a
+  iconicSpells: 0
+effects: []
+flags: {}
+_stats:
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+  coreVersion: '14.367'
+  systemId: crucible
+  systemVersion: 0.10.2
+  createdTime: null
+  modifiedTime: null
+  lastModifiedBy: null
+ownership:
+  default: 0
+_id: unarmoredDiscip0
+sort: 100000
+_key: '!items!unarmoredDiscip0'

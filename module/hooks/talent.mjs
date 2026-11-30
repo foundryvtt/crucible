@@ -844,17 +844,27 @@ HOOKS[ENVIRONMENT_TALENT_ID] = {
 
 HOOKS.eyeofthestorm000 = {
   prepareAttack(item, action, target, rollData) {
-    if ( !action.tags.has("strike") && !action.tags.has("spell") ) return;
-    const delay = this.flags.crucible?.delay;
-    if ( !delay ) return;
-    if ( this.getDispositionTowards(target) !== CONST.TOKEN_DISPOSITIONS.HOSTILE ) return;
-    const targetTurn = target.combatant?.turnNumber;
-    if ( !Number.isNumeric(targetTurn) ) return;
-    if ( (targetTurn >= delay.fromTurn) && (targetTurn < (this.combatant?.turnNumber ?? 0)) ) {
+    if ( HOOKS.eyeofthestorm000._isDelayedAttack.call(this, action, target) ) {
       rollData.boons.eyeOfTheStorm = {label: item.name, number: 2};
     }
+  },
+  /**
+   * Is this a strike or spell, made after Delaying, against an enemy that acted while this actor waited?
+   * @this {CrucibleActor}
+   * @param {CrucibleAction} action
+   * @param {CrucibleActor} target
+   * @returns {boolean}
+   * @internal
+   */
+  _isDelayedAttack(action, target) {
+    if ( !action.tags.has("strike") && !action.tags.has("spell") ) return false;
+    const delay = this.flags.crucible?.delay;
+    if ( !delay || (this.getDispositionTowards(target) !== CONST.TOKEN_DISPOSITIONS.HOSTILE) ) return false;
+    const targetTurn = target.combatant?.turnNumber;
+    if ( !Number.isNumeric(targetTurn) ) return false;
+    return (targetTurn >= delay.fromTurn) && (targetTurn < (this.combatant?.turnNumber ?? 0));
   }
-}
+};
 
 /* -------------------------------------------- */
 
@@ -1137,6 +1147,20 @@ HOOKS.impenetrableGuar = {
 
 /* -------------------------------------------- */
 
+HOOKS.inevitableOpenin = {
+  rollAction(_item, action, target) {
+    if ( this.system.status?.inevitableOpening || action.usage.actorStatus.inevitableOpening ) return;
+    if ( !HOOKS.eyeofthestorm000._isDelayedAttack.call(this, action, target) ) return;
+    const {GLANCE} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const event = action.eventsByTarget.get(target)?.roll.find(e => e.roll.data.result >= GLANCE);
+    if ( !event ) return;
+    event.effects.push(SYSTEM.EFFECTS.exposed(this));
+    action.usage.actorStatus.inevitableOpening = true; // Only once per round
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.infiltrator00000 = {
   prepareAction(_item, action) {
     if ( action.id !== "sneak" ) return;
@@ -1346,9 +1370,28 @@ HOOKS.mentalfortress00 = {
 
 /* -------------------------------------------- */
 
+HOOKS.mercilessInsight = {
+  prepareAttack(_item, action, target, rollData) {
+    if ( !target?.statuses.has("disoriented") || action.tags.has("harmless") ) return;
+    rollData.criticalSuccessThreshold = (rollData.criticalSuccessThreshold ?? 6) - 1;
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.mesmer0000000000 = {
   applyCriticalEffects(_item, action) {
     applyRuneCritEffect(this, action, "illusion", ability => SYSTEM.EFFECTS.confused(this, {ability}));
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.monk000000000000 = {
+  prepareWeapons(_item, weapons) {
+    for ( const w of [weapons.mainhand, weapons.offhand] ) {
+      if ( w?.config.category.id === "unarmed" ) w.system.scaling = "dexterity.wisdom";
+    }
   }
 };
 
@@ -2293,6 +2336,16 @@ HOOKS.unarmedblocking0 = {
     if ( armed ) return;
     const toughness = this.system.abilities.toughness.value;
     defenses.block.bonus += Math.ceil(toughness / 2);
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.unarmoredDiscip0 = {
+  prepareDefenses(_item, defenses) {
+    if ( !this.equipment.unarmored ) return;
+    defenses.reflex.bonus += 2;
+    defenses.willpower.bonus += 2;
   }
 };
 

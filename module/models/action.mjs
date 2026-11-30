@@ -2359,7 +2359,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
    * @param {object} [options]
    * @param {CrucibleActor|null} [options.target]  The actor who must have been attacked, or null for the sole target
    * @param {number[]} [options.results]           Accepted results in AttackRoll.RESULT_TYPES, any if omitted
-   * @param {string} [options.defense]             The defense the attack must have targeted, any if omitted
+   * @param {string|string[]} [options.defense]    The defense, or one of the defenses, the attack must have targeted
    * @param {boolean} [options.melee=false]        Require a melee attack
    * @param {boolean} [options.strike=false]       Require a weapon Strike
    * @param {boolean} [options.single=false]       Require an attack with a single target
@@ -2373,6 +2373,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
     const fail = (key, data={}) => {
       throw new Error(_loc(`ACTION.WARNINGS.${key}`, {action: this.name, ...data}));
     };
+    const either = labels => new Intl.ListFormat(game.i18n.lang, {style: "long", type: "disjunction"}).format(labels);
     const action = ChatMessage.implementation.getLastAction();
     if ( unconfirmed && action?.message.flags.crucible.confirmed ) fail("AlreadyConfirmed");
     if ( !action?.target.isAttack ) fail("MustReactAttack");
@@ -2386,16 +2387,14 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
     // The attacked actor's attack rolls which targeted the required defense with an accepted result
     let events = action.eventsByTarget.get(target).roll;
     if ( defense ) {
-      events = events.filter(e => e.roll.data.defenseType === defense);
-      if ( !events.length ) fail("MustReactDefense", {defense: _loc(SYSTEM.DEFENSES[defense].label)});
+      const defenses = [defense].flat();
+      events = events.filter(e => defenses.includes(e.roll.data.defenseType));
+      if ( !events.length ) fail("MustReactDefense", {defense: either(defenses.map(d => _loc(SYSTEM.DEFENSES[d].label)))});
     }
     if ( results ) {
       events = events.filter(e => results.includes(e.roll.data.result));
-      if ( !events.length ) {
-        const labels = results.map(r => _loc(crucible.api.dice.AttackRoll.RESULT_TYPE_LABELS[r]));
-        const list = new Intl.ListFormat(game.i18n.lang, {style: "long", type: "disjunction"}).format(labels);
-        fail("MustReactResult", {results: list});
-      }
+      const labels = results.map(r => _loc(crucible.api.dice.AttackRoll.RESULT_TYPE_LABELS[r]));
+      if ( !events.length ) fail("MustReactResult", {results: either(labels)});
     }
     return {action, target, events};
   }

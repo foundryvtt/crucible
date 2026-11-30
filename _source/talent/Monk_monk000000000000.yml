@@ -4,10 +4,10 @@ _id: monk000000000000
 img: icons/magic/earth/strike-fist-stone-gray.webp
 system:
   description: >-
-    <p>You balance monastic discipline with expertise in martial arts, balancing
-    attack and defense in harmony.</p><p>While <strong>Unarmored</strong>, you
-    gain a +2 bonus to your @Rule[defense.reflex] and @Rule[defense.willpower]
-    defenses.</p><p>While <strong>Unarmed</strong> you can use the
+    <p>You balance monastic discipline with expertise in martial arts, turning
+    insight and speed into the force of your blows.</p><p>Your
+    <strong>Unarmed</strong> strikes scale using @Rule[ability.dexterity] and
+    @Rule[ability.wisdom].</p><p>While <strong>Unarmed</strong> you can use the
     <strong>Double Punch</strong> action.</p>
   actions:
     - id: doublePunch
@@ -41,11 +41,7 @@ system:
       summon: null
   keywords:
     - playstyle.melee
-    - playstyle.defensive
     - weapon.unarmed
-    - armor.unarmored
-    - defense.reflex
-    - defense.willpower
   nodes:
     - sig3.dexterity
     - sig3.wisdom

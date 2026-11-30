@@ -1144,14 +1144,12 @@ export default class CrucibleBaseActor extends foundry.abstract.TypeDataModel {
    * Defense base is the system passive base of 12 with a penalty for creatures below level zero.
    */
   #prepareSaveDefenses() {
-    const {equipment, talentIds} = this.parent;
     const base = SYSTEM.PASSIVE_BASE + Math.min(this.advancement.level, 0);
     for ( const [k, sd] of Object.entries(SYSTEM.DEFENSES) ) {
       if ( sd.type !== "save" ) continue;
       const d = this.defenses[k];
       d.base = base;
       if ( !this.parent.isIncapacitated ) d.base += this.parent.getAbilityBonus(sd.abilities);
-      if ( (k !== "fortitude") && talentIds.has("monk000000000000") && equipment.unarmored ) d.bonus += 2; // TODO move to talent hooks
     }
   }
 

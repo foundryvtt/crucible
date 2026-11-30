@@ -1,0 +1,90 @@
+folder: Md0gbb0qzKkjEDju
+name: Unbowed
+type: talent
+img: icons/magic/defensive/shield-barrier-deflect-gold.webp
+system:
+  description: >-
+    <p>Your composure is a weapon of its own. When a foe's attempt to break you
+    fails, you turn the moment back upon them, leaving them reeling and
+    uncertain.</p>
+  actions:
+    - id: unbowed
+      name: Unbowed
+      img: icons/magic/defensive/shield-barrier-deflect-gold.webp
+      condition: You resisted an attack against your Reflex, Fortitude, or Willpower.
+      description: >-
+        <p>As a @Rule[action.reaction] when you resist an attack that targeted
+        your @Rule[defense.reflex], @Rule[defense.fortitude], or
+        @Rule[defense.willpower] defense, you exploit the opening it leaves.
+        Make an @Rule[skill.awareness] skill attack against the
+        @Rule[defense.willpower] defense of the creature which made the attack.
+        On a success, it becomes @Condition[disoriented] until the end of its
+        next turn.</p>
+      cost:
+        action: 0
+        focus: 1
+        heroism: 0
+        hands: 0
+        weapon: false
+      range:
+        minimum: null
+        maximum: null
+        weapon: false
+      target:
+        type: single
+        number: 1
+        scope: 3
+        self: false
+      effects:
+        - name: Disoriented
+          scope: 3
+          statuses:
+            - disoriented
+          duration:
+            value: 1
+            units: rounds
+            expiry: turnEnd
+            expired: false
+          result:
+            type: success
+            all: false
+          system:
+            changes: []
+            dot: []
+            maintenance:
+              cost: null
+              hands: 0
+            regions: []
+            summons: []
+            properties: []
+      tags:
+        - reaction
+        - skill
+        - awareness
+        - willpower
+      summon: null
+  keywords:
+    - action.reaction
+    - defense.reflex
+    - defense.fortitude
+    - defense.willpower
+  nodes:
+    - wis4a
+  iconicSpells: 0
+effects: []
+flags: {}
+_stats:
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+  coreVersion: '14.367'
+  systemId: crucible
+  systemVersion: 0.10.2
+  createdTime: null
+  modifiedTime: null
+  lastModifiedBy: null
+ownership:
+  default: 0
+_id: unbowed000000000
+sort: 100000
+_key: '!items!unbowed000000000'

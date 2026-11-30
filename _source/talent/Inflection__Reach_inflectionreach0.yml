@@ -1,7 +1,7 @@
 folder: mFfsius4gpT45Q2R
 name: 'Inflection: Reach'
 type: talent
-_id: inflectionreach0
+_id: inflectionReach0
 img: icons/magic/light/beam-layered-teal.webp
 system:
   description: >-
@@ -35,4 +35,4 @@ _stats:
   modifiedTime: null
   lastModifiedBy: null
   exportSource: null
-_key: '!items!inflectionreach0'
+_key: '!items!inflectionReach0'
