@@ -3109,6 +3109,22 @@ HOOKS.equipItem = {
       const effects = Array.from(item.system.deployedEffects(), e => ({_id: e.id, _action: "delete"}));
       if ( effects.length ) this.recordEvent({type: "effect", target: this.actor, effects});
     }
+  },
+  async confirm(reverse) {
+    if ( reverse ) return;
+    // Verify that the target slot is still available, otherwise reverse the action
+    for ( const update of this.selfUpdateEvent.actorUpdates.items ?? [] ) {
+      if ( update.system?.equipped !== true ) continue;
+      const item = this.actor.items.get(update._id);
+      if ( !item ) continue;
+      try {
+        this.actor.canEquipItem(item, {slot: update.system.slot});
+      } catch(err) {
+        ui.notifications.warn(err.message);
+        await this.updateMessage({reversed: true});
+        throw err; // Throw so that the normal confirmation flow is blocked
+      }
+    }
   }
 };
 

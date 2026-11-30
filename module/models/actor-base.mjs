@@ -677,7 +677,7 @@ export default class CrucibleBaseActor extends foundry.abstract.TypeDataModel {
    */
   _prepareWeapons(weaponItems) {
     const slotInUse = (item, type) => {
-      item.updateSource({"system.equipped": false});
+      item.system.equipped = false;
       const w = _loc("WARNING.CannotEquipSlotInUse", {actor: this.parent.name, item: item.name, type});
       console.warn(w);
     };
