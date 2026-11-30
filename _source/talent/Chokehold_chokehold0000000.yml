@@ -6,8 +6,8 @@ system:
   description: >-
     <p>Your grip closes around the throat. A creature you
     @Action[Compendium.crucible.talent.Item.grapple000000000 grapple] is also
-    @Condition[silenced] for as long as your Grapple holds, leaving it unable
-    to perform any action with the @Rule[action.vocal] tag or to cast a
+    @Condition[silenced] for as long as your Grapple holds, leaving it unable to
+    perform any action with the @Rule[action.vocal] tag or to cast a
     <strong>Spell</strong> which includes a metamagic
     <strong>Inflection</strong>.</p>
   actions: []

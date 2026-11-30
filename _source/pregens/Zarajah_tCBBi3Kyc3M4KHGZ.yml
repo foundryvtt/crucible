@@ -180,10 +180,7 @@ system:
     sizeBonus: 0
     strideBonus: 0
     engagementBonus: 0
-  status:
-    lastAction: rest
-    hasAttacked: true
-    rangedAttack: true
+  status: null
   favorites:
     - cast
     - defend
@@ -322,11 +319,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.flameStaff000000
       duplicateSource: null
@@ -365,11 +362,11 @@ items:
       invested: false
       actions: []
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.ringMail00000000
       duplicateSource: null
@@ -442,9 +439,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.camaraderie00000
       duplicateSource: null
@@ -531,11 +528,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeKinesis00000
       duplicateSource: null
@@ -604,9 +601,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.diversionist0000
       duplicateSource: null
@@ -631,7 +628,7 @@ items:
           description: >-
             <p>You use your equipped <strong>Talisman</strong> to attempt to
             regain some @Rule[resource.focus]. You perform a
-            @Rule[action.harmless] <strong>Strike</strong> against your own
+            @Rule[action.harmless] @Rule[action.strike] against your own
             @Rule[defense.madness].</p><p>On a success you recover
             @Rule[resource.focus]{+1 Focus} if using a one-handed
             <strong>Talisman</strong> and @Rule[resource.focus]{+2 Focus} if
@@ -675,11 +672,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.refocus000000000
       duplicateSource: null
@@ -759,12 +756,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      modifiedTime: 1795393860999
-      createdTime: 1795393860999
+      modifiedTime: 1796056688403
+      createdTime: 1796056688403
       compendiumSource: Compendium.crucible.talent.Item.runeFlame0000000
       duplicateSource: null
       exportSource: null
@@ -802,12 +799,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393860999
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393860999
+      createdTime: 1796056688403
       compendiumSource: Compendium.crucible.talent.Item.gesturearrow0000
       duplicateSource: null
       exportSource: null
@@ -842,12 +839,12 @@ items:
     sort: 0
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393860999
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393860999
+      createdTime: 1796056688403
       compendiumSource: Compendium.crucible.talent.Item.opportunisticspe
       duplicateSource: null
       exportSource: null
@@ -880,9 +877,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.opportunist00000
       duplicateSource: null
@@ -949,9 +946,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.intuitweakness00
       duplicateSource: null
@@ -1029,11 +1026,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.counterspell0000
       duplicateSource: null
@@ -1072,9 +1069,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.inflectionquicke
       duplicateSource: null
@@ -1115,12 +1112,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393860999
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393860999
+      createdTime: 1796056688403
       compendiumSource: Compendium.crucible.talent.Item.pyromancer000000
       duplicateSource: null
       exportSource: null
@@ -1154,11 +1151,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.sorcerer00000000
       duplicateSource: null
@@ -1194,9 +1191,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.piercingBolts000
       duplicateSource: null
@@ -1275,11 +1272,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.quickening000000
       duplicateSource: null
@@ -1317,9 +1314,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.inflectioncompos
       duplicateSource: null
@@ -1358,9 +1355,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.inflectionpush00
       duplicateSource: null
@@ -1371,42 +1368,6 @@ items:
     ownership:
       default: 0
     _key: '!actors.items!tCBBi3Kyc3M4KHGZ.inflectionpush00'
-  - name: Certain Focus
-    type: talent
-    img: icons/magic/symbols/runes-star-orange.webp
-    system:
-      description: >-
-        <p>Drawing your reserves back into yourself has become as reliable as
-        breathing. Your
-        @UUID[Compendium.crucible.talent.Item.refocus000000000]{Refocus} action
-        can no longer fail, though it may still critically succeed.</p>
-      actions: []
-      nodes:
-        - pre2b
-      iconicSpells: 0
-      training: talisman
-      spellcraft: ''
-      requirements:
-        training: {}
-      keywords: []
-    effects: []
-    flags: {}
-    _stats:
-      systemId: crucible
-      systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
-      lastModifiedBy: WRGzDgYAt3ZuX6TU
-      compendiumSource: Compendium.crucible.talent.Item.certainFocus0000
-      duplicateSource: null
-      exportSource: null
-    _id: certainFocus0000
-    folder: null
-    sort: 0
-    ownership:
-      default: 0
-    _key: '!actors.items!tCBBi3Kyc3M4KHGZ.certainFocus0000'
   - name: Kineturge
     type: talent
     img: icons/skills/ranged/bullets-triple-ball-yellow.webp
@@ -1435,11 +1396,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.kineturge0000000
       duplicateSource: null
@@ -1483,12 +1444,12 @@ items:
     sort: 0
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393860999
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393860999
+      createdTime: 1796056688403
       compendiumSource: Compendium.crucible.talent.Item.gesturepulse0000
       duplicateSource: null
       exportSource: null
@@ -1526,11 +1487,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.gestureBlast0000
       duplicateSource: null
@@ -1669,11 +1630,11 @@ items:
         sort: 100000
         flags: {}
         _stats:
-          coreVersion: '14.370'
+          coreVersion: '14.371'
           systemId: crucible
           systemVersion: 0.11.3
-          createdTime: 1795393860999
-          modifiedTime: 1795393860999
+          createdTime: 1796056688403
+          modifiedTime: 1796056688403
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.luminous00000000
           duplicateSource: null
@@ -1684,11 +1645,11 @@ items:
       ember:
         crucibleOverride: true
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.gemOfIlluminatio
       duplicateSource: null
@@ -1801,11 +1762,11 @@ items:
         sort: 200000
         flags: {}
         _stats:
-          coreVersion: '14.370'
+          coreVersion: '14.371'
           systemId: crucible
           systemVersion: 0.11.3
-          createdTime: 1795393860999
-          modifiedTime: 1795393860999
+          createdTime: 1796056688403
+          modifiedTime: 1796056688403
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.focusing00000000
           duplicateSource: null
@@ -1814,11 +1775,11 @@ items:
           !actors.items.effects!tCBBi3Kyc3M4KHGZ.GVmmPchPHHyBvEFf.focusing00000000
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.spellband0000000
       duplicateSource: null
@@ -1939,11 +1900,11 @@ items:
       ember:
         crucibleOverride: true
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.frostdropFlask00
       duplicateSource: null
@@ -2053,11 +2014,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.alchemistsFire00
       duplicateSource: null
@@ -2137,11 +2098,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.healingElixir000
       duplicateSource: null
@@ -2229,11 +2190,11 @@ items:
     flags: {}
     _id: devilkinLineage0
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393860999
-      modifiedTime: 1795393860999
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.devilkinLineage0
       duplicateSource: null
@@ -2243,50 +2204,55 @@ items:
     ownership:
       default: 0
     _key: '!actors.items!tCBBi3Kyc3M4KHGZ.devilkinLineage0'
+  - name: Dependable Refocus
+    type: talent
+    img: icons/magic/symbols/runes-star-orange.webp
+    system:
+      description: >-
+        <p>Practice has made the work of drawing your reserves back into
+        yourself steady and sure. Your
+        @Action[Compendium.crucible.talent.Item.refocus000000000 refocus] action
+        gains the @Rule[action.accurate] and @Rule[action.keen] tags.</p>
+      actions: []
+      keywords:
+        - weapon.talisman
+        - resource.focus
+      nodes:
+        - pre2b
+      iconicSpells: 0
+      training: talisman
+      spellcraft: ''
+      requirements:
+        training: {}
+    effects: []
+    flags: {}
+    _stats:
+      systemId: crucible
+      systemVersion: 0.11.3
+      coreVersion: '14.371'
+      createdTime: 1796056688403
+      modifiedTime: 1796056688403
+      lastModifiedBy: WRGzDgYAt3ZuX6TU
+      compendiumSource: Compendium.crucible.talent.Item.dependableRefocu
+      duplicateSource: null
+      exportSource: null
+    _id: dependableRefocu
+    folder: null
+    sort: 0
+    ownership:
+      default: 0
+    _key: '!actors.items!tCBBi3Kyc3M4KHGZ.dependableRefocu'
 effects: []
 flags:
   core: {}
   crucible:
     lastSpell: spell.kinesis.arrow
-    actionHistory:
-      - id: rest
-        messageId: BY8hDvPbeRhFvoiq
-        combat: null
-      - id: strike
-        messageId: aVthLCNS4iYMbXRq
-        combat: null
-      - id: strike
-        messageId: T9hUNQXB530fe0Tx
-        combat: null
-      - id: strike
-        messageId: s9nhtJ2Nlo0yttNq
-        combat: null
-      - id: rest
-        messageId: V2fCGoWbud9ovYJc
-        combat: null
-      - id: strike
-        messageId: sgF7hz0toq5WcGxW
-        combat: null
-      - id: strike
-        messageId: x1csxKQ08bN1n65m
-        combat: null
-      - id: strike
-        messageId: 4GV22C8mPGOWn0bE
-        combat: null
-      - id: counterspell
-        messageId: 2sz9KjqxFpQobm2g
-        combat:
-          id: iYZ3HAw5nHDZCCVa
-          round: 1
-          turn: 3
-          combatantId: IVxZ7pdZO88zAAQ7
-          tokenId: L62zbZZ3PjGIAKO5
 _stats:
-  coreVersion: '14.370'
+  coreVersion: '14.371'
   systemId: crucible
   systemVersion: 0.11.3
-  createdTime: 1795393860999
-  modifiedTime: 1795393860999
+  createdTime: 1796056688403
+  modifiedTime: 1796056688403
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.tCBBi3Kyc3M4KHGZ

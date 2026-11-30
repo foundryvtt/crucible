@@ -324,9 +324,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.greatsword000000
       duplicateSource: null
@@ -365,11 +365,11 @@ items:
       invested: false
       actions: []
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.splintMail000000
       duplicateSource: null
@@ -393,7 +393,7 @@ items:
           description: >-
             <p>You use your equipped <strong>Talisman</strong> to attempt to
             regain some @Rule[resource.focus]. You perform a
-            @Rule[action.harmless] <strong>Strike</strong> against your own
+            @Rule[action.harmless] @Rule[action.strike] against your own
             @Rule[defense.madness].</p><p>On a success you recover
             @Rule[resource.focus]{+1 Focus} if using a one-handed
             <strong>Talisman</strong> and @Rule[resource.focus]{+2 Focus} if
@@ -437,11 +437,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.refocus000000000
       duplicateSource: null
@@ -478,9 +478,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.recognizespellcr
       duplicateSource: null
@@ -560,11 +560,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeFlame0000000
       duplicateSource: null
@@ -602,9 +602,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.armoredefficienc
       duplicateSource: null
@@ -644,12 +644,12 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.stronggrip000000
       duplicateSource: null
       exportSource: null
@@ -667,7 +667,7 @@ items:
     system:
       description: >-
         <p>A heavy weapon technique where you swing your weapon upwards, making
-        a second <strong>Strike</strong> with the backswing of a weapon which
+        a second @Rule[action.strike] with the backswing of a weapon which
         scales using @Rule[ability.strength].</p>
       actions:
         - id: uppercut
@@ -677,7 +677,7 @@ items:
           description: >-
             <p>Following a basic @Action[default strike] which did not
             @Rule[dice.criticalFailure]{Critically Miss}, you
-            <strong>Strike</strong> the same target again with the backswing of
+            @Rule[action.strike] the same target again with the backswing of
             your weapon at reduced @Rule[resource.action] cost.</p>
           tags:
             - afterStrike
@@ -713,11 +713,11 @@ items:
       requirements:
         training: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.uppercut00000000
       duplicateSource: null
@@ -756,12 +756,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.gesturearrow0000
       duplicateSource: null
       exportSource: null
@@ -796,12 +796,12 @@ items:
     sort: 0
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.opportunisticspe
       duplicateSource: null
       exportSource: null
@@ -838,11 +838,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.pyromancer000000
       duplicateSource: null
@@ -928,11 +928,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeStorm0000000
       duplicateSource: null
@@ -976,9 +976,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.surgeweaver00000
       duplicateSource: null
@@ -995,15 +995,15 @@ items:
     img: icons/weapons/swords/sword-winged-pink.webp
     system:
       description: >-
-        <p>You are an arcane warrior who can weave together
-        <strong>Strike</strong> and <strong>Spell</strong> relying on both
-        martial and arcane techniques in battle. The physical strikes of your
-        weaponry partially substitute for the somatic gestures of traditional
-        spellcraft.</p><p>While wielding a <strong>Melee</strong> weapon as your
-        mainhand weapon, spells you cast using <strong>Gesture: Strike</strong>
-        benefit from your weapon's damage bonus.</p><p>Immediately after
-        performing a <strong>Strike</strong> with a melee weapon, you may cast a
-        spell with its @Rule[resource.action] cost reduced by 1.</p>
+        <p>You are an arcane warrior who can weave together @Rule[action.strike]
+        and <strong>Spell</strong> relying on both martial and arcane techniques
+        in battle. The physical strikes of your weaponry partially substitute
+        for the somatic gestures of traditional spellcraft.</p><p>While wielding
+        a <strong>Melee</strong> weapon as your mainhand weapon, spells you cast
+        using <strong>Gesture: Strike</strong> benefit from your weapon's damage
+        bonus.</p><p>Immediately after performing a @Rule[action.strike] with a
+        melee weapon, you may cast a spell with its @Rule[resource.action] cost
+        reduced by 1.</p>
       actions: []
       iconicSpells: 1
       keywords:
@@ -1021,12 +1021,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.spellblade000000
       duplicateSource: null
       exportSource: null
@@ -1066,11 +1066,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.gestureCone00000
       duplicateSource: null
@@ -1087,13 +1087,13 @@ items:
     system:
       description: >-
         <p>You empower a direct close-range attack with the arcane essence of a
-        <strong>Rune</strong>, performing a <strong>Strike</strong> with your
+        <strong>Rune</strong>, performing a @Rule[action.strike] with your
         equipped weapon.</p><p>The <strong>Strike</strong> gesture scales using
         @Rule[ability.strength] and deal damage based on your used weapon but
         with the damage type of the incorporated <strong>Rune</strong>. This
         gesture does not require any free hand and has a base cost of <strong>1
         Focus</strong> in addition to the @Rule[resource.action] cost of your
-        weapon <strong>Strike</strong>.</p>
+        weapon @Rule[action.strike].</p>
       actions: []
       spellcraft: strike
       keywords:
@@ -1110,12 +1110,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.gesturestrike000
       duplicateSource: null
       exportSource: null
@@ -1143,8 +1143,8 @@ items:
           condition: You incapacitate an enemy with a melee attack.
           description: >-
             <p>After defeating an enemy, you immediately move up to your
-            @Rule[movement.stride] and <strong>Strike</strong> another foe that
-            you pass next to or end your movement adjacent to.</p>
+            @Rule[movement.stride] and @Rule[action.strike] another foe that you
+            pass next to or end your movement adjacent to.</p>
           cost:
             action: -2
             focus: 1
@@ -1179,12 +1179,12 @@ items:
       requirements:
         training: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393861019
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393861019
+      createdTime: 1796056688422
       compendiumSource: Compendium.crucible.talent.Item.ruthlessmomentum
       duplicateSource: null
       exportSource: null
@@ -1217,9 +1217,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.brutalDisplay000
       duplicateSource: null
@@ -1300,9 +1300,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.counterspell0000
       duplicateSource: null
@@ -1348,9 +1348,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      coreVersion: '14.371'
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.gestureaspect000
       duplicateSource: null
@@ -1441,11 +1441,11 @@ items:
       requirements:
         training: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.sunderingstrike0
       duplicateSource: null
@@ -1481,11 +1481,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.secondSkin000000
       duplicateSource: null
@@ -1572,11 +1572,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.coldwork00000000
       duplicateSource: null
@@ -1693,11 +1693,11 @@ items:
         sort: 100000
         flags: {}
         _stats:
-          coreVersion: '14.370'
+          coreVersion: '14.371'
           systemId: crucible
           systemVersion: 0.11.3
-          createdTime: 1795393861019
-          modifiedTime: 1795393861019
+          createdTime: 1796056688422
+          modifiedTime: 1796056688422
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.gliding000000000
           duplicateSource: null
@@ -1706,11 +1706,11 @@ items:
           !actors.items.effects!B40EKua2Q7zQ8CFZ.XwCcn8ix8YHgeOPM.gliding000000000
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.ringOfGliding000
       duplicateSource: null
@@ -1823,11 +1823,11 @@ items:
         sort: 200000
         flags: {}
         _stats:
-          coreVersion: '14.370'
+          coreVersion: '14.371'
           systemId: crucible
           systemVersion: 0.11.3
-          createdTime: 1795393861019
-          modifiedTime: 1795393861019
+          createdTime: 1796056688422
+          modifiedTime: 1796056688422
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.focusing00000000
           duplicateSource: null
@@ -1836,11 +1836,11 @@ items:
           !actors.items.effects!B40EKua2Q7zQ8CFZ.4WezppZ83uJwtgRV.focusing00000000
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.spellband0000000
       duplicateSource: null
@@ -1879,11 +1879,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.smithsToolkit000
       duplicateSource: null
@@ -1921,11 +1921,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.rope000000000000
       duplicateSource: null
@@ -2005,11 +2005,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.healingElixir000
       duplicateSource: null
@@ -2089,11 +2089,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.rallyingElixir00
       duplicateSource: null
@@ -2183,11 +2183,11 @@ items:
     flags: {}
     _id: orcLineage000000
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.orcLineage000000
       duplicateSource: null
@@ -2225,11 +2225,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393861019
-      modifiedTime: 1795393861019
+      createdTime: 1796056688422
+      modifiedTime: 1796056688422
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.cinderWand000000
       duplicateSource: null
@@ -2245,32 +2245,12 @@ flags:
   core: {}
   crucible:
     lastSpell: spell.flame.arrow
-    actionHistory:
-      - id: spell.flame.arrow
-        messageId: L4X4kVbBiE7dhUpQ
-        combat: null
-      - id: spell.flame.strike
-        messageId: tYWFrZ4xdtAH9mmp
-        combat:
-          id: gk20r52wqPhsolKb
-          round: 2
-          turn: 1
-          combatantId: h5BoLzXPp70rdtTJ
-          tokenId: dADEtTB8iYFSmMKd
-      - id: strike
-        messageId: Nh5cHBAzCwnAuNdY
-        combat:
-          id: gk20r52wqPhsolKb
-          round: 2
-          turn: 1
-          combatantId: h5BoLzXPp70rdtTJ
-          tokenId: dADEtTB8iYFSmMKd
 _stats:
-  coreVersion: '14.370'
+  coreVersion: '14.371'
   systemId: crucible
   systemVersion: 0.11.3
-  createdTime: 1795393861019
-  modifiedTime: 1795393861019
+  createdTime: 1796056688422
+  modifiedTime: 1796056688422
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.B40EKua2Q7zQ8CFZ

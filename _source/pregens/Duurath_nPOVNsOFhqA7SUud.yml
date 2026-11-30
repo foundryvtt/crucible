@@ -297,9 +297,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      coreVersion: '14.371'
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.warHammer0000000
       duplicateSource: null
@@ -341,9 +341,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      coreVersion: '14.371'
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.heaterShield0000
       duplicateSource: null
@@ -384,9 +384,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      coreVersion: '14.371'
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.scaleMail0000000
       duplicateSource: null
@@ -423,9 +423,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      coreVersion: '14.371'
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.armoredefficienc
       duplicateSource: null
@@ -450,7 +450,7 @@ items:
           condition: ''
           description: >-
             <p>Following a basic @Action[default strike] with your mainhand
-            weapon, you <strong>Strike</strong> with your shield, causing the
+            weapon, you @Rule[action.strike] with your shield, causing the
             @Condition[staggered] condition for <strong>1 Round</strong>.</p>
           cost:
             action: 0
@@ -512,11 +512,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.shieldBash000000
       duplicateSource: null
@@ -586,12 +586,12 @@ items:
     sort: 0
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393562380
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393562380
+      createdTime: 1796056442521
       compendiumSource: Compendium.crucible.talent.Item.intimidator00000
       duplicateSource: null
       exportSource: null
@@ -649,11 +649,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.heavyStrike00000
       duplicateSource: null
@@ -691,12 +691,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393562380
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393562380
+      createdTime: 1796056442521
       compendiumSource: Compendium.crucible.talent.Item.bulwark000000000
       duplicateSource: null
       exportSource: null
@@ -782,9 +782,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      coreVersion: '14.371'
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.inspireheroism00
       duplicateSource: null
@@ -873,11 +873,11 @@ items:
     flags: {}
     _id: dwarfLineage0000
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562380
-      modifiedTime: 1795393562380
+      createdTime: 1796056442521
+      modifiedTime: 1796056442521
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.dwarfLineage0000
       duplicateSource: null
@@ -894,9 +894,9 @@ flags:
 _stats:
   systemId: crucible
   systemVersion: 0.11.3
-  coreVersion: '14.370'
-  createdTime: 1795393562380
-  modifiedTime: 1795393562380
+  coreVersion: '14.371'
+  createdTime: 1796056442521
+  modifiedTime: 1796056442521
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.nPOVNsOFhqA7SUud

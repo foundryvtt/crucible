@@ -302,9 +302,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      coreVersion: '14.371'
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.greatsword000000
       duplicateSource: null
@@ -345,9 +345,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      coreVersion: '14.371'
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.splintMail000000
       duplicateSource: null
@@ -371,7 +371,7 @@ items:
           description: >-
             <p>You use your equipped <strong>Talisman</strong> to attempt to
             regain some @Rule[resource.focus]. You perform a
-            @Rule[action.harmless] <strong>Strike</strong> against your own
+            @Rule[action.harmless] @Rule[action.strike] against your own
             @Rule[defense.madness].</p><p>On a success you recover
             @Rule[resource.focus]{+1 Focus} if using a one-handed
             <strong>Talisman</strong> and @Rule[resource.focus]{+2 Focus} if
@@ -415,11 +415,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.refocus000000000
       duplicateSource: null
@@ -456,9 +456,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      coreVersion: '14.371'
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.recognizespellcr
       duplicateSource: null
@@ -538,11 +538,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeFlame0000000
       duplicateSource: null
@@ -580,9 +580,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      coreVersion: '14.371'
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.armoredefficienc
       duplicateSource: null
@@ -624,9 +624,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      coreVersion: '14.371'
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.stronggrip000000
       duplicateSource: null
@@ -645,7 +645,7 @@ items:
     system:
       description: >-
         <p>A heavy weapon technique where you swing your weapon upwards, making
-        a second <strong>Strike</strong> with the backswing of a weapon which
+        a second @Rule[action.strike] with the backswing of a weapon which
         scales using @Rule[ability.strength].</p>
       actions:
         - id: uppercut
@@ -655,7 +655,7 @@ items:
           description: >-
             <p>Following a basic @Action[default strike] which did not
             @Rule[dice.criticalFailure]{Critically Miss}, you
-            <strong>Strike</strong> the same target again with the backswing of
+            @Rule[action.strike] the same target again with the backswing of
             your weapon at reduced @Rule[resource.action] cost.</p>
           tags:
             - afterStrike
@@ -691,11 +691,11 @@ items:
       requirements:
         training: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.uppercut00000000
       duplicateSource: null
@@ -785,11 +785,11 @@ items:
     flags: {}
     _id: orcLineage000000
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.orcLineage000000
       duplicateSource: null
@@ -827,11 +827,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562376
-      modifiedTime: 1795393562376
+      createdTime: 1796056442516
+      modifiedTime: 1796056442516
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.cinderWand000000
       duplicateSource: null
@@ -850,9 +850,9 @@ flags:
 _stats:
   systemId: crucible
   systemVersion: 0.11.3
-  coreVersion: '14.370'
-  createdTime: 1795393562376
-  modifiedTime: 1795393562376
+  coreVersion: '14.371'
+  createdTime: 1796056442516
+  modifiedTime: 1796056442516
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.iPMperuo6ZvBLnp9

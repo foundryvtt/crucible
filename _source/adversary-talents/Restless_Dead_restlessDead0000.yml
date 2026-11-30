@@ -13,12 +13,12 @@ system:
     returns with half its maximum @Rule[resource.health] and
     @Rule[resource.morale], but no @Rule[resource.action],
     @Rule[resource.focus], or @Rule[resource.heroism], so it cannot act until
-    its next turn.</p><p>The @ref[actor.name]{creature} cannot Rise Again if
-    any of the following are true:</p><ul><li><p>It was defeated by a type of
-    damage for which it is <strong>Vulnerable</strong>.</p></li><li><p>The
-    magical forces which caused it to rise as undead are disrupted, countered,
-    or otherwise dispelled.</p></li><li><p>Its body is destroyed to a degree
-    that it can no longer maintain its physical form.</p></li></ul>
+    its next turn.</p><p>The @ref[actor.name]{creature} cannot Rise Again if any
+    of the following are true:</p><ul><li><p>It was defeated by a type of damage
+    for which it is <strong>Vulnerable</strong>.</p></li><li><p>The magical
+    forces which caused it to rise as undead are disrupted, countered, or
+    otherwise dispelled.</p></li><li><p>Its body is destroyed to a degree that
+    it can no longer maintain its physical form.</p></li></ul>
   actions:
     - id: riseAgain
       name: Rise Again

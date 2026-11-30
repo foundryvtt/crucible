@@ -302,9 +302,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.scimitar00000000
       duplicateSource: null
@@ -344,9 +344,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.studdedLeatherAr
       duplicateSource: null
@@ -383,11 +383,11 @@ items:
       dropped: false
       slot: 3
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.shortbow00000000
       duplicateSource: null
@@ -412,7 +412,7 @@ items:
           condition: ''
           description: >-
             <p>You can loose a shot under pressure, although with decreased
-            accuracy. You perform a <strong>Strike</strong> that is
+            accuracy. You perform a @Rule[action.strike] that is
             @Rule[action.difficult], but has a reduced @Rule[resource.action]
             cost.</p>
           cost:
@@ -451,11 +451,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.quickDraw0000000
       duplicateSource: null
@@ -536,11 +536,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeEarth0000000
       duplicateSource: null
@@ -577,9 +577,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.preparedness0000
       duplicateSource: null
@@ -600,9 +600,9 @@ items:
       actions:
         - id: markPrey
           description: >-
-            <p>You <strong>Strike</strong> using a special shot. If your attack
-            is successful the target is @Condition[exposed] for the next
-            <strong>3 Rounds</strong>.</p>
+            <p>You @Rule[action.strike] using a special shot. If your attack is
+            successful the target is @Condition[exposed] for the next <strong>3
+            Rounds</strong>.</p>
           tags:
             - ranged
             - difficult
@@ -671,9 +671,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.markprey00000000
       duplicateSource: null
@@ -694,7 +694,7 @@ items:
         points. When attacking a target that is @Condition[unaware],
         @Condition[flanked], or @Condition[exposed] using a weapon which scales
         with @Rule[ability.dexterity], you gain +2 damage to any
-        <strong>Strike</strong>.</p>
+        @Rule[action.strike].</p>
       actions: []
       keywords:
         - playstyle.melee
@@ -714,9 +714,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.weakpoints000000
       duplicateSource: null
@@ -787,9 +787,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      coreVersion: '14.371'
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.tumblethrough000
       duplicateSource: null
@@ -874,11 +874,11 @@ items:
     flags: {}
     _id: elfLineage000000
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562382
-      modifiedTime: 1795393562382
+      createdTime: 1796056442531
+      modifiedTime: 1796056442531
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.elfLineage000000
       duplicateSource: null
@@ -895,9 +895,9 @@ flags:
 _stats:
   systemId: crucible
   systemVersion: 0.11.3
-  coreVersion: '14.370'
-  createdTime: 1795393562382
-  modifiedTime: 1795393562382
+  coreVersion: '14.371'
+  createdTime: 1796056442531
+  modifiedTime: 1796056442531
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.kSGFBe6ZaLDC8wRy

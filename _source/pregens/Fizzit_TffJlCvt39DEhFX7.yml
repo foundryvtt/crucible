@@ -297,9 +297,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      coreVersion: '14.371'
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.ringMail00000000
       duplicateSource: null
@@ -343,9 +343,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      coreVersion: '14.371'
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.arcaneOrb0000000
       duplicateSource: null
@@ -388,9 +388,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      coreVersion: '14.371'
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.grimoire00000000
       duplicateSource: null
@@ -415,7 +415,7 @@ items:
           description: >-
             <p>You use your equipped <strong>Talisman</strong> to attempt to
             regain some @Rule[resource.focus]. You perform a
-            @Rule[action.harmless] <strong>Strike</strong> against your own
+            @Rule[action.harmless] @Rule[action.strike] against your own
             @Rule[defense.madness].</p><p>On a success you recover
             @Rule[resource.focus]{+1 Focus} if using a one-handed
             <strong>Talisman</strong> and @Rule[resource.focus]{+2 Focus} if
@@ -459,11 +459,11 @@ items:
     effects: []
     flags: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.refocus000000000
       duplicateSource: null
@@ -500,9 +500,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      coreVersion: '14.371'
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.recognizespellcr
       duplicateSource: null
@@ -585,11 +585,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeSoul00000000
       duplicateSource: null
@@ -672,11 +672,11 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.runeFrost0000000
       duplicateSource: null
@@ -723,12 +723,12 @@ items:
     flags:
       core: {}
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      modifiedTime: 1795393562385
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1795393562385
+      createdTime: 1796056442535
       compendiumSource: Compendium.crucible.talent.Item.gesturecreate000
       duplicateSource: null
       exportSource: null
@@ -827,9 +827,9 @@ items:
     _stats:
       systemId: crucible
       systemVersion: 0.11.3
-      coreVersion: '14.370'
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      coreVersion: '14.371'
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.provocateur00000
       duplicateSource: null
@@ -913,11 +913,11 @@ items:
     flags: {}
     _id: gnomeLineage0000
     _stats:
-      coreVersion: '14.370'
+      coreVersion: '14.371'
       systemId: crucible
       systemVersion: 0.11.3
-      createdTime: 1795393562385
-      modifiedTime: 1795393562385
+      createdTime: 1796056442535
+      modifiedTime: 1796056442535
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.gnomeLineage0000
       duplicateSource: null
@@ -935,9 +935,9 @@ flags:
 _stats:
   systemId: crucible
   systemVersion: 0.11.3
-  coreVersion: '14.370'
-  createdTime: 1795393562385
-  modifiedTime: 1795393562385
+  coreVersion: '14.371'
+  createdTime: 1796056442535
+  modifiedTime: 1796056442535
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.TffJlCvt39DEhFX7

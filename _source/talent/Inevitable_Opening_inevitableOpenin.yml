@@ -5,10 +5,10 @@ img: icons/skills/targeting/target-strike-gray.webp
 system:
   description: >-
     <p>You play the long game, letting your foes commit themselves while you
-    wait for the weakness that must eventually show. After you
-    @Action[default delay] your turn, the first Strike or Spell attack you make
-    that round which hits or glances an enemy that acted before you leaves that
-    enemy @Condition[exposed] until the end of its next turn.</p>
+    wait for the weakness that must eventually show. After you @Action[default
+    delay] your turn, the first Strike or Spell attack you make that round which
+    hits or glances an enemy that acted before you leaves that enemy
+    @Condition[exposed] until the end of its next turn.</p>
   actions: []
   keywords:
     - initiative
