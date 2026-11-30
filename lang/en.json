@@ -335,6 +335,8 @@
       "HarmlessTooltip": "This action does not impose a directly harmful effect, its damage multiplier is zero.",
       "Healing": "Healing",
       "HealingTooltip": "This action provides restoration by testing an ally's Wounds threshold.",
+      "Heavy": "Heavy",
+      "HeavyTooltip": "This action requires use of a heavy weapon.",
       "IconicSpell": "Iconic Spell",
       "IconicSpellTooltip": "This action is an Iconic Spell learned through mastery of its components.",
       "Involuntary": "Involuntary",

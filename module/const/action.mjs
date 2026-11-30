@@ -297,6 +297,23 @@ export const TAGS = {
     }
   },
 
+  // Requires a Heavy Weapon
+  heavy: {
+    tag: "heavy",
+    label: "ACTION.TAG.Heavy",
+    tooltip: "ACTION.TAG.HeavyTooltip",
+    category: "requirements",
+    priority: 5,
+    prepare() {
+      for ( const c of this.usage.weaponChoices ?? [] ) {
+        if ( !["heavy1", "heavy2"].includes(c.item.system.category) ) c.viable = false;
+      }
+    },
+    canUse() {
+      return this.usage.strikes.every(w => ["heavy1", "heavy2"].includes(w.system.category));
+    }
+  },
+
   // Requires a Projectile Weapon
   projectile: {
     tag: "projectile",
