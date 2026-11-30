@@ -3,14 +3,14 @@ type: talent
 img: icons/skills/targeting/crosshair-arrowhead-blue.webp
 system:
   description: >-
-    You use apply your situational awareness and persuasiveness to rapidly
-    communicate a plan of action to an ally.
+    <p>You apply your situational awareness and persuasiveness to rapidly
+    communicate a plan of action to an ally.</p>
   actions:
     - id: clarifyIntent
       description: >-
         <p>You explain your intentions to an ally within <strong>12
-        feet</strong>. Make an @Rule[skill.diplomacy] <strong>Skill</strong>
-        attack against your ally's @Rule[defense.madness]. If successful they
+        feet</strong>. Make a @Rule[skill.diplomacy] <strong>Skill</strong>
+        attack against your ally's @Rule[defense.madness]. If successful, they
         gain @Rule[resource.focus]{+1 Focus} and @Rule[dice.boon]{+1 Boon} to
         actions made during their next turn.</p>
       tags:
