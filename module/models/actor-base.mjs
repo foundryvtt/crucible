@@ -1162,15 +1162,16 @@ export default class CrucibleBaseActor extends foundry.abstract.TypeDataModel {
     const {defenses, resources} = this;
     const {isIncapacitated, statuses} = this.parent;
 
-    // Healing thresholds based on wounds and madness
-    const wounds = this.usesReserveResources
-      ? resources.wounds.value
-      : ((resources.health.max - resources.health.value) * 2);
-    const madness = this.usesReserveResources
-      ? resources.madness.value
-      : ((resources.morale.max - resources.morale.value) * 2);
-    defenses.wounds.base += Math.ceil(wounds / 10);
-    defenses.madness.base += Math.ceil(madness / 10);
+    // Healing thresholds based on wounds and madness, or +1 per 10% of missing health and morale
+    if ( this.usesReserveResources ) {
+      defenses.wounds.base += Math.ceil(resources.wounds.value / 10);
+      defenses.madness.base += Math.ceil(resources.madness.value / 10);
+    }
+    else {
+      const {health, morale} = resources;
+      if ( health.max ) defenses.wounds.base += Math.floor((health.max - health.value) / health.max * 10);
+      if ( morale.max ) defenses.madness.base += Math.floor((morale.max - morale.value) / morale.max * 10);
+    }
 
     // Status effects which affect defenses
     if ( statuses.has("exposed") ) defenses.armor.base = Math.max(defenses.armor.base - 2, 0);
