@@ -1899,6 +1899,27 @@ HOOKS.offhandStrike = {
 
 /* -------------------------------------------- */
 
+HOOKS.oozeCorrodeWeapon = {
+  canUse() {
+    const {HIT, GLANCE} = crucible.api.dice.AttackRoll.RESULT_TYPES;
+    const {action, events} = this.requirePriorAttack({melee: true, strike: true, results: [HIT, GLANCE]});
+    this.usage.priorAction = action;
+    this.usage.priorWeaponId = events[0].weapon?._id;
+  },
+  postActivate() {
+    for ( const [target, events] of this.eventsByTarget ) {
+      if ( !events.isSuccess || (target !== this.usage.priorAction.actor) ) continue;
+      const weapon = target.items.get(this.usage.priorWeaponId);
+      if ( !weapon || weapon.system.broken || (weapon.system.enchantment !== "mundane") ) continue;
+      this.recordEvent({type: "actorUpdate", target,
+        actorUpdates: {items: [{_id: weapon.id, system: {broken: true}}]},
+        itemSnapshots: [weapon.snapshot()]});
+    }
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.oozeMultiply = {
   postActivate() {
     const selfEvents = this.selfEvents;
