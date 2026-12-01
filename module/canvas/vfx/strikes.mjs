@@ -244,13 +244,13 @@ const MELEE_STRIKE_DEPTH = {PARRY: -0.2, BLOCK: 0.15};
 export const MELEE_STRIKE_SOUNDS = {
   HIT: {swing: {sample: "hit"}},
   GLANCE: {
-    swing: {sample: "hit", volume: 0.6},
-    contact: {sample: "armor", volume: 0.7, effect: {type: "lowpass", intensity: 1}}
+    swing: {sample: "hit", volume: 0.7},
+    contact: {sample: "armor", volume: 0.8, effect: {type: "lowpass", intensity: 1}}
   },
-  ARMOR: {swing: {sample: "miss", volume: 0.7}, contact: {sample: "armor"}},
-  BLOCK: {swing: {sample: "miss", volume: 0.7}, contact: {sample: "block"}},
-  PARRY: {swing: {sample: "miss", volume: 0.7}, contact: {sample: "parry"}},
-  DODGE: {swing: {sample: "miss", volume: 0.7}, contact: {sample: "dodge"}},
+  ARMOR: {swing: {sample: "miss", volume: 0.8}, contact: {sample: "armor"}},
+  BLOCK: {swing: {sample: "miss", volume: 0.8}, contact: {sample: "block"}},
+  PARRY: {swing: {sample: "miss", volume: 0.8}, contact: {sample: "parry"}},
+  DODGE: {swing: {sample: "miss", volume: 0.8}, contact: {sample: "dodge"}},
   MISS: {swing: {sample: "miss"}}
 };
 
