@@ -407,6 +407,7 @@ export default class CrucibleItem extends foundry.documents.Item {
     for ( const field of (this.system.constructor.STATEFUL_FIELDS ?? []) ) {
       if ( source.system[field] !== undefined ) data.system[field] = source.system[field];
     }
+    data.flags = foundry.utils.mergeObject(source.flags, data.flags ?? {}); // Preserve pre-existing item flags
     if ( !this.getFlag("crucible", "customized")?.presentation ) return;
     Object.assign(data, {name: source.name, img: source.img});
     data.system.description = source.system.description;

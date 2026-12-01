@@ -1856,8 +1856,8 @@ HOOKS.livingShield = {
     this.metadata.targetMessageId = this.usage.priorAction.message.id;
   },
   async confirm(reverse) {
-    const [[target, {token}]] = this.targets;
-    await retargetAction(this, this.metadata.targetMessageId, {target, token, reverse});
+    const [target, {token}={}] = this.targets.entries().next().value ?? [];
+    if ( target || reverse ) await retargetAction(this, this.metadata.targetMessageId, {target, token, reverse});
   }
 };
 
