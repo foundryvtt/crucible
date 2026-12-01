@@ -331,9 +331,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.dagger0000000000
       duplicateSource: null
@@ -377,9 +377,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.dagger0000000000
       duplicateSource: null
@@ -419,9 +419,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.studdedLeatherAr
       duplicateSource: null
@@ -490,10 +490,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.diversionist0000
       duplicateSource: null
       exportSource: null
@@ -558,9 +558,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.lunge00000000000
       duplicateSource: null
@@ -596,10 +596,10 @@ items:
       core: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.preparedness0000
       duplicateSource: null
@@ -699,10 +699,10 @@ items:
     flags: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.sneak00000000000
       duplicateSource: null
@@ -768,10 +768,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.backstab00000000
       duplicateSource: null
       exportSource: null
@@ -807,10 +807,10 @@ items:
     flags: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.perspicacity0000
       duplicateSource: null
@@ -877,10 +877,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.counterevade0000
       duplicateSource: null
       exportSource: null
@@ -915,10 +915,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.skirmisher000000
       duplicateSource: null
       exportSource: null
@@ -951,10 +951,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.strikefirst00000
       duplicateSource: null
       exportSource: null
@@ -1034,9 +1034,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.volatileAccelera
       duplicateSource: null
@@ -1103,9 +1103,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.rapidCountermeas
       duplicateSource: null
@@ -1180,10 +1180,10 @@ items:
         training: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.feintingstrike00
       duplicateSource: null
@@ -1252,9 +1252,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.anticipateharm00
       duplicateSource: null
@@ -1353,9 +1353,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.assassin00000000
       duplicateSource: null
@@ -1425,9 +1425,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.interruptingDagg
       duplicateSource: null
@@ -1461,10 +1461,10 @@ items:
     flags: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.focusedanticipat
       duplicateSource: null
@@ -1498,10 +1498,10 @@ items:
     flags: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.intellectualsupe
       duplicateSource: null
@@ -1542,10 +1542,10 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
-      createdTime: 1796056688428
+      createdTime: 1796146222288
       compendiumSource: Compendium.crucible.talent.Item.bloodletter00000
       duplicateSource: null
       exportSource: null
@@ -1583,10 +1583,10 @@ items:
     flags: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.eldritchBargain0
       duplicateSource: null
@@ -1671,9 +1671,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.wortcunning00000
       duplicateSource: null
@@ -1755,9 +1755,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.rallyingElixir00
       duplicateSource: null
@@ -1839,9 +1839,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.healingElixir000
       duplicateSource: null
@@ -1883,9 +1883,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.lockpicks0000000
       duplicateSource: null
@@ -1935,9 +1935,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.alchemistsToolki
       duplicateSource: null
@@ -2016,9 +2016,9 @@ items:
         _stats:
           coreVersion: '14.371'
           systemId: crucible
-          systemVersion: 0.11.3
-          createdTime: 1796056688428
-          modifiedTime: 1796056688428
+          systemVersion: 0.12.0
+          createdTime: 1796146222288
+          modifiedTime: 1796146222288
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.reinforcement000
           duplicateSource: null
@@ -2029,9 +2029,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.ringOfReinforcem
       duplicateSource: null
@@ -2114,9 +2114,9 @@ items:
         _stats:
           coreVersion: '14.371'
           systemId: crucible
-          systemVersion: 0.11.3
-          createdTime: 1796056688428
-          modifiedTime: 1796056688428
+          systemVersion: 0.12.0
+          createdTime: 1796146222288
+          modifiedTime: 1796146222288
           lastModifiedBy: WRGzDgYAt3ZuX6TU
           compendiumSource: Compendium.crucible.affixes.ActiveEffect.tenacity00000000
           duplicateSource: null
@@ -2127,9 +2127,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.equipment.Item.charmOfTenacity0
       duplicateSource: null
@@ -2217,9 +2217,9 @@ items:
     _stats:
       coreVersion: '14.371'
       systemId: crucible
-      systemVersion: 0.11.3
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      systemVersion: 0.12.0
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.ancestry.Item.humanLineage0000
       duplicateSource: null
@@ -2286,10 +2286,10 @@ items:
         training: {}
     _stats:
       systemId: crucible
-      systemVersion: 0.11.3
+      systemVersion: 0.12.0
       coreVersion: '14.371'
-      createdTime: 1796056688428
-      modifiedTime: 1796056688428
+      createdTime: 1796146222288
+      modifiedTime: 1796146222288
       lastModifiedBy: WRGzDgYAt3ZuX6TU
       compendiumSource: Compendium.crucible.talent.Item.flurry0000000000
       duplicateSource: null
@@ -2306,9 +2306,9 @@ flags:
 _stats:
   coreVersion: '14.371'
   systemId: crucible
-  systemVersion: 0.11.3
-  createdTime: 1796056688428
-  modifiedTime: 1796056688428
+  systemVersion: 0.12.0
+  createdTime: 1796146222288
+  modifiedTime: 1796146222288
   lastModifiedBy: WRGzDgYAt3ZuX6TU
   exportSource: null
   compendiumSource: Compendium.crucible.pregens.Actor.0crVYYsPvV9KDEJ2
