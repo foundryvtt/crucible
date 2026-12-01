@@ -45,11 +45,12 @@ for ( const [type, cfg] of Object.entries(DAMAGE_TYPES) ) {
 for ( const runeId of Object.keys(RUNES) ) {
   const id = `${runeId}Potency`;
   HOOKS[id] = {
-    prepareAttack(item, action, target, rollData) {
+    prepareAction(item, action) {
       if ( action.rune?.id !== runeId ) return;
       const {isCursed, tier} = item.system.affixes[id].system;
-      if ( isCursed ) rollData.enchantment = Math.min(rollData.enchantment, -tier.value);
-      else rollData.enchantment = Math.max(rollData.enchantment, tier.value);
+      const bonuses = action.usage.bonuses;
+      if ( isCursed ) bonuses.enchantment = Math.min(bonuses.enchantment, -tier.value);
+      else bonuses.enchantment = Math.max(bonuses.enchantment, tier.value);
     }
   };
 }
