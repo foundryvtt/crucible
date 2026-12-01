@@ -62,7 +62,7 @@ jobs:
       - name: Create System Archive
         run: |
           zip --recurse-paths ./system.zip  \
-            LICENSE                         \
+            LICENSE.md                      \
             system.json                     \
             crucible-compiled.mjs           \
             assets/                         \

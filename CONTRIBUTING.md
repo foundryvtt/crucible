@@ -4,7 +4,7 @@ expectations.
 
 ## License and Property Rights
 Crucible game system code is not currently offered under a traditional open-source license. Please read the 
-[LICENSE](LICENSE) file and make sure you understand its terms.
+[LICENSE](LICENSE.md) file and make sure you understand its terms.
 
 By making a pull request to this repository, you agree that your contribution, including any code, text, or
 translation, becomes property of Foundry Gaming LLC and that you retain no property rights over it aside from those
