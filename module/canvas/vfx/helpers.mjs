@@ -9,9 +9,10 @@ import {getRandomSprite, getVFXTexturePath} from "./sprites.mjs";
  * contact particle and reaction where it connected, plus an effect chosen by damage type where it harmed health or
  * restored a resource.
  * @typedef AttackOutcome
- * @property {boolean} contact    The attack connected, even if deflected
- * @property {boolean} damage     The attack harmed health
- * @property {boolean} healing    The attack restored a resource
+ * @property {boolean} contact        The attack connected, even if deflected
+ * @property {boolean} damage         The attack harmed health
+ * @property {boolean} healing        The attack restored a resource
+ * @property {boolean} restorative    The attack intends restoration, even when it restored nothing
  */
 
 /**
@@ -67,14 +68,15 @@ export function getAttackOutcome(event) {
   const data = event.roll?.data;
   const contact = [T.HIT, T.GLANCE, T.ARMOR, T.RESIST, T.BLOCK, T.PARRY].includes(data?.result);
   const landed = contact && (data.damage?.total > 0);
-  return {contact, damage: landed && event.damagesHealth, healing: landed && (event.healsHealth || event.healsMorale)};
+  return {contact, damage: landed && event.damagesHealth, healing: landed && (event.healsHealth || event.healsMorale),
+    restorative: !!data?.restoration};
 }
 
 /* -------------------------------------------- */
 
 /**
  * Build a target's reaction to a ranged or spell attack which connected: a recoil, or a shake on a critical hit.
- * A healing arrival or a knockback glide, which replaces the recoil, draws no reaction.
+ * A restorative arrival or a knockback glide, which replaces the recoil, draws no reaction.
  * @param {AttackOutcome} outcome
  * @param {number} result                 The attack result in AttackRoll.RESULT_TYPES
  * @param {object} [options]
@@ -84,7 +86,7 @@ export function getAttackOutcome(event) {
  */
 export function buildContactReaction(outcome, result, {critical=false, knockback=false}={}) {
   const T = crucible.api.dice.AttackRoll.RESULT_TYPES;
-  if ( !outcome.contact || outcome.healing || knockback || ![T.HIT, T.GLANCE].includes(result) ) return [];
+  if ( !outcome.contact || outcome.restorative || knockback || ![T.HIT, T.GLANCE].includes(result) ) return [];
   const gridSize = canvas.dimensions.size;
   return [critical
     ? {function: "impactSpriteShake", params: {distance: Math.round(gridSize * 0.3), oscillations: 3, duration: 480}}

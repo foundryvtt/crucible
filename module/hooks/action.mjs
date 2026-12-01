@@ -1,4 +1,4 @@
-import {findWorstDamageOverTime, formatEffectName, interruptAction, recordPushMovement,
+import {findWorstDoT, formatEffectName, interruptAction, recordPushMovement,
   retargetAction} from "./helpers.mjs";
 import {TEMPLATES} from "../chat.mjs";
 
@@ -3079,7 +3079,7 @@ HOOKS.selfRepair = {
     this.usage.bonuses.base = this.actor.abilities.toughness.value;
   },
   postActivate() {
-    const worst = findWorstDamageOverTime(this.actor);
+    const worst = findWorstDoT(this.actor);
     if ( worst ) this.recordEvent({type: "effect", target: this.actor, effects: [{_id: worst.id, _action: "delete"}]});
   }
 };

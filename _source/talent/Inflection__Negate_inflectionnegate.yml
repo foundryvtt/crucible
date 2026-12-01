@@ -3,15 +3,17 @@ type: talent
 img: icons/magic/unholy/orb-beam-pink.webp
 system:
   description: >-
-    <p>Invert the effect of a spell. A @Spell[life.touch] spell which normally
-    heals a target becomes a @Spell[life.touch.negate] spell, dealing
-    <strong>Poison</strong> damage instead. A @Spell[death.ward] spell which
-    normally increases resistance to <strong>Corruption</strong> damage becomes
-    a @Spell[death.ward.negate] spell, inflicting vulnerability to
-    <strong>Corruption</strong> damage upon an enemy instead.</p><section
-    class="construction"><p>The effects of the Negate inflection are not yet
-    automated for Playtest 1. This inflection is included as an example of the
-    intended direction for the Spellcraft system.</p></section>
+    <p>Invert the effect of a spell. A spell whose Gesture deals damage to its
+    targets instead quenches its element. Rather than dealing damage, it makes a
+    check against the lowest <strong>Removal DC</strong> among the
+    damage-over-time effects of its damage type affecting each target, ending
+    every such effect whose Removal DC the check exceeds. A
+    @Spell[flame.touch.negate] spell extinguishes <strong>Burning</strong>, and
+    a @Spell[life.touch.negate] spell purges <strong>Poisoned</strong>.</p><p>A
+    @Spell[death.aspect.negate] spell becomes a curse, inflicting vulnerability
+    to <strong>Corruption</strong> damage upon its target.</p><h3
+    class="divider">Playtest Notes</h3><p>The Negate inflection does not yet
+    alter the Ward, Create, Conjure, Sense, Aura, or Strike Gestures.</p>
   actions: []
   spellcraft: negate
   iconicSpells: 1

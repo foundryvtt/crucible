@@ -1,4 +1,4 @@
-import {recordPushMovement} from "./helpers.mjs";
+import {iterateDoTEffects, recordPushMovement} from "./helpers.mjs";
 
 const HOOKS = {};
 
@@ -135,6 +135,50 @@ HOOKS.life = {
       const {id, rune, gesture, inflection, nameFormat} = this;
       this.name = crucible.api.models.CrucibleSpellAction.getComposedName({id, rune, gesture, inflection, nameFormat,
         runeName: _loc("SPELL.RUNES.Blight"), runeAdjective: _loc("SPELL.RUNES.BlightAdj")});
+    }
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.negate = {
+  _cleanses(action) {
+    return (action.gesture.damage.base > 0) && (action.target.type !== "aura");
+  },
+  _getCleansable(action, actor) {
+    return Array.from(iterateDoTEffects(actor, {damageType: action.damage.type, removable: true}));
+  },
+  initialize() {
+    if ( !HOOKS.negate._cleanses(this) ) return;
+    this.usage.restoration = true; // Allow targeting yourself
+    this.tags.add("harmless"); // Deals no damage
+  },
+  roll(target) {
+    if ( !HOOKS.negate._cleanses(this) ) return;
+    const effects = HOOKS.negate._getCleansable(this, target);
+    this.usage.dc = effects.length ? Math.min(...effects.map(e => e.system.dc)) : undefined; // Easiest removal
+  },
+  postActivate() {
+    if ( !HOOKS.negate._cleanses(this) ) return;
+    for ( const [target, events] of this.eventsByTarget ) {
+      const cleansable = HOOKS.negate._getCleansable(this, target);
+
+      // Nothing to cleanse: present an ordinary harmless success which does not reveal it
+      if ( !cleansable.length ) {
+        for ( const {roll} of events.roll ) {
+          roll.data.dc = Math.max(roll.total - 1, 0);
+          roll.resolveDamage(this.actor, target);
+        }
+        continue;
+      }
+      const total = events.roll[0]?.roll.total;
+      if ( total === undefined ) continue;
+      const ended = cleansable.filter(e => total > e.system.dc);
+      if ( ended.length ) this.recordEvent({
+        type: "effect",
+        target,
+        effects: ended.map(e => ({_id: e.id, _action: "delete"}))
+      });
     }
   }
 };

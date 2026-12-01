@@ -143,19 +143,38 @@ function _retargetAttack(action, event, target) {
 /* -------------------------------------------- */
 
 /**
+ * Iterate over the active effects which apply damage-over-time, or restoration-over-time, to an actor.
+ * @param {CrucibleActor} actor               The actor affected by damage-over-time
+ * @param {object} [options]                  Options that filter the yielded results
+ * @param {string} [options.damageType]         Only consider damage with a specific type
+ * @param {boolean} [options.restoration]       Consider restoration instead of harmful damage
+ * @param {boolean} [options.removable]         Only consider effects with a finite Removal DC
+ * @yields {CrucibleActiveEffect}
+ */
+export function* iterateDoTEffects(actor, {damageType, restoration=false, removable=false}={}) {
+  for ( const effect of actor.effects ) {
+    if ( !effect.active || (removable && !Number.isFinite(effect.system.dc)) ) continue;
+    const matches = effect.system.dot?.some(d => (!!d.restoration === restoration)
+      && (!damageType || (d.damageType === damageType)));
+    if ( matches ) yield effect;
+  }
+}
+
+/* -------------------------------------------- */
+
+/**
  * Find the active damage-over-time effect which would deal an actor the most damage over its remaining duration.
  * Damage is resisted as damage-over-time is at turn start; ties are broken by damage per round.
  * @param {CrucibleActor} actor           The actor affected by damage-over-time
  * @param {object} [options]
- * @param {string} [options.damageType]   Only consider damage of this type
+ * @param {string} [options.damageType]   Only consider damage with a specific type
  * @returns {CrucibleActiveEffect|null}
  */
-export function findWorstDamageOverTime(actor, {damageType}={}) {
+export function findWorstDoT(actor, {damageType}={}) {
   let worst = null;
   let worstTotal = 0;
   let worstPerRound = 0;
-  for ( const effect of actor.effects ) {
-    if ( !effect.active || !effect.system.dot?.length ) continue;
+  for ( const effect of iterateDoTEffects(actor, {damageType}) ) {
 
     // Damage per round after resistance
     let perRound = 0;

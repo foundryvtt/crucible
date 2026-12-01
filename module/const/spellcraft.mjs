@@ -540,7 +540,7 @@ export const INFLECTIONS = {
     id: "negate",
     name: "SPELL.INFLECTIONS.Negate",
     cost: {
-      focus: 1
+      focus: 0
     }
   },
   pull: {
