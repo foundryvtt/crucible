@@ -21,7 +21,7 @@ system:
     private: ''
   damageType: slashing
   broken: false
-  identifier: claws
+  identifier: handClaws
   invested: false
   actions: []
   dropped: false
