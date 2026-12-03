@@ -301,14 +301,15 @@ function defineSpawnDialogClass(base) {
         appendBalance(alliesFieldset, [counter("party", "ENCOUNTER.PartyThreat", allies.toNearest(0.01), {total: true})]);
       }
 
-      // Each combat's adversaries, where the first combat joins the ongoing Combat when adding
+      // Each combat's adversaries, where the first combat may join the ongoing Combat
       const spawning = new Set([...context.party, ...context.rows.filter(r => r.linked && !r.removed).map(r => r.actor)]
         .map(a => a.id));
+      const {mode, combat: combatMode=((mode === "add") ? "join" : "new")} = context.spawnOptions;
       for ( const fieldset of this.element.querySelectorAll("fieldset[data-combat]") ) {
         const combat = Number(fieldset.dataset.combat);
         let {allies: party, threat} = assessment.combats.get(combat) ?? {allies, threat: 0};
         let ongoing = null;
-        if ( (combat === 0) && (context.spawnOptions.mode === "add") && context.combat ) {
+        if ( (combat === 0) && (combatMode === "join") && context.combat ) {
           let hostile = 0;
           let friendly = 0;
           for ( const {actor, token} of context.combat.combatants ) {
