@@ -97,6 +97,10 @@ export default class CrucibleTalentTree extends PIXI.Container {
     height: 12000
   };
 
+  /**
+   * The original {@link foundry.applications.hud.HeadsUpDisplayContainer#align} method, to restore on close.
+   * @type {function}
+   */
   #hudAlignOriginal;
 
   static #SEXTANT_ABILITIES = ["dexterity", "toughness", "strength", "wisdom", "presence", "intellect"];
@@ -195,8 +199,6 @@ export default class CrucibleTalentTree extends PIXI.Container {
     this.wheel = this.foreground.addChild(new CrucibleTalentChoiceWheel());
 
     // Ensure the main Canvas HUD is rendered
-    this.#hudAlignOriginal = canvas.hud.align;
-    canvas.hud.align = () => {};
     await canvas.hud.render({force: true});
 
     // Enable interactivity
@@ -215,6 +217,7 @@ export default class CrucibleTalentTree extends PIXI.Container {
    */
   async #loadTextures() {
     const toLoad = ["systems/crucible/ui/tree/Tree0.json", "systems/crucible/ui/tree/BackgroundSlate.png"];
+    for ( const src of toLoad ) foundry.canvas.TextureLoader.pinSource(src); // Don't evict from cache
     await foundry.canvas.TextureLoader.loader.load(toLoad);
     const spritesheet = foundry.canvas.getTexture(toLoad[0]);
     const spritesheets = [spritesheet, ...spritesheet.linkedSheets];
@@ -343,6 +346,11 @@ export default class CrucibleTalentTree extends PIXI.Container {
     this.developmentMode = !!CONFIG.debug.talentTree;
     this.#parentApp = parentApp;
     this.actor = actor;
+
+    // Suppress the main HUD's own alignment in favor of #alignHUD. Nullish assignment guards against open() being
+    // called twice without an intervening close(), which would capture the no-op stub as the original
+    this.#hudAlignOriginal ??= canvas.hud.align;
+    canvas.hud.align = () => {};
 
     // Draw the tree (once only)
     await this.draw();
