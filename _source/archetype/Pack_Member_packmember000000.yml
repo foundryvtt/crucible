@@ -14,7 +14,23 @@ system:
     dexterity: 4
   talents:
     - item: Compendium.crucible.adversary-talents.Item.packhunter000000
-      level: null
+      level: 0
+    - item: Compendium.crucible.adversary-talents.Item.dyingCall0000000
+      level: 0
+    - item: Compendium.crucible.talent.Item.counterevade0000
+      level: 3
+    - item: Compendium.crucible.talent.Item.panickedOpening0
+      level: 4
+    - item: Compendium.crucible.talent.Item.backstab00000000
+      level: 1
+    - item: Compendium.crucible.talent.Item.wildStrike000000
+      level: 1
+    - item: Compendium.crucible.talent.Item.weakpoints000000
+      level: 2
+    - item: Compendium.crucible.talent.Item.skirmisher000000
+      level: 3
+    - item: Compendium.crucible.talent.Item.opportunist00000
+      level: 2
   training:
     awareness: 3
     stealth: 1
@@ -33,11 +49,11 @@ ownership:
 flags: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.10.2
-  coreVersion: '14.367'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1772307157485
-  modifiedTime: 1788481729894
-  lastModifiedBy: WRGzDgYAt3ZuX6TU
+  modifiedTime: 1796756693940
+  lastModifiedBy: ZXJsFnFZuf21WDAk
   compendiumSource: null
   duplicateSource: null
   exportSource: null
