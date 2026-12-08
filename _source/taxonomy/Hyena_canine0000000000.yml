@@ -60,6 +60,15 @@ system:
     equipment: false
     spells: false
   identifier: hyena
+  equipment:
+    - item: Compendium.crucible.adversary-equipment.Item.bite000000000000
+      quantity: 1
+      equipped: true
+      autoScale: true
+    - item: Compendium.crucible.adversary-equipment.Item.lightHide0000000
+      quantity: 1
+      equipped: true
+      autoScale: true
 effects: []
 folder: wTcQjW37uAKhpMQL
 sort: 100000
@@ -69,10 +78,10 @@ ownership:
 flags: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.9.0
-  coreVersion: '14.356'
-  modifiedTime: 1773514792638
-  lastModifiedBy: WRGzDgYAt3ZuX6TU
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
+  modifiedTime: 1796757796003
+  lastModifiedBy: ZXJsFnFZuf21WDAk
   compendiumSource: null
   duplicateSource: null
   exportSource: null
