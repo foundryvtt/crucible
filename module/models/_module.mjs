@@ -44,6 +44,9 @@ export {default as CrucibleRestMessage} from "./message-rest.mjs";
 export {default as CrucibleActionRegionBehavior} from "./behavior-action.mjs";
 export {default as CrucibleHazardRegionBehavior} from "./behavior-hazard.mjs";
 
+// Trade
+export {default as CrucibleTrade} from "./trade.mjs";
+
 // Spellcraft
 export {default as CrucibleSpellcraftRune} from "./spellcraft-rune.mjs";
 export {default as CrucibleSpellcraftGesture} from "./spellcraft-gesture.mjs";

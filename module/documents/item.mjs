@@ -74,6 +74,14 @@ export default class CrucibleItem extends foundry.documents.Item {
     return this.system.activeEffectsSuppressed || false;
   }
 
+  /**
+   * Can this item be offered in a trade?
+   * @type {boolean}
+   */
+  get isTradeable() {
+    return (this.system instanceof crucible.api.models.CruciblePhysicalItem) && !this.system.equipped;
+  }
+
   /* -------------------------------------------- */
 
   /**

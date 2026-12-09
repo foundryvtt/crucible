@@ -3059,6 +3059,17 @@
       }
     }
   },
+  "TRADE": {
+    "ERRORS": {
+      "ConfirmPermission": "You must own {actor} to confirm their side of the trade.",
+      "Empty": "There is nothing to exchange in this trade.",
+      "InsufficientCurrency": "{actor} cannot contribute {amount}.",
+      "InsufficientQuantity": "{actor} has only {available} of {item} to offer.",
+      "ItemUnavailable": "{item} is not available for trade from {actor}.",
+      "NotParticipant": "{actor} is not participating in this trade.",
+      "SameSide": "Items and currency must pass between opposite sides of the trade."
+    }
+  },
   "TRAVEL_PACES": {
     "Fast": "Hurried",
     "Hidden": "Hidden",
