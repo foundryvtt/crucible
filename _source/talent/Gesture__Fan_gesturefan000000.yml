@@ -6,7 +6,7 @@ system:
     <p>You shape the essence of a <strong>Rune</strong> into a sweeping or
     splintered arc to strike multiple targets in close proximity.</p><p>The
     <strong>Fan</strong> gesture scales using @Rule[ability.intellect] and
-    targets a 120 degree arc with a <strong>6 foot</strong> radius. It deals
+    targets a 210 degree arc with a <strong>6 foot</strong> radius. It deals
     <strong>6 Base Damage</strong> to targets which fail to resist the spell.
     This gesture requires <strong>1 Hand</strong> to cast and has a base cost of
     <strong>3 Action</strong> and <strong>1 Focus</strong>.</p>
@@ -24,11 +24,11 @@ flags:
   core: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.10.2
-  coreVersion: '14.367'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1772307160133
-  modifiedTime: 1789498186116
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796830729371
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: Compendium.crucible.talent.gesturefan000000
   duplicateSource: null
   exportSource: null

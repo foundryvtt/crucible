@@ -9,8 +9,8 @@ system:
     gesture scales using @Rule[ability.presence] and produces an emanation with
     a <strong>10 foot</strong> radius, dealing <strong>8 Base Damage</strong> to
     targets which fail to resist the spell. The gesture requires <strong>2
-    Hands</strong> to cast and has a base cost of <strong>5 Action</strong> and
-    <strong>2 Focus</strong>.</p><h3 class="divider">Playtest Notes</h3><p>This
+    Hands</strong> to cast and has a base cost of <strong>4 Action</strong> and
+    <strong>1 Focus</strong>.</p><h3 class="divider">Playtest Notes</h3><p>This
     talent is currently placed at a <strong>Tier 4</strong> node. It will
     eventually only be attainable at a higher level (probably Level 6 required).
     It is currently available "early" for testing.</p>
@@ -32,11 +32,11 @@ ownership:
 flags: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.10.2
-  coreVersion: '14.367'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1772307160133
-  modifiedTime: 1789498176369
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796830775963
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: null
   duplicateSource: null
   exportSource: null

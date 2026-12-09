@@ -17,9 +17,10 @@ system:
       img: icons/magic/acid/projectile-smoke-glowing.webp
       condition: ''
       description: >-
-        <p>The creature expels a spray of acidic bile in a 10 foot fan.</p><p>On
-        a @Rule[dice.criticalSuccess]{Critical Hit}, this attack causes the
-        @Condition[corroding] condition for <strong>3 Turns</strong>.</p>
+        <p>The creature expels a spray of acidic bile in a 10 foot
+        cone.</p><p>On a @Rule[dice.criticalSuccess]{Critical Hit}, this attack
+        causes the @Condition[corroding] condition for <strong>3
+        Turns</strong>.</p>
       cost:
         action: 1
         focus: 1
@@ -47,19 +48,26 @@ system:
             value: 3
             units: rounds
             expiry: turnEnd
+            expired: false
           system:
             changes: []
             dot: []
-            maintenance: null
+            maintenance:
+              cost: null
+              hands: 0
             regions: []
             summons: []
+            effects: []
+            lights: []
+            properties: []
+            suppression: {}
       tags:
         - natural
         - reflex
         - acid
-      summon:
-        actorUuid: null
-        permanent: true
+      summon: null
+      persistRegion: false
+      regionBehavior: null
   iconicSpells: 0
 effects: []
 folder: pfqBQPVP2KV9fQFs
@@ -71,12 +79,12 @@ _stats:
   compendiumSource: null
   duplicateSource: null
   exportSource: null
-  coreVersion: '14.356'
+  coreVersion: '14.371'
   systemId: crucible
-  systemVersion: 0.9.0
+  systemVersion: 0.12.0
   createdTime: 1772307157327
-  modifiedTime: 1773514792176
-  lastModifiedBy: WRGzDgYAt3ZuX6TU
+  modifiedTime: 1796833358426
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
 _id: acidSpray0000000
 sort: 500000
 _key: '!items!acidSpray0000000'

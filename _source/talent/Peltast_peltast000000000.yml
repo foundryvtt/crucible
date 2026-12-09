@@ -10,7 +10,7 @@ system:
     use @Action[default throwWeapon] with any melee weapon or shield with full
     effectiveness, even those not designed to be thrown.</p></li><li><p>A weapon
     designed for throwing with the <strong>Thrown</strong> property gains
-    <strong>+10 feet</strong> of range in your hands, reaching <strong>20
+    <strong>+10 feet</strong> of range in your hands, reaching <strong>40
     feet</strong>.</p></li><li><p>Weapons you throw automatically and
     immediately return to your hand.</p></li></ul>
   actions:
@@ -60,11 +60,11 @@ flags:
   core: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.10.2
-  coreVersion: '14.367'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1781400000000
-  modifiedTime: 1789494437074
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796831018794
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: null
   duplicateSource: null
   exportSource: null
