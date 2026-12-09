@@ -568,9 +568,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /**
    * Balance the currency exchanged in the trade.
    * @this {CrucibleTradeWindow}
+   * @returns {Promise<void>}
    */
-  static #onBalance() {
-    ui.notifications.info("Balancing a trade is not yet implemented."); // TODO implement in step 6
+  static async #onBalance() {
+    await this.#modify("balance");
   }
 
   /* -------------------------------------------- */

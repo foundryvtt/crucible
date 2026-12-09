@@ -225,6 +225,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       const {buy, sell} = trade.schema.fields.rates.fields;
       const rates = isBarter ? {buy: buy.initial, sell: sell.initial} : null; // TODO merchant rates in step 7
       trade.#commit({rates});
+      if ( isBarter ) trade.updateSource({currency: trade.#prepareSettlement()});
     });
   }
 
@@ -243,6 +244,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       items: this._source.items.filter(line => !involves(line)),
       currency: this._source.currency.filter(line => !involves(line))
     });
+    if ( this.isBarter ) this.updateSource({currency: this.#prepareSettlement()});
   }
 
   /* -------------------------------------------- */
@@ -266,7 +268,21 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       if ( existing ) existing.quantity += quantity;
       else items.push({_id: foundry.utils.randomID(), from, to, item, quantity});
       trade.#validateItem(from, item, items);
-      trade.#commit({items});
+      trade.#commitItems(items);
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Settle the currency of the trade so that each trader pays for its own items, and any trader's shortfall is split
+   * as evenly as possible among the traders with funds to spare. In a direct trade, whichever side is short pays.
+   * @returns {Promise<void>}
+   */
+  async balance() {
+    return this.#transact(trade => {
+      const currency = trade.#prepareSettlement({pool: true});
+      if ( !foundry.utils.objectsEqual(currency, trade._source.currency) ) trade.#commit({currency});
     });
   }
 
@@ -329,7 +345,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   async removeItem(lineId) {
     return this.#transact(trade => {
       if ( !trade.items.some(l => l._id === lineId) ) return;
-      trade.#commit({items: trade._source.items.filter(l => l._id !== lineId)});
+      trade.#commitItems(trade._source.items.filter(l => l._id !== lineId));
     });
   }
 
@@ -371,7 +387,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       if ( quantity > 0 ) line.quantity = quantity;
       else items = items.filter(l => l !== line);
       if ( quantity > 0 ) trade.#validateItem(line.from, line.item, items);
-      trade.#commit({items});
+      trade.#commitItems(items);
     });
   }
 
@@ -396,6 +412,74 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   #commit(changes) {
     this.updateSource({...changes, revision: this.revision + 1, confirmations: _replace({})});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Apply a change to the item lines. In a barter trade, each trader then pays for its own items.
+   * @param {TradeItemLine[]} items               The new item lines
+   */
+  #commitItems(items) {
+    this.#commit({items});
+    if ( this.isBarter ) this.updateSource({currency: this.#prepareSettlement()});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare currency lines in which each trader pays for its own items as far as it can afford, and the target pays
+   * each trader it owes as far as it can afford.
+   * @param {object} [options]
+   * @param {boolean} [options.pool=false]        Split any trader's shortfall among the traders with funds to spare
+   * @returns {TradeCurrencyLine[]}
+   */
+  #prepareSettlement({pool=false}={}) {
+    const target = game.actors.get(this.target);
+    if ( !target ) return [];
+    const funds = id => game.actors.get(id)?.system.currency ?? 0;
+
+    // Net value each trader owes the target for its own items, negative if the target owes the trader
+    const owed = new Map(Array.from(this.traders, id => [id, 0]));
+    for ( const line of this.items ) {
+      const value = this.getItemValue(line);
+      if ( line.to === this.target ) owed.set(line.from, (owed.get(line.from) ?? 0) - value);
+      else owed.set(line.to, (owed.get(line.to) ?? 0) + value);
+    }
+
+    // Each trader pays for its own items
+    const payments = new Map();
+    let shortfall = 0;
+    for ( const [id, amount] of owed ) {
+      const paid = Math.min(amount, funds(id));
+      payments.set(id, paid);
+      shortfall += amount - paid;
+    }
+
+    // Split the shortfall evenly, capped by each trader's spare funds, with the remainder falling to the wealthiest
+    if ( pool && shortfall ) {
+      const spare = Array.from(payments, ([id, paid]) => ({id, spare: funds(id) - paid}))
+        .filter(s => s.spare > 0)
+        .sort((a, b) => a.spare - b.spare);
+      for ( const [i, {id, spare: available}] of spare.entries() ) {
+        const share = Math.min(available, Math.floor(shortfall / (spare.length - i)));
+        payments.set(id, payments.get(id) + share);
+        shortfall -= share;
+      }
+    }
+
+    // Currency lines
+    const currency = [];
+    let targetFunds = target.system.currency;
+    for ( const [id, paid] of payments ) {
+      if ( paid > 0 ) currency.push({from: id, to: this.target, amount: paid});
+      else if ( paid < 0 ) {
+        const amount = Math.min(-paid, targetFunds);
+        targetFunds -= amount;
+        if ( amount > 0 ) currency.push({from: this.target, to: id, amount});
+      }
+    }
+    return currency;
   }
 
   /* -------------------------------------------- */
