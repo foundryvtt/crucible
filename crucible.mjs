@@ -248,6 +248,7 @@ Hooks.once("init", async function() {
   // ChatMessage document configuration
   CONFIG.ChatMessage.documentClass = documents.CrucibleChatMessage;
   CONFIG.ChatMessage.dataModels.rest = models.CrucibleRestMessage;
+  CONFIG.ChatMessage.dataModels.trade = models.CrucibleTradeMessage;
 
   // Other Document Configuration
   CONFIG.Combatant.documentClass = documents.CrucibleCombatant;
@@ -372,6 +373,7 @@ Hooks.once("init", async function() {
   CONFIG.queries.requestGroupCheck = dice.GroupCheck.handle.bind(dice.GroupCheck);
   CONFIG.queries.designateRestAction = models.CrucibleRestMessage.handleDesignation.bind(models.CrucibleRestMessage);
   CONFIG.queries.submitRestAction = models.CrucibleRestMessage.handleSubmission.bind(models.CrucibleRestMessage);
+  CONFIG.queries.modifyTrade = models.CrucibleTradeMessage.handleRequest.bind(models.CrucibleTradeMessage);
   CONFIG.queries.requestCounterspell =({actorUuid, ...options}) => {
     return models.CrucibleCounterspellAction.prompt(actorUuid, options);
   };
@@ -844,6 +846,7 @@ async function _initializePrototypeTokenSettings() {
 /*  Rendering Hooks                             */
 /* -------------------------------------------- */
 
+Hooks.on("getActorContextOptions", models.CrucibleTradeMessage.addActorContextOptions.bind(models.CrucibleTradeMessage));
 Hooks.on("getChatMessageContextOptions", chat.addChatMessageContextOptions);
 Hooks.on("renderChatMessageHTML", documents.CrucibleChatMessage.onRenderHTML);
 Hooks.on("targetToken", dice.ActionUseDialog.debounceChangeTarget);

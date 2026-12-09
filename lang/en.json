@@ -3063,9 +3063,13 @@
     "ACTIONS": {
       "Balance": "Balance Trade",
       "BarterMode": "Switch to Barter Trade",
+      "Cancel": "Cancel Trade",
+      "CancelConfirm": "Cancel this trade for every participant? Nothing will be exchanged.",
       "DirectMode": "Switch to Direct Trade",
       "EditCurrency": "Edit Currency Given",
+      "Join": "Join Trade",
       "Remove": "Remove from Trade",
+      "Start": "Start Trade",
       "Unconfirm": "Withdraw Confirmation"
     },
     "BALANCE": {
@@ -3086,8 +3090,13 @@
       "Buy": "Buy {pct}%",
       "Sell": "Sell {pct}%"
     },
+    "STATUSES": {
+      "Active": "Trade in Progress",
+      "ActiveWith": "Trade in Progress with {target}",
+      "Cancelled": "Trade Cancelled",
+      "Completed": "Trade Completed"
+    },
     "Bartering": "Bartering",
-    "Completed": "Trade Completed",
     "ConfirmedBy": "Confirmed by {user}",
     "CurrencyTransfer": "Currency {actor} gives to:",
     "DropItems": "Drag items here to give them to {actor}.",
@@ -3100,16 +3109,21 @@
     "Title": "Trade",
     "Traders": "Traders",
     "ERRORS": {
+      "ActiveTrade": "A trade is already in progress.",
       "ConfirmPermission": "You must own {actor} to confirm their side of the trade.",
       "DirectTrader": "A direct trade is between one trader and one target.",
       "Empty": "There is nothing to exchange in this trade.",
+      "Inactive": "This trade is no longer in progress.",
       "InsufficientCurrency": "{actor} cannot contribute {amount}.",
       "InsufficientQuantity": "{actor} has only {available} of {item} to offer.",
       "ItemUnavailable": "{item} is not available for trade from {actor}.",
+      "NoGM": "A Gamemaster must be connected to change the trade.",
       "NotParticipant": "{actor} is not participating in this trade.",
       "NotSignatory": "{actor} gives and receives nothing in this trade, so need not confirm it.",
+      "Permission": "You cannot change that part of the trade.",
       "SameSide": "Items and currency must pass between opposite sides of the trade.",
       "SelectTrader": "Select which trader receives this item, or drop it onto that trader.",
+      "Stale": "The trade changed before your confirmation arrived. Review it and confirm again.",
       "TargetExists": "Remove the current trade target before choosing another.",
       "Unconfirmed": "Every actor who gives or receives something must confirm the trade.",
       "WorldActor": "Only world actors can take part in a trade."
@@ -3132,7 +3146,8 @@
       "hero": "Hero"
     },
     "ChatMessage": {
-      "rest": "Group Rest"
+      "rest": "Group Rest",
+      "trade": "Trade"
     },
     "Item": {
       "accessory": "Accessory",

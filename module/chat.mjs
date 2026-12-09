@@ -25,7 +25,6 @@ import {playClick} from "./audio.mjs";
 export const TEMPLATES = {
   initiativeReport: "systems/crucible/templates/chat/initiative-summary.hbs",
   reportTable: "systems/crucible/templates/chat/report-table.hbs",
-  tradeSummary: "systems/crucible/templates/chat/trade-summary.hbs",
   turnSummary: "systems/crucible/templates/chat/turn-change-summary.hbs",
   actionHeader: "systems/crucible/templates/dice/partials/action-use-header.hbs",
   actionFooter: "systems/crucible/templates/dice/partials/action-use-footer.hbs",

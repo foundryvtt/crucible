@@ -2,25 +2,27 @@
  * @import {ApplicationConfiguration} from "@client/applications/_types.mjs";
  * @import CrucibleActor from "../../documents/actor.mjs";
  * @import CrucibleItem from "../../documents/item.mjs";
- * @import CrucibleTrade, {TradeItemLine} from "../../models/trade.mjs";
+ * @import CrucibleTradeMessage, {TradeItemLine} from "../../models/message-trade.mjs";
  */
 import {CrucibleCurrencyField} from "../../models/fields.mjs";
 
 const {ApplicationV2, DialogV2, HandlebarsApplicationMixin} = foundry.applications.api;
 
 /**
- * A window in which trader actors and a target actor exchange items and currency through a proposed trade.
+ * A window in which trader actors and a target actor exchange items and currency through a trade ChatMessage.
+ * Every change is requested of the active Gamemaster, and the window re-renders when the message updates.
  */
 export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
-   * @param {{trade?: CrucibleTrade} & Partial<ApplicationConfiguration>} [options]  The trade to display, otherwise a
-   *   new empty trade, and other Application configuration options
+   * @param {{message: ChatMessage} & Partial<ApplicationConfiguration>} options  The trade message to display, and
+   *   other Application configuration options
    */
-  constructor({trade, ...options}={}) {
-    trade ??= new crucible.api.models.CrucibleTrade();
-    const size = CrucibleTradeWindow.#SIZES[trade.isBarter ? "barter" : "direct"];
-    super({...options, id: `trade-${trade.id}`, position: {...size, ...options.position}});
-    this.#trade = trade;
+  constructor({message, ...options}) {
+    const isBarter = message.system.isBarter;
+    const size = CrucibleTradeWindow.#SIZES[isBarter ? "barter" : "direct"];
+    super({...options, id: `trade-${message.id}`, position: {...size, ...options.position}});
+    this.#message = message;
+    this.#isBarter = isBarter;
   }
 
   /** @override */
@@ -40,6 +42,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     actions: {
       addParty: CrucibleTradeWindow.#onAddParty,
       balance: CrucibleTradeWindow.#onBalance,
+      cancelTrade: CrucibleTradeWindow.#onCancelTrade,
       confirm: CrucibleTradeWindow.#onConfirm,
       editCurrency: CrucibleTradeWindow.#onEditCurrency,
       purchase: CrucibleTradeWindow.#onPurchase,
@@ -81,6 +84,12 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   #collapsedWares = new Set();
 
   /**
+   * Whether the trade was a barter trade when last rendered, to resize the window when its mode changes.
+   * @type {boolean}
+   */
+  #isBarter;
+
+  /**
    * The ids of actors whose changes re-render this window.
    * @type {Set<string>}
    */
@@ -98,14 +107,34 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   #selectedTrader = null;
 
   /**
-   * The trade displayed by this window.
-   * @type {CrucibleTrade}
+   * The trade ChatMessage displayed by this window.
+   * @type {ChatMessage}
    */
-  get trade() {
-    return this.#trade;
+  get message() {
+    return this.#message;
   }
 
-  #trade;
+  #message;
+
+  /**
+   * The trade displayed by this window.
+   * @type {CrucibleTradeMessage}
+   */
+  get trade() {
+    return this.#message.system;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Join a trade by displaying the window of its message, reusing one already rendered.
+   * @param {ChatMessage} message                 The trade message
+   * @returns {Promise<CrucibleTradeWindow>}
+   */
+  static join(message) {
+    const app = foundry.applications.instances.get(`trade-${message.id}`) ?? new this({message});
+    return app.render({force: true});
+  }
 
   /* -------------------------------------------- */
   /*  Rendering                                   */
@@ -121,6 +150,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const target = game.actors.get(trade.target);
     return Object.assign(context, {
       isBarter,
+      isGM: game.user.isGM,
       currencyField: CrucibleTradeWindow.#CURRENCY_FIELD,
       traders: traders.map(id => this.#prepareRecipient(id)).filter(Boolean),
       target: target ? this.#prepareRecipient(target.id) : null,
@@ -171,12 +201,15 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const giver = game.actors.get(line.from);
     const item = giver?.items.get(line.item);
     const stack = item?.system.quantity ?? 1;
+    const editable = this.trade.canModifyLine(line);
     return {
       id: line._id,
       name: item?.name ?? line.item,
       img: item?.img,
       quantity: line.quantity,
-      quantityField: stack > 1 ? new foundry.data.fields.NumberField({integer: true, min: 0, max: stack}) : null,
+      editable,
+      quantityField: editable && (stack > 1) ? new foundry.data.fields.NumberField({integer: true, min: 0, max: stack})
+        : null,
       giver: showGiver ? giver?.name : null,
       value: this.trade.getItemValue(line)
     };
@@ -251,7 +284,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       signatory: trade.signatories.has(actorId),
       given: trade.currency.reduce((total, l) => total + (l.from === actorId ? l.amount : 0), 0),
       droppable: isTarget || !trade.isBarter,
-      removable: !trade.isBarter,
+      removable: !trade.isBarter && game.user.isGM,
       dropHint: _loc("TRADE.DropItems", {actor: actor.name}),
       items: trade.items.filter(l => l.to === actorId).map(l => this.#prepareLine(l, showGivers))
     };
@@ -338,9 +371,27 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /** @inheritDoc */
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if ( game.user.isGM ) controls.push({icon: "fa-solid fa-ban", label: "TRADE.ACTIONS.Cancel", action: "cancelTrade"});
+    return controls;
+  }
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
   _onClose(options) {
     super._onClose(options);
     this.#unregisterActors();
+    delete this.message.apps[this.id];
+  }
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    this.message.apps[this.id] = this;
   }
 
   /* -------------------------------------------- */
@@ -348,6 +399,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /** @inheritDoc */
   async _onRender(context, options) {
     await super._onRender(context, options);
+    if ( this.trade.isBarter !== this.#isBarter ) this.#resize(this.trade.isBarter);
     new foundry.applications.ux.DragDrop.implementation({
       dropSelector: ".trade-columns",
       permissions: {drop: () => true},
@@ -384,6 +436,19 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
+   * Resize the window around its center to suit the trade mode.
+   * @param {boolean} isBarter                    Is the trade now a barter trade?
+   */
+  #resize(isBarter) {
+    this.#isBarter = isBarter;
+    const {left, top, width, height} = this.position;
+    const size = CrucibleTradeWindow.#SIZES[isBarter ? "barter" : "direct"];
+    this.setPosition({...size, left: left + ((width - size.width) / 2), top: top + ((height - size.height) / 2)});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Stop re-rendering this window when any participating actor changes.
    */
   #unregisterActors() {
@@ -396,17 +461,19 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
-   * Apply a change to the trade, reporting any validation failure, then re-render.
-   * @param {function(CrucibleTrade): void|Promise<void>} change    A function which modifies the trade
+   * Change the trade as this user if able, otherwise request the change of the active Gamemaster, reporting failure.
+   * @param {string} method               The trade method name
+   * @param {...*} args                   The method arguments
    * @returns {Promise<void>}
    */
-  async #modifyTrade(change) {
+  async #modify(method, ...args) {
     try {
-      await change(this.trade);
+      if ( this.message.canUserModify(game.user, "update") ) await this.trade[method](...args);
+      else await this.trade.request(method, ...args);
     } catch(err) {
       ui.notifications.warn(err.message);
+      await this.render(); // Restore inputs which the rejected change left edited
     }
-    await this.render();
   }
 
   /* -------------------------------------------- */
@@ -420,25 +487,28 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   async #offerItem(item, {element, quantity}={}) {
+    const trade = this.trade;
     const giver = item?.parent;
-    return this.#modifyTrade(trade => {
-      if ( !giver || (game.actors.get(giver.id) !== giver) || !trade.getSide(giver.id) ) {
-        throw new Error(_loc("TRADE.ERRORS.ItemUnavailable", {item: item?.name, actor: giver?.name}));
-      }
+    if ( !giver || (game.actors.get(giver.id) !== giver) || !trade.getSide(giver.id) ) {
+      ui.notifications.warn(_loc("TRADE.ERRORS.ItemUnavailable", {item: item?.name, actor: giver?.name}));
+      return;
+    }
 
-      // A trader can only give to the target; the target gives to the trader dropped onto, else the selected trader
-      let recipient = trade.target;
-      if ( giver.id === trade.target ) {
-        const dropped = element?.closest("[data-recipient]")?.dataset.recipient;
-        recipient = trade.traders.has(dropped) ? dropped : this.selectedTrader;
-        if ( !recipient ) throw new Error(_loc("TRADE.ERRORS.SelectTrader"));
+    // A trader can only give to the target; the target gives to the trader dropped onto, else the selected trader
+    let recipient = trade.target;
+    if ( giver.id === trade.target ) {
+      const dropped = element?.closest("[data-recipient]")?.dataset.recipient;
+      recipient = trade.traders.has(dropped) ? dropped : this.selectedTrader;
+      if ( !recipient ) {
+        ui.notifications.warn("TRADE.ERRORS.SelectTrader", {localize: true});
+        return;
       }
-      if ( !quantity ) {
-        const offered = trade.items.filter(l => (l.from === giver.id) && (l.item === item.id));
-        quantity = Math.max((item.system.quantity ?? 1) - offered.reduce((n, l) => n + l.quantity, 0), 1);
-      }
-      trade.addItem({from: giver.id, to: recipient, item: item.id, quantity});
-    });
+    }
+    if ( !quantity ) {
+      const offered = trade.items.filter(l => (l.from === giver.id) && (l.item === item.id));
+      quantity = Math.max((item.system.quantity ?? 1) - offered.reduce((n, l) => n + l.quantity, 0), 1);
+    }
+    await this.#modify("addItem", {from: giver.id, to: recipient, item: item.id, quantity});
   }
 
   /* -------------------------------------------- */
@@ -453,12 +523,13 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     if ( data.type === "Actor" ) {
       const dropped = await fromUuid(data.uuid);
       const actor = dropped?.isToken ? dropped.baseActor : dropped;
-      return this.#modifyTrade(trade => {
-        if ( !actor || (game.actors.get(actor.id) !== actor) ) throw new Error(_loc("TRADE.ERRORS.WorldActor"));
-        let side = event.target.closest("[data-side]")?.dataset.side ?? "trader";
-        if ( (actor.type === "adversary") && !trade.target ) side = "target";
-        trade.addActor(actor.id, side);
-      });
+      if ( !actor || (game.actors.get(actor.id) !== actor) ) {
+        ui.notifications.warn("TRADE.ERRORS.WorldActor", {localize: true});
+        return;
+      }
+      let side = event.target.closest("[data-side]")?.dataset.side ?? "trader";
+      if ( (actor.type === "adversary") && !this.trade.target ) side = "target";
+      return this.#modify("addActors", [actor.id], side);
     }
     if ( data.type === "Item" ) return this.#offerItem(await fromUuid(data.uuid), {element: event.target});
   }
@@ -475,7 +546,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const itemId = event.currentTarget.dataset.itemId;
     const trader = this.selectedTrader;
     const line = this.trade.items.find(l => (l.from === this.trade.target) && (l.to === trader) && (l.item === itemId));
-    if ( line ) await this.#modifyTrade(trade => trade.setItemQuantity(line._id, line.quantity - 1));
+    if ( line ) await this.#modify("updateItem", line._id, {quantity: line.quantity - 1});
   }
 
   /* -------------------------------------------- */
@@ -488,11 +559,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   static async #onAddParty() {
     const party = crucible.api.models.CrucibleGroupActor.getParty();
     if ( !party ) return;
-    await this.#modifyTrade(trade => {
-      for ( const actor of party.getPreferredActors() ) {
-        if ( actor.id !== trade.target ) trade.addActor(actor.id, "trader");
-      }
-    });
+    const actors = party.getPreferredActors().filter(a => a.id !== this.trade.target);
+    await this.#modify("addActors", actors.map(a => a.id), "trader");
   }
 
   /* -------------------------------------------- */
@@ -515,13 +583,23 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onConfirm(event, target) {
     const actorId = target.closest("[data-recipient]").dataset.recipient;
-    await this.#modifyTrade(async trade => {
-      if ( actorId in trade.confirmations ) trade.unconfirm(actorId);
-      else trade.confirm(actorId);
-      if ( !trade.isConfirmed ) return;
-      await trade.execute();
-      await this.close();
+    const confirmed = !(actorId in this.trade.confirmations);
+    await this.#modify("setConfirmedState", actorId, confirmed, {revision: this.trade.revision});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Cancel the trade for every participant.
+   * @this {CrucibleTradeWindow}
+   * @returns {Promise<void>}
+   */
+  static async #onCancelTrade() {
+    const confirmed = await DialogV2.confirm({
+      window: {title: _loc("TRADE.ACTIONS.Cancel"), icon: "fa-solid fa-ban"},
+      content: `<p>${_loc("TRADE.ACTIONS.CancelConfirm")}</p>`
     });
+    if ( confirmed ) await this.#modify("cancel");
   }
 
   /* -------------------------------------------- */
@@ -547,7 +625,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       if ( !to ) continue;
       const field = new CrucibleCurrencyField({label: to.name});
       const value = trade.currency.find(l => (l.from === giver.id) && (l.to === id))?.amount ?? 0;
-      content.append(field.toFormGroup({}, {name: id, value}));
+      content.append(field.toFormGroup({stacked: true}, {name: id, value}));
     }
     const data = await DialogV2.prompt({
       window: {title: _loc("TRADE.ACTIONS.EditCurrency"), icon: "fa-solid fa-coins"},
@@ -557,9 +635,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       rejectClose: false
     });
     if ( !data ) return;
-    await this.#modifyTrade(t => {
-      for ( const [to, amount] of Object.entries(data) ) t.setCurrency(giver.id, to, amount ?? 0);
-    });
+    const amounts = Object.fromEntries(Object.entries(data).map(([to, amount]) => [to, amount ?? 0]));
+    await this.#modify("setCurrencies", giver.id, amounts);
   }
 
   /* -------------------------------------------- */
@@ -586,7 +663,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onRemoveActor(event, target) {
     const actorId = target.closest("[data-actor-id]").dataset.actorId;
-    await this.#modifyTrade(trade => trade.removeActor(actorId));
+    await this.#modify("removeActor", actorId);
   }
 
   /* -------------------------------------------- */
@@ -599,7 +676,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onRemoveLine(event, target) {
     const lineId = target.closest("[data-line]").dataset.line;
-    await this.#modifyTrade(trade => trade.removeItem(lineId));
+    await this.#modify("removeItem", lineId);
   }
 
   /* -------------------------------------------- */
@@ -627,28 +704,21 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onSubmit(event, form, formData) {
     const {items={}} = foundry.utils.expandObject(formData.object);
-    await this.#modifyTrade(trade => {
-      for ( const [lineId, {quantity}] of Object.entries(items) ) {
-        const line = trade.items.find(l => l._id === lineId);
-        if ( line && (quantity !== line.quantity) ) trade.setItemQuantity(lineId, quantity);
-      }
-    });
+    for ( const [lineId, {quantity}] of Object.entries(items) ) {
+      const line = this.trade.items.find(l => l._id === lineId);
+      if ( line && (quantity !== line.quantity) ) await this.#modify("updateItem", lineId, {quantity});
+    }
   }
 
   /* -------------------------------------------- */
 
   /**
-   * Convert between a direct trade and a barter trade, resizing the window around its center to suit.
+   * Convert between a direct trade and a barter trade.
    * @this {CrucibleTradeWindow}
    * @returns {Promise<void>}
    */
   static async #onToggleMode() {
-    const isBarter = !this.trade.isBarter;
-    await this.#modifyTrade(trade => trade.setBarter(isBarter));
-    if ( this.trade.isBarter !== isBarter ) return;
-    const {left, top, width, height} = this.position;
-    const size = CrucibleTradeWindow.#SIZES[isBarter ? "barter" : "direct"];
-    this.setPosition({...size, left: left + ((width - size.width) / 2), top: top + ((height - size.height) / 2)});
+    await this.#modify("setBarter", !this.trade.isBarter);
   }
 
   /* -------------------------------------------- */

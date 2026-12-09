@@ -45,8 +45,10 @@
             {{formInput quantityField name=(concat "items." id ".quantity") value=quantity type="number"}}
             {{/if}}
             {{formInput @root.currencyField value=value readonly=true}}
+            {{#if editable}}
             <button type="button" class="icon fa-solid fa-xmark" data-action="removeLine"
                     aria-label="{{localize "TRADE.ACTIONS.Remove"}}" data-tooltip></button>
+            {{/if}}
         </li>
         {{else}}
         <li class="hint">{{dropHint}}</li>
@@ -72,33 +74,37 @@
              {{#if isOwner}}data-action="selectTrader"{{/if}}>
             {{> header}}
         </div>
-        {{else}}
+        {{else if @root.isGM}}
         <p class="droppable hint">{{localize "TRADE.DropTraders"}}</p>
         {{/each}}
+        {{#if isGM}}
         <footer class="trade-footer">
             <button type="button" class="frame-brown icon fa-solid fa-users" data-action="addParty"
                     aria-label="{{localize "DICE.REQUESTS.AddParty"}}" data-tooltip></button>
         </footer>
+        {{/if}}
     </aside>
     {{/if}}
 
     <section class="flexcol">
         <div class="trade-ledger flexcol">
             <div class="trade-side flexcol" data-side="trader">
-                {{#each traders}}{{> recipient}}{{else}}{{#unless @root.isBarter}}
+                {{#each traders}}{{> recipient}}{{else}}{{#if (and @root.isGM (not @root.isBarter))}}
                 <p class="droppable hint">{{localize "TRADE.DropTraders"}}</p>
-                {{/unless}}{{/each}}
+                {{/if}}{{/each}}
             </div>
             {{#if balance.underpaid}}{{> balance}}{{/if}}
             <div class="trade-divider">
+                {{#if isGM}}
                 <button type="button" class="frame-brown icon fa-solid fa-scale-balanced" data-action="balance"
                         aria-label="{{localize "TRADE.ACTIONS.Balance"}}" data-tooltip></button>
                 <button type="button" class="frame-brown icon fa-solid {{mode.icon}}" data-action="toggleMode"
                         aria-label="{{mode.label}}" data-tooltip {{disabled mode.disabled}}></button>
+                {{/if}}
             </div>
             {{#if (and balance (not balance.underpaid))}}{{> balance}}{{/if}}
             <div class="trade-side flexcol" data-side="target">
-                {{#if target}}{{> recipient target}}{{else unless isBarter}}
+                {{#if target}}{{> recipient target}}{{else if (and isGM (not isBarter))}}
                 <p class="droppable hint">{{localize "TRADE.DropTarget"}}</p>
                 {{/if}}
             </div>
@@ -154,7 +160,7 @@
                 {{/each}}
             </ol>
         </section>
-        {{else}}
+        {{else if isGM}}
         <p class="droppable hint">{{localize "TRADE.DropTarget"}}</p>
         {{/if}}
     </aside>
