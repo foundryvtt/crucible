@@ -1,6 +1,7 @@
 /**
  * @import CrucibleActor from "../documents/actor.mjs";
  */
+import {CrucibleCurrencyField} from "./fields.mjs";
 
 /**
  * An item exchanged in a trade, given by one actor to another on the opposite side.
@@ -21,10 +22,10 @@
  */
 
 /**
- * The value exchanged in a merchant trade, measured from the trade target's perspective.
+ * The value exchanged in a trade, measured from the trade target's perspective.
  * @typedef TradeBalance
- * @property {number} itemsIn         Value of items the target receives, at its sell rate
- * @property {number} itemsOut        Value of items the target gives, at its buy rate
+ * @property {number} itemsIn         Value of items the target receives, at its sell rate or list price
+ * @property {number} itemsOut        Value of items the target gives, at its buy rate or list price
  * @property {number} currencyIn      Currency the target receives
  * @property {number} currencyOut     Currency the target gives
  * @property {number} balance         Net value the traders overpay, negative if they underpay
@@ -61,7 +62,7 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
       currency: new fields.ArrayField(new fields.SchemaField({
         from: actorField(),
         to: actorField(),
-        amount: new fields.NumberField({required: true, nullable: false, integer: true, positive: true})
+        amount: new CrucibleCurrencyField({positive: true})
       })),
       confirmations: new fields.TypedObjectField(new fields.ForeignDocumentField(BaseUser,
         {idOnly: true, nullable: false}))
@@ -71,12 +72,12 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   /* -------------------------------------------- */
 
   /**
-   * Is every participating actor's side of a non-empty trade confirmed?
+   * Has every signatory of a non-empty trade confirmed it?
    * @type {boolean}
    */
   get isConfirmed() {
     if ( this.isEmpty || !this.target || !this.traders.size ) return false;
-    return this.participants.every(id => id in this.confirmations);
+    return [...this.signatories].every(id => id in this.confirmations);
   }
 
   /**
@@ -88,10 +89,10 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   }
 
   /**
-   * Is this a merchant trade, priced at the target's buy and sell rates?
+   * Is this a barter trade with a merchant, priced at its buy and sell rates, rather than a direct trade?
    * @type {boolean}
    */
-  get isMerchant() {
+  get isBarter() {
     return !!this.rates;
   }
 
@@ -103,12 +104,22 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
     return this.target ? [...this.traders, this.target] : [...this.traders];
   }
 
+  /**
+   * The ids of participating actors which give or receive something, and so must confirm the trade.
+   * @type {Set<string>}
+   */
+  get signatories() {
+    const ids = new Set();
+    for ( const line of [...this.items, ...this.currency] ) ids.add(line.from).add(line.to);
+    return ids;
+  }
+
   /* -------------------------------------------- */
   /*  Participants                                */
   /* -------------------------------------------- */
 
   /**
-   * Add an actor to one side of the trade, replacing any prior target.
+   * Add an actor to one side of the trade. An existing target must be removed before another can replace it.
    * @param {string} actorId                      The world actor id
    * @param {"trader"|"target"} side              The side to join
    * @returns {this}
@@ -116,11 +127,10 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   addActor(actorId, side) {
     const priorSide = this.getSide(actorId);
     if ( priorSide === side ) return this;
+    if ( (side === "target") && this.target ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
+    if ( (side === "trader") && !this.isBarter && this.traders.size ) throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
     if ( priorSide ) this.removeActor(actorId);
-    if ( side === "target" ) {
-      if ( this.target ) this.removeActor(this.target);
-      this.#commit({target: actorId});
-    }
+    if ( side === "target" ) this.#commit({target: actorId});
     else this.#commit({traders: [...this._source.traders, actorId]});
     return this;
   }
@@ -158,6 +168,22 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   }
 
   /* -------------------------------------------- */
+
+  /**
+   * Convert between a direct trade and a barter trade, which re-prices the ledger.
+   * @param {boolean} isBarter                    Should the trade become a barter trade?
+   * @returns {this}
+   */
+  setBarter(isBarter) {
+    if ( isBarter === this.isBarter ) return this;
+    if ( !isBarter && (this.traders.size > 1) ) throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
+    const {buy, sell} = this.schema.fields.rates.fields;
+    const rates = isBarter ? {buy: buy.initial, sell: sell.initial} : null; // TODO merchant rates in step 7
+    this.#commit({rates});
+    return this;
+  }
+
+  /* -------------------------------------------- */
   /*  Ledger                                      */
   /* -------------------------------------------- */
 
@@ -184,11 +210,10 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   /* -------------------------------------------- */
 
   /**
-   * Measure the value exchanged in a merchant trade.
-   * @returns {TradeBalance|null}     The balance, or null for a trade which is not priced
+   * Measure the value exchanged in the trade.
+   * @returns {TradeBalance}
    */
   getBalance() {
-    if ( !this.isMerchant ) return null;
     const result = {itemsIn: 0, itemsOut: 0, currencyIn: 0, currencyOut: 0, balance: 0};
     for ( const line of this.items ) {
       if ( line.to === this.target ) result.itemsIn += this.getItemValue(line);
@@ -205,7 +230,7 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
   /* -------------------------------------------- */
 
   /**
-   * Price an item line at the merchant's rate, or at list price for a trade which is not priced.
+   * Price an item line at the merchant's rate in a barter trade, or at list price in a direct trade.
    * @param {TradeItemLine} line      The item line
    * @returns {number}                The value in base currency units
    */
@@ -213,7 +238,7 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
     const item = game.actors.get(line.from)?.items.get(line.item);
     if ( !item ) return 0;
     let rate = 1;
-    if ( this.isMerchant ) rate = line.to === this.target ? this.rates.sell : this.rates.buy;
+    if ( this.isBarter ) rate =line.to === this.target ? this.rates.sell : this.rates.buy;
     return Math.round(item.system.price * line.quantity * rate);
   }
 
@@ -367,6 +392,7 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
       throw new Error(_loc("TRADE.ERRORS.ConfirmPermission", {actor: actor.name}));
     }
     if ( this.isEmpty ) throw new Error(_loc("TRADE.ERRORS.Empty"));
+    if ( !this.signatories.has(actorId) ) throw new Error(_loc("TRADE.ERRORS.NotSignatory", {actor: actor.name}));
     this.validateLedger();
     if ( this.confirmations[actorId] === user.id ) return this;
     this.updateSource({confirmations: {[actorId]: user.id}, revision: this.revision + 1});

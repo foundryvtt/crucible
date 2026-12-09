@@ -1,0 +1,305 @@
+/* ----------------------------------------- */
+/*  Trade Window                             */
+/* ----------------------------------------- */
+
+.crucible.trade {
+  .window-content {
+    padding: var(--margin-half) var(--margin-size) var(--margin-size);
+  }
+
+  // One column for a direct trade, or trader summaries and the target's wares flanking the ledger
+  .trade-columns {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--margin-size);
+    &.barter {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+  }
+
+  // Columns, and the regions within them, separate their contents evenly
+  .trade-columns > * {
+    min-height: 0;
+  }
+  .trade-columns > *,
+  .trade-personality,
+  .trade-side,
+  .recipient {
+    gap: var(--margin-half);
+  }
+
+  // Scrolling regions which fill their column
+  .trade-ledger,
+  .wares-list {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    gap: var(--margin-half);
+  }
+
+  // Compact headings, lists, and hints throughout
+  h2.divider {
+    flex: none;
+    margin: 0;
+    font-size: var(--font-size-14);
+  }
+  h4 {
+    margin: 0;
+  }
+  .items-list,
+  .preferences {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hint {
+    font-size: var(--font-size-12);
+    color: var(--color-text-subtle);
+  }
+  p.hint,
+  li.hint {
+    margin: 0;
+    font-style: italic;
+    text-align: center;
+  }
+
+  // Drop areas, as on item sheets, which fill the space available to them
+  .droppable {
+    flex: 1;
+    min-height: 4rem;
+    padding: 0.5rem;
+    border: 1px dashed var(--color-form-hint);
+    border-radius: 0.5rem;
+  }
+  p.droppable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  // Framed buttons which act upon the whole trade, and other clickable elements
+  button.frame-brown.icon {
+    --button-size: 32px;
+    flex: none;
+  }
+  [data-action] {
+    cursor: var(--cursor-pointer);
+  }
+
+  .line-item {
+    --icon-size: 28px;
+    --title-font-size: var(--font-size-13);
+    flex-wrap: nowrap;
+    &.unavailable {
+      opacity: 0.4;
+    }
+    .title {
+      min-width: 0;
+    }
+    .stack {
+      color: var(--color-text-emphatic);
+    }
+    input[type="number"] {
+      flex: 0 0 3rem;
+      height: 24px;
+      text-align: center;
+    }
+    > crucible-currency,
+    .controls {
+      flex: none;
+      display: flex;
+      gap: 0.25rem;
+    }
+    button.icon {
+      --button-size: 20px;
+      flex: none;
+      color: var(--color-text-subtle);
+    }
+  }
+
+  // An actor's portrait, name, and currency, with its controls
+  .actor-header {
+    --icon-size: 40px;
+    --title-font-size: var(--font-size-14);
+    flex: none;
+    img.icon {
+      border: none;
+      object-fit: cover;
+    }
+    button.icon {
+      --button-size: 24px;
+    }
+
+    // A pressed confirmation takes the warm palette of a hovered button, at full opacity even when disabled
+    button.confirm[aria-pressed="true"] {
+      border-color: var(--button-hover-border-color);
+      background: var(--button-hover-background-color);
+      color: var(--button-hover-text-color);
+      opacity: 1;
+    }
+  }
+
+  // Currency an actor owns, or gives in the trade and may edit in a dialog
+  .funds,
+  button.currency-given {
+    align-self: flex-start;
+    font-size: var(--font-size-12);
+  }
+  button.currency-given {
+    height: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    opacity: 1;
+    &:not(:disabled):hover {
+      color: var(--color-text-emphatic);
+      box-shadow: none;
+    }
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  // Trader summaries, one of which this user may select to act as
+  .trader {
+    padding: 0.25rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    &.selected {
+      border-color: var(--color-accent);
+      background: var(--color-frame-bg-50);
+      box-shadow: 0 0 4px var(--color-link-text);
+    }
+  }
+
+  // Each side of the ledger, and each recipient within it as a shaded block highlighted once confirmed
+  .trade-side,
+  .recipient {
+    flex: none;
+  }
+
+  // Regions which accept drops grow to fill the remaining space, but never shrink below their contents
+  .trade-side:has(.droppable),
+  .recipient:has(.droppable) {
+    flex: 1 0 auto;
+  }
+  .recipient {
+    padding: var(--margin-half);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--color-frame-bg-50);
+    &.confirmed {
+      border-color: var(--color-accent);
+      box-shadow: inset 0 0 6px var(--color-accent);
+    }
+  }
+
+  // Divides traders from the target, around the control which balances the trade
+  .trade-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--margin-half);
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--color-frame);
+    }
+  }
+
+  // Controls pinned to the bottom of a column
+  .trade-footer {
+    flex: none;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--margin-half);
+    margin-top: auto;
+  }
+
+  // The value outstanding in an unbalanced trade, shown on the side of the ledger which owes it
+  .trade-balance {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem var(--margin-half);
+    border: 1px solid var(--color-result-warn);
+    border-radius: 4px;
+    box-shadow: 0 0 6px var(--color-result-warn);
+    color: var(--color-result-warn);
+    > span {
+      font-family: var(--font-h1);
+    }
+  }
+
+  // Each type of ware is a collapsible group headed by a divider, with a chevron showing its state
+  .wares-group summary {
+    margin: 0.25rem 0;
+    list-style: none;
+    cursor: var(--cursor-pointer);
+    i {
+      margin-left: 0.25rem;
+      font-size: var(--font-size-10);
+      transition: transform 0.2s;
+    }
+  }
+  .wares-group:not([open]) summary i {
+    transform: rotate(-90deg);
+  }
+
+  // The target's personality profile and disposition, pinned beneath its wares
+  .trade-personality {
+    flex: none;
+  }
+  .disposition {
+    display: flex;
+    align-items: center;
+    gap: var(--margin-half);
+    .meter {
+      position: relative;
+      flex: 1;
+      height: 8px;
+      border: 1px solid var(--color-frame);
+      border-radius: 4px;
+      background: linear-gradient(to right, var(--color-result-verybad), var(--color-frame-bg-50),
+        var(--color-result-verygood));
+    }
+    .marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 14px;
+      translate: -50%;
+      border-radius: 2px;
+      background: var(--color-text-emphatic);
+    }
+  }
+  .preferences {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .preference {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    column-gap: 0.375rem;
+    align-items: center;
+    font-size: var(--font-size-12);
+    img.icon {
+      grid-row: span 2;
+      width: 24px;
+      border: none;
+    }
+    .attitude {
+      font-size: var(--font-size-11);
+    }
+    &.loved .attitude { color: var(--color-result-verygood); }
+    &.liked .attitude { color: var(--color-result-verycool); }
+    &.disliked .attitude { color: var(--color-result-warn); }
+    &.loathed .attitude { color: var(--color-result-verybad); }
+  }
+}

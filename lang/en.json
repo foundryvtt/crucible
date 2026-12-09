@@ -3060,14 +3060,56 @@
     }
   },
   "TRADE": {
+    "ACTIONS": {
+      "Balance": "Balance Trade",
+      "BarterMode": "Switch to Barter Trade",
+      "DirectMode": "Switch to Direct Trade",
+      "EditCurrency": "Edit Currency Given",
+      "Remove": "Remove from Trade",
+      "Unconfirm": "Withdraw Confirmation"
+    },
+    "BALANCE": {
+      "Overpaid": "{target} Owes",
+      "Underpaid": "Traders Owe"
+    },
+    "DISPOSITION": {
+      "Label": "Disposition: {disposition}",
+      "Neutral": "Neutral"
+    },
+    "PERSONALITY": {
+      "Disliked": "Disliked",
+      "Liked": "Liked",
+      "Loathed": "Loathed",
+      "Loved": "Loved",
+      "Title": "Personality"
+    },
+    "RATES": {
+      "Buy": "Buy {pct}%",
+      "Sell": "Sell {pct}%"
+    },
+    "ConfirmedBy": "Confirmed by {user}",
+    "CurrencyTransfer": "{from} gives {to}",
+    "DropItems": "Drag items here to give them to {actor}.",
+    "DropTarget": "Drag an actor here to set the trade target.",
+    "DropTraders": "Drag actors here to add traders.",
+    "Funds": "Available Currency",
+    "NoItems": "Nothing to trade.",
+    "Target": "Target",
+    "Title": "Trade",
+    "Traders": "Traders",
     "ERRORS": {
       "ConfirmPermission": "You must own {actor} to confirm their side of the trade.",
+      "DirectTrader": "A direct trade is between one trader and one target.",
       "Empty": "There is nothing to exchange in this trade.",
       "InsufficientCurrency": "{actor} cannot contribute {amount}.",
       "InsufficientQuantity": "{actor} has only {available} of {item} to offer.",
       "ItemUnavailable": "{item} is not available for trade from {actor}.",
       "NotParticipant": "{actor} is not participating in this trade.",
-      "SameSide": "Items and currency must pass between opposite sides of the trade."
+      "NotSignatory": "{actor} gives and receives nothing in this trade, so need not confirm it.",
+      "SameSide": "Items and currency must pass between opposite sides of the trade.",
+      "SelectTrader": "Select which trader receives this item, or drop it onto that trader.",
+      "TargetExists": "Remove the current trade target before choosing another.",
+      "WorldActor": "Only world actors can take part in a trade."
     }
   },
   "TRAVEL_PACES": {
@@ -3091,18 +3133,31 @@
     },
     "Item": {
       "accessory": "Accessory",
+      "accessoryPlural": "Accessories",
       "ancestry": "Ancestry",
+      "ancestryPlural": "Ancestries",
       "archetype": "Archetype",
+      "archetypePlural": "Archetypes",
       "armor": "Armor",
+      "armorPlural": "Armor",
       "background": "Background",
+      "backgroundPlural": "Backgrounds",
       "consumable": "Consumable",
+      "consumablePlural": "Consumables",
       "loot": "Loot",
+      "lootPlural": "Loot",
       "schematic": "Crafting Schematic",
+      "schematicPlural": "Crafting Schematics",
       "spell": "Iconic Spell",
+      "spellPlural": "Iconic Spells",
       "talent": "Talent",
+      "talentPlural": "Talents",
       "taxonomy": "Taxonomy",
+      "taxonomyPlural": "Taxonomies",
       "tool": "Tool",
-      "weapon": "Weapon"
+      "toolPlural": "Tools",
+      "weapon": "Weapon",
+      "weaponPlural": "Weapons"
     },
     "JournalEntryPage": {
       "skill": "Crucible Skill"

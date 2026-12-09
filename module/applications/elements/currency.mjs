@@ -167,7 +167,6 @@ export default class HTMLCrucibleCurrencyElement extends foundry.applications.el
    */
   static create(config) {
     const picker = document.createElement(this.tagName);
-    picker.name = config.name;
     picker.setAttribute("value", config.value || "0");
     foundry.applications.fields.setInputAttributes(picker, config);
     return picker;
