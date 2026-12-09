@@ -1,0 +1,30 @@
+<section class="crucible trade-summary">
+    <table class="report-table">
+        {{#each recipients}}
+        <tbody>
+            <tr>
+                <th class="report-label" colspan="2">{{label}}</th>
+            </tr>
+            {{#each items}}
+            <tr>
+                <td class="report-label"><span class="ellipsis">{{name}}</span></td>
+                <td class="report-value">{{quantity}}</td>
+            </tr>
+            {{/each}}
+            {{#if currency.length}}
+            <tr>
+                <td class="report-label">{{@root.currencyLabel}}</td>
+                <td class="report-value">
+                    <span class="currencies-inline">
+                        {{#each currency}}
+                        {{#if icon}}<i class="currency {{key}}" style="background-image: url({{icon}});"></i>{{amount}}
+                        {{else}}{{amount}}{{abbreviation}}{{/if}}
+                        {{/each}}
+                    </span>
+                </td>
+            </tr>
+            {{/if}}
+        </tbody>
+        {{/each}}
+    </table>
+</section>

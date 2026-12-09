@@ -411,4 +411,129 @@ export default class CrucibleTrade extends foundry.abstract.DataModel {
     this.updateSource({confirmations: {[actorId]: _del}, revision: this.revision + 1});
     return this;
   }
+
+  /* -------------------------------------------- */
+  /*  Execution                                   */
+  /* -------------------------------------------- */
+
+  /**
+   * Execute a confirmed trade as one atomic batch and whisper a summary of it to the participants.
+   * A ledger which no longer matches current actor data withdraws every confirmation instead.
+   * @returns {Promise<ChatMessage>}              The created summary message
+   */
+  async execute() {
+    if ( !this.isConfirmed ) throw new Error(_loc("TRADE.ERRORS.Unconfirmed"));
+    let operations;
+    try {
+      this.validateLedger();
+      operations = this.#prepareOperations();
+    } catch(err) {
+      this.#commit({});
+      throw err;
+    }
+    const summary = this.#prepareSummary();
+    await foundry.documents.modifyBatch(operations);
+    return this.#createSummaryMessage(summary);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Whisper a summary of what each actor received to the GMs and the owners of every participating actor.
+   * @param {object[]} recipients                 The summary prepared before execution
+   * @returns {Promise<ChatMessage>}
+   */
+  async #createSummaryMessage(recipients) {
+    const actors = this.participants.map(id => game.actors.get(id));
+    const whisper = game.users.filter(u => u.isGM || actors.some(a => a.testUserPermission(u, "OWNER")));
+    const content = await foundry.applications.handlebars.renderTemplate(crucible.api.chat.TEMPLATES.tradeSummary, {
+      currencyLabel: _loc("ACTOR.LABELS.Currency"),
+      recipients
+    });
+    return ChatMessage.implementation.create({
+      content,
+      flavor: _loc("TRADE.Completed"),
+      whisper: whisper.map(u => u.id),
+      speaker: ChatMessage.implementation.getSpeaker({actor: game.actors.get(this.target)}),
+      flags: {crucible: {isTradeSummary: true}}
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the batched database operations which move every item and unit of currency in the ledger.
+   * Items join an identical stack owned by the recipient where possible.
+   * @returns {DatabaseWriteOperation[]}
+   */
+  #prepareOperations() {
+    const changes = new Map(this.participants.map(id => [id, {currency: 0, quantities: new Map(), create: []}]));
+    const adjustQuantity = (actorId, item, delta) => {
+      const {quantities} = changes.get(actorId);
+      quantities.set(item.id, (quantities.get(item.id) ?? item.system.quantity) + delta);
+    };
+
+    // Item lines
+    for ( const line of this.items ) {
+      const item = game.actors.get(line.from).items.get(line.item);
+      const recipient = game.actors.get(line.to);
+      adjustQuantity(line.from, item, -line.quantity);
+      const stack = item.isStackable() && recipient.itemTypes[item.type].find(o => item.isStackable({target: o}));
+      if ( stack ) adjustQuantity(line.to, stack, line.quantity);
+      else {
+        const data = game.items.fromCompendium(item, {clearFolder: true});
+        data.system.quantity = line.quantity;
+        changes.get(line.to).create.push(data);
+      }
+    }
+
+    // Currency lines
+    for ( const {from, to, amount} of this.currency ) {
+      changes.get(from).currency -= amount;
+      changes.get(to).currency += amount;
+    }
+
+    // Batch operations
+    const actorUpdates = [];
+    const operations = [];
+    for ( const [actorId, {currency, quantities, create}] of changes ) {
+      const actor = game.actors.get(actorId);
+      if ( currency ) actorUpdates.push({_id: actorId, "system.currency": actor.system.currency + currency});
+      const updateItems = [];
+      const deleteItems = [];
+      for ( const [itemId, quantity] of quantities ) {
+        if ( quantity > 0 ) updateItems.push({_id: itemId, "system.quantity": quantity});
+        else deleteItems.push(itemId);
+      }
+      operations.push(...actor.defineBatchOperations({}, {createItems: create, updateItems, deleteItems}));
+    }
+    if ( actorUpdates.length ) operations.unshift({action: "update", documentName: "Actor", updates: actorUpdates});
+    return operations;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Summarize what each participating actor receives, captured before execution moves the items.
+   * @returns {{label: string, items: {name: string, quantity: number}[], currency: object[]}[]}
+   */
+  #prepareSummary() {
+    const recipients = [];
+    for ( const actorId of this.participants ) {
+      const items = this.items.filter(l => l.to === actorId).map(l => {
+        const item = game.actors.get(l.from).items.get(l.item);
+        return {name: item.name, quantity: l.quantity};
+      });
+      const amount = this.currency.reduce((total, l) => total + (l.to === actorId ? l.amount : 0), 0);
+      if ( !items.length && !amount ) continue;
+      const allocated = crucible.api.documents.CrucibleActor.allocateCurrency(amount);
+      const currency = Object.entries(allocated).filter(([, n]) => n).map(([key, n]) => {
+        const {icon, abbreviation} = crucible.CONFIG.currency[key];
+        return {key, icon, abbreviation: _loc(abbreviation), amount: n};
+      });
+      const actor = game.actors.get(actorId);
+      recipients.push({label: _loc("TRADE.Receives", {actor: actor.name}), items, currency});
+    }
+    return recipients;
+  }
 }

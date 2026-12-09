@@ -3080,20 +3080,22 @@
       "Disliked": "Disliked",
       "Liked": "Liked",
       "Loathed": "Loathed",
-      "Loved": "Loved",
-      "Title": "Personality"
+      "Loved": "Loved"
     },
     "RATES": {
       "Buy": "Buy {pct}%",
       "Sell": "Sell {pct}%"
     },
+    "Bartering": "Bartering",
+    "Completed": "Trade Completed",
     "ConfirmedBy": "Confirmed by {user}",
-    "CurrencyTransfer": "{from} gives {to}",
+    "CurrencyTransfer": "Currency {actor} gives to:",
     "DropItems": "Drag items here to give them to {actor}.",
     "DropTarget": "Drag an actor here to set the trade target.",
     "DropTraders": "Drag actors here to add traders.",
     "Funds": "Available Currency",
     "NoItems": "Nothing to trade.",
+    "Receives": "{actor} Receives",
     "Target": "Target",
     "Title": "Trade",
     "Traders": "Traders",
@@ -3109,6 +3111,7 @@
       "SameSide": "Items and currency must pass between opposite sides of the trade.",
       "SelectTrader": "Select which trader receives this item, or drop it onto that trader.",
       "TargetExists": "Remove the current trade target before choosing another.",
+      "Unconfirmed": "Every actor who gives or receives something must confirm the trade.",
       "WorldActor": "Only world actors can take part in a trade."
     }
   },

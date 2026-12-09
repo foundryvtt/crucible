@@ -397,7 +397,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
 
   /**
    * Apply a change to the trade, reporting any validation failure, then re-render.
-   * @param {function(CrucibleTrade): void} change    A function which modifies the trade
+   * @param {function(CrucibleTrade): void|Promise<void>} change    A function which modifies the trade
    * @returns {Promise<void>}
    */
   async #modifyTrade(change) {
@@ -515,9 +515,12 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onConfirm(event, target) {
     const actorId = target.closest("[data-recipient]").dataset.recipient;
-    await this.#modifyTrade(trade => {
+    await this.#modifyTrade(async trade => {
       if ( actorId in trade.confirmations ) trade.unconfirm(actorId);
       else trade.confirm(actorId);
+      if ( !trade.isConfirmed ) return;
+      await trade.execute();
+      await this.close();
     });
   }
 
@@ -535,10 +538,14 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const giver = game.actors.get(target.closest("[data-recipient]").dataset.recipient);
     const recipients = trade.getSide(giver.id) === "target" ? [...trade.traders] : [trade.target];
     const content = document.createElement("div");
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = _loc("TRADE.CurrencyTransfer", {actor: giver.name});
+    content.append(hint);
     for ( const id of recipients ) {
       const to = game.actors.get(id);
       if ( !to ) continue;
-      const field = new CrucibleCurrencyField({label: _loc("TRADE.CurrencyTransfer", {from: giver.name, to: to.name})});
+      const field = new CrucibleCurrencyField({label: to.name});
       const value = trade.currency.find(l => (l.from === giver.id) && (l.to === id))?.amount ?? 0;
       content.append(field.toFormGroup({}, {name: id, value}));
     }
