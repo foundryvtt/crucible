@@ -1,11 +1,11 @@
 <section class="crucible trade-card">
-    {{#if isActive}}
-    {{#if canJoin}}
+    {{#if (and isActive canJoin)}}
     <button type="button" class="card-action frame-brown" data-trade-join>
         <i class="fa-solid fa-scale-balanced"></i> {{localize "TRADE.ACTIONS.Join"}}
     </button>
     {{/if}}
-    {{else if summary.length}}
+    {{#if checks}}<section class="dice-rolls flexcol">{{{checks}}}</section>{{/if}}
+    {{#if (and (not isActive) summary.length)}}
     <table class="report-table">
         {{#each summary}}
         <tbody>

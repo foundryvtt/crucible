@@ -90,6 +90,12 @@
         {{else if @root.isGM}}
         <p class="droppable hint">{{localize "TRADE.DropTraders"}}</p>
         {{/each}}
+        {{#if checks}}
+        <section class="trade-checks flexcol">
+            <h2 class="divider">{{localize "TRADE.BarterChecks"}}</h2>
+            <div class="dice-rolls flexcol">{{{checks}}}</div>
+        </section>
+        {{/if}}
         {{#if isGM}}
         <footer class="trade-footer">
             <button type="button" class="frame-brown icon fa-solid fa-users" data-action="addParty"
@@ -154,19 +160,31 @@
             <h2 class="divider">{{localize "TRADE.Bartering"}}</h2>
             <div class="disposition">
                 {{#if personality.rates}}<span class="hint">{{personality.rates.buy}}</span>{{/if}}
-                <div class="meter" aria-label="{{personality.disposition.label}}" data-tooltip>
+                <div class="meter" aria-label="{{personality.disposition.label}}">
+                    {{#with personality.disposition.shift}}
+                    <span class="shift {{cssClass}}" style="left: {{left}}%; width: {{width}}%"></span>
+                    <span class="marker start" style="left: {{@root.personality.disposition.startPct}}%"></span>
+                    {{/with}}
                     <span class="marker" style="left: {{personality.disposition.pct}}%"></span>
                 </div>
                 {{#if personality.rates}}<span class="hint">{{personality.rates.sell}}</span>{{/if}}
             </div>
-            <span class="hint">{{personality.disposition.swing}}</span>
+            <div class="retention">
+                <span class="hint" data-tooltip="{{localize "TRADE.RETENTION.Current"}}">{{personality.retention.current}}</span>
+                <div class="retention-meter" data-tooltip="{{localize "TRADE.RETENTION.Hint"}}">
+                    <span class="retention-bar" style="width: {{personality.retention.pct}}%"></span>
+                    <span class="retention-label">{{personality.retention.label}}</span>
+                </div>
+                <span class="hint" data-tooltip="{{localize "TRADE.RETENTION.Lasting"}}">{{personality.retention.lasting}}</span>
+            </div>
             <ol class="preferences">
                 {{#each personality.skills}}
-                <li class="preference {{cssClass}}" {{#if rollable}}data-action="rollCheck" data-skill="{{id}}"{{/if}}>
+                <li class="preference {{cssClass}} {{#if rollable}}rollable{{/if}} {{#if tried}}tried{{/if}}"
+                    {{#if rollable}}data-action="rollCheck" data-skill="{{id}}"{{/if}}
+                    {{#if tooltip}}data-tooltip="{{tooltip}}"{{/if}}>
                     <img class="icon" src="{{img}}" alt="{{label}}">
                     <span>{{label}}</span>
                     <span class="attitude"><i class="fa-solid {{icon}}"></i> {{preference}}</span>
-                    {{#if check}}<span class="hint">{{check}}</span>{{/if}}
                 </li>
                 {{/each}}
             </ol>

@@ -44,14 +44,15 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       balance: CrucibleTradeWindow.#onBalance,
       cancelTrade: CrucibleTradeWindow.#onCancelTrade,
       configureTrader: CrucibleTradeWindow.#onConfigureTrader,
-      resetTrade: CrucibleTradeWindow.#onResetTrade,
-      rollCheck: CrucibleTradeWindow.#onRollCheck,
       confirm: CrucibleTradeWindow.#onConfirm,
       editCurrency: CrucibleTradeWindow.#onEditCurrency,
+      expandRoll: CrucibleTradeWindow.#onExpandRoll,
       purchase: CrucibleTradeWindow.#onPurchase,
       removeActor: CrucibleTradeWindow.#onRemoveActor,
       removeLine: CrucibleTradeWindow.#onRemoveLine,
+      resetTrade: CrucibleTradeWindow.#onResetTrade,
       restock: CrucibleTradeWindow.#onRestock,
+      rollCheck: CrucibleTradeWindow.#onRollCheck,
       selectTrader: CrucibleTradeWindow.#onSelectTrader,
       toggleMode: CrucibleTradeWindow.#onToggleMode,
       viewActor: CrucibleTradeWindow.#onViewActor
@@ -62,7 +63,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   static PARTS = {
     trade: {
       template: "systems/crucible/templates/trade/trade-window.hbs",
-      scrollable: [".trade-ledger", ".wares-list"]
+      scrollable: [".trade-ledger", ".wares-list", ".trade-checks .dice-rolls"]
     }
   };
 
@@ -175,6 +176,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       balance: this.#prepareBalance(),
       mode: this.#prepareMode(),
       summaries: isBarter ? traders.map(id => this.#prepareSummary(id)).filter(Boolean) : null,
+      checks: isBarter ? await trade.renderChecks() : "",
       wares,
       personality: (isBarter && target) ? this.#preparePersonality(target) : null
     });
@@ -263,32 +265,53 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       sell: _loc("TRADE.RATES.Sell", {pct: Math.round(sell * 100)})
     } : null;
 
-    // Disposition
+    // Disposition, marking its change from the start of the trade
     const {min, max} = SYSTEM.TRADE.disposition;
-    const value = this.trade.currentDisposition;
+    const toPct = value => Math.round(((value - min) / (max - min)) * 100);
+    const formatDisposition = value => (value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral"));
+    const start = this.trade.disposition;
+    const current = this.trade.currentDisposition;
     const disposition = {
-      pct: Math.round(((value - min) / (max - min)) * 100),
-      label: _loc("TRADE.DISPOSITION.Label", {disposition: value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral")}),
-      // TODO placeholder until 10b
-      swing: `Swing ${this.trade.swing.signedString()}, ${Math.round(this.trade.retention * 100)}% kept`
+      pct: toPct(current),
+      startPct: toPct(start),
+      shift: current === start ? null : {
+        left: toPct(Math.min(start, current)),
+        width: Math.abs(toPct(current) - toPct(start)),
+        cssClass: current > start ? "gain" : "loss"
+      },
+      label: _loc("TRADE.DISPOSITION.Meter", {disposition: formatDisposition(current)})
+    };
+
+    // The share of the change which lasts beyond the trade
+    const retentionPct = Math.round(this.trade.retention * 100);
+    const rolled = this.trade.checks.length > 0;
+    const formatSwing = value => (value ? value.signedString() : (rolled ? "0" : ""));
+    const retention = {
+      pct: retentionPct,
+      label: `${retentionPct}%`,
+      current: formatSwing(current - start),
+      lasting: formatSwing(Math.round((current - start) * this.trade.retention))
     };
 
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
     const trade = target.system.trade;
-    if ( !trade ) return {skills: [], rates, disposition};
+    if ( !trade ) return {skills: [], rates, disposition, retention};
     const trader = game.actors.get(this.selectedTrader);
     const checks = this.trade.checks;
-    const canRoll = this.trade.isBarter && !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
+    const canRoll = !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
     const skills = Object.keys(trade.personality).sort().map(id => {
+      const check = checks.find(c => c.data.type === id);
       const known = target.isOwner || trade.revealed.has(id);
       const preference = known ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
-      const check = checks.find(c => c.data.type === id);
+      const rollable = canRoll && !check;
+      let tooltip = null;
+      if ( rollable ) tooltip = _loc("TRADE.ACTIONS.RollCheck", {actor: trader.name});
+      else if ( check ) tooltip = _loc("TRADE.CheckTried", {actor: game.actors.get(check.data.actorId)?.name});
       return {
         id,
-        rollable: canRoll && !check,
-        // TODO placeholder until 10b
-        check: check && `${game.actors.get(check.data.actorId)?.name}: ${check.total} vs DC ${check.data.dc}, ${
-          this.trade.getCheckSwing(check).signedString()}`,
+        rollable,
+        tried: !!check,
+        tooltip,
         label: SYSTEM.SKILLS[id].label,
         img: SYSTEM.SKILLS[id].icon,
         preference: preference ? _loc(preference.label) : _loc("TRADE.PERSONALITY.Unknown"),
@@ -296,7 +319,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         cssClass: preference?.id ?? "unknown"
       };
     });
-    return {skills, rates, disposition};
+    return {skills, rates, disposition, retention};
   }
 
   /* -------------------------------------------- */
@@ -433,6 +456,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   async _onFirstRender(context, options) {
     await super._onFirstRender(context, options);
     this.message.apps[this.id] = this;
+    this.element.style.setProperty("--trade-width", `${this.position.width}px`);
   }
 
   /* -------------------------------------------- */
@@ -504,6 +528,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     this.#isBarter = isBarter;
     const {left, top, width, height} = this.position;
     const size = CrucibleTradeWindow.#SIZES[isBarter ? "barter" : "direct"];
+    this.element.style.setProperty("--trade-width", `${size.width}px`); // Before the position, which it constrains
     this.setPosition({...size, left: left + ((width - size.width) / 2), top: top + ((height - size.height) / 2)});
   }
 
@@ -680,6 +705,18 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
+   * Toggle the breakdown of a barter check, as in the chat log.
+   * @this {CrucibleTradeWindow}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   */
+  static #onExpandRoll(event, target) {
+    target.classList.toggle("expanded");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Edit the currency one participating actor gives to each actor on the opposite side.
    * @this {CrucibleTradeWindow}
    * @param {PointerEvent} event
@@ -772,7 +809,6 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
 
   /**
    * Make a barter check in a social skill as the selected trader.
-   * TODO placeholder interaction until step 10b
    * @this {CrucibleTradeWindow}
    * @param {PointerEvent} event
    * @param {HTMLElement} target

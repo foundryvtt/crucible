@@ -89,7 +89,7 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
         return {label: skill.label, img: skill.icon, preference: preference.label, icon: preference.icon,
           cssClass: preference.id};
       }),
-      label: _loc("TRADE.DISPOSITION.Label", {disposition: disposition.signedString()}),
+      label: _loc("TRADE.DISPOSITION.Meter", {disposition: disposition.signedString()}),
       pct: Math.round(((disposition - min) / (max - min)) * 100),
       buy: _loc("TRADE.RATES.Buy", {pct: Math.round((rates.buy * 100) + disposition)}),
       sell: _loc("TRADE.RATES.Sell", {pct: Math.round((rates.sell * 100) - disposition)})

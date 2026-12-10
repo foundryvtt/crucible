@@ -1104,7 +1104,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Render the trade card content: an Open control while active, otherwise the summary.
+   * Render the trade card content: a Join control while active, barter checks, and the summary once completed.
    * @returns {Promise<string>}
    */
   async renderCard() {
@@ -1112,8 +1112,41 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       isActive: this.isActive,
       canJoin: this.isActive && (game.user.isGM || this.participants.some(id => this.#isOwner(id, game.user))),
       currencyLabel: _loc("ACTOR.LABELS.Currency"),
-      summary: this.summary.map(r => ({...r, label: _loc("TRADE.Receives", {actor: r.name})}))
+      summary: this.summary.map(r => ({...r, label: _loc("TRADE.Receives", {actor: r.name})})),
+      checks: await this.renderChecks()
     });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Render the barter checks of the trade, each as a standard check with its swing to disposition.
+   * @returns {Promise<string>}
+   */
+  async renderChecks() {
+    const rendered = await Promise.all(this.checks.map(c => {
+      return c.render({message: this.parent, damage: this.#prepareSwingResult(c)});
+    }));
+    return rendered.join("");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the result row beneath a barter check: its swing to disposition and, for a Gamemaster, the target's
+   * preference for its skill.
+   * @param {StandardCheck} check                 A recorded barter check
+   * @returns {{display: boolean, label: string, total: string, typeLabel: string}}
+   */
+  #prepareSwingResult(check) {
+    const target = game.actors.get(this.target);
+    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
+    return {
+      display: true,
+      label: _loc("TRADE.DISPOSITION.Label"),
+      total: this.getCheckSwing(check).signedString(),
+      typeLabel: (preference && game.user.isGM) ? _loc(preference.label) : ""
+    };
   }
 
   /* -------------------------------------------- */

@@ -274,6 +274,7 @@ export default class StandardCheck extends Roll {
     damage.display = Number.isNumeric(damage.total) && !damage.harmless;
     if ( !damage.display ) return damage;
 
+    damage.breakdown = true;
     damage.label = _loc(damage.restoration ? "DICE.Healing" : "DICE.Damage");
     damage.baseLabel = _loc("DICE.DamageBase", {type: damage.label});
     damage.hasMultiplier = damage.multiplier !== 1;
@@ -326,13 +327,13 @@ export default class StandardCheck extends Roll {
    * Shared dice result data used when rendering this check.
    * @param {object} [options]             Options for the context preparation.
    * @param {string} [options.targetLabel] The secondary result label.
+   * @param {object} [options.damage]      A result row presented beneath the check in place of its damage
    * @returns {DiceResultContext}
    */
-  prepareDiceResultContext({targetLabel}={}) {
+  prepareDiceResultContext({targetLabel, damage=this.prepareRenderedDamage()}={}) {
     const {outcome, classes} = this.prepareOutcome();
     const dc = this.data.dc;
     const defenseType = _loc("DICE.DC");
-    const damage = this.prepareRenderedDamage();
     if ( damage?.display ) classes.push("damage");
     if ( targetLabel === undefined ) {
       const skill = SYSTEM.SKILLS[this.data.type];
@@ -358,7 +359,7 @@ export default class StandardCheck extends Roll {
   /* -------------------------------------------- */
 
   /** @override */
-  async _prepareChatRenderContext({flavor, isPrivate=false, hideActor=false}={}) {
+  async _prepareChatRenderContext({flavor, isPrivate=false, hideActor=false, damage}={}) {
     const actor = game.actors.get(this.data.actorId);
     const cardData = {
       isPrivate,
@@ -372,7 +373,7 @@ export default class StandardCheck extends Roll {
       total: "?",
       targetLabel: _loc("COMMON.Unknown")
     });
-    else Object.assign(cardData, this.prepareDiceResultContext());
+    else Object.assign(cardData, this.prepareDiceResultContext({damage}));
     return cardData;
   }
 

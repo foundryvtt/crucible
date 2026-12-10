@@ -53,6 +53,19 @@
     translate: -50%;
     border-radius: 2px;
     background: var(--color-text-emphatic);
+    &.start {
+      opacity: 0.4;
+    }
+  }
+
+  // The change in disposition since the trade began
+  .shift {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    opacity: 0.8;
+    &.gain { background: var(--color-result-verygood); }
+    &.loss { background: var(--color-result-verybad); }
   }
 }
 
@@ -61,6 +74,13 @@
 /* ----------------------------------------- */
 
 .crucible.trade {
+
+  // A fixed width for each trade mode, so that resizing changes only the height
+  &:not(.minimized) {
+    min-width: var(--trade-width);
+    max-width: var(--trade-width);
+  }
+
   .window-content {
     padding: var(--margin-half) var(--margin-size) var(--margin-size);
   }
@@ -248,6 +268,7 @@
 
   // Trader summaries, one of which this user may select to act as
   .trader {
+    flex: none; // Barter checks beneath shrink and scroll instead
     padding: 0.25rem;
     border: 1px solid transparent;
     border-radius: 4px;
@@ -310,6 +331,22 @@
     margin-top: auto;
   }
 
+  // Barter checks fill the column from its foot upwards, scrolling once they outgrow it
+  .trade-checks {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin-top: auto;
+    gap: var(--margin-half);
+    .dice-rolls {
+      min-height: 0;
+      padding-bottom: 4px; // The disposition hex overhangs the last check
+      overflow-y: auto;
+    }
+    + .trade-footer {
+      margin-top: 0;
+    }
+  }
+
   // The value outstanding in an unbalanced trade, shown on the side of the ledger which owes it
   .trade-balance {
     flex: none;
@@ -343,5 +380,57 @@
   // The target's personality profile and disposition, pinned beneath its wares
   .trade-personality {
     flex: none;
+    .preference {
+      padding: 0.125rem 0.25rem;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      &.rollable {
+        cursor: var(--cursor-pointer);
+        &:hover {
+          border-color: var(--color-link-text);
+          box-shadow: 0 0 4px var(--color-link-text);
+        }
+      }
+      &.tried {
+        opacity: 0.5;
+      }
+    }
+  }
+
+  // The share of the change in disposition which lasts, between the change to this trade and the change which lasts
+  .retention {
+    display: flex;
+    align-items: center;
+    gap: var(--margin-half);
+    .hint {
+      flex: none;
+      min-width: 3ch; // Reserved while blank at no change, up to a change such as "-20"
+      text-align: center;
+    }
+  }
+
+  // Fills with the value traded, like the Heroism meter
+  .retention-meter {
+    position: relative;
+    flex: 1;
+    height: 12px;
+    padding: 2px;
+    border-radius: 4px;
+    background: black;
+    .retention-bar {
+      display: block;
+      height: 8px;
+      border-radius: 3px;
+      background: linear-gradient(to right, #8c5e1f, #e9bd58);
+      transition: width 0.4s ease-out;
+    }
+    .retention-label {
+      position: absolute;
+      inset: 0;
+      line-height: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--color-text-emphatic);
+    }
   }
 }
