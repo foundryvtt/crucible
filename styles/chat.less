@@ -10,6 +10,11 @@
   border: none;
   margin: 0.5rem 0.25rem;
   padding: 0.25rem 0.5rem 0.5rem;
+  overflow: hidden; // Clip at the card so glows and focus rings can use its padding
+
+  .message-content {
+    overflow: visible;
+  }
 
   .message-header {
     font-size: var(--font-size-12);

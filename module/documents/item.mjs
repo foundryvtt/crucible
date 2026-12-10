@@ -801,12 +801,12 @@ export default class CrucibleItem extends foundry.documents.Item {
     const allowedQualities = [allowedQuality ?? []].flat();
     const qualityTiers = allowedQualities.length ? allowedQualities.map(q => QT[q]) : Object.values(QT);
     const brokenStates = typeof forcedBroken === "boolean" ? [forcedBroken] : [false, true];
-    const isUnique = baseItem.system.properties.has("unique");
+    const affixable = baseItem.system.constructor.AFFIXABLE && !baseItem.system.properties.has("unique");
     const combinations = new Map();
     for ( const qt of qualityTiers ) {
       if ( !qt ) continue;
       for ( const broken of brokenStates ) {
-        for ( let affixTiers = 0; affixTiers <= (isUnique ? 0 : qt.capacity); affixTiers++ ) {
+        for ( let affixTiers = 0; affixTiers <= (affixable ? qt.capacity : 0); affixTiers++ ) {
           if ( (forcedEnchanted === true) && !affixTiers ) continue;
           if ( (forcedEnchanted === false) && affixTiers ) break;
           const rarity = qt.rarity + affixTiers - (broken ? 2 : 0);

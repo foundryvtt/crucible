@@ -245,11 +245,14 @@ export const TRADE = Object.freeze({
   restockSeconds: 60 * 60 * 24 * 7,
   stockBreadth: Object.freeze({min: 0.55, max: 1.15}), // Factor of stock rule counts drawn at each restock
   restockCurrency: Object.freeze({base: 2500, variance: 0.25}), // Per level; the broadest stock carries the least
-  presets: Object.freeze({ // TODO presets other than weaponsmith are placeholders without stock rules
+  presets: Object.freeze({ // TODO alchemist and general are placeholders without stock rules
     alchemist: {label: "TRADE.PRESETS.Alchemist"},
-    armorer: {label: "TRADE.PRESETS.Armorer"},
-    bowyer: {label: "TRADE.PRESETS.Bowyer"},
+    arcanist: {label: "TRADE.PRESETS.Arcanist", rules: TRADE_STOCK.arcanist},
+    armorer: {label: "TRADE.PRESETS.Armorer", rules: TRADE_STOCK.armorer},
+    bowyer: {label: "TRADE.PRESETS.Bowyer", rules: TRADE_STOCK.bowyer},
     general: {label: "TRADE.PRESETS.General"},
+    jeweler: {label: "TRADE.PRESETS.Jeweler", rules: TRADE_STOCK.jeweler},
+    tailor: {label: "TRADE.PRESETS.Tailor", rules: TRADE_STOCK.tailor},
     weaponsmith: {label: "TRADE.PRESETS.Weaponsmith", rules: TRADE_STOCK.weaponsmith}
   }),
   preferences: Object.freeze(defineEnum({

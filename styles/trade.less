@@ -67,6 +67,7 @@
 
   // One column for a direct trade, or trader summaries and the target's wares flanking the ledger
   .trade-columns {
+    position: relative;
     height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -98,8 +99,11 @@
     gap: var(--margin-half);
   }
 
-  // Covers the wares while this client generates the merchant's stock
-  .wares-loading {
+  // Replaces the whole window while this client generates the merchant's stock
+  .trade-columns.loading > :not(.trade-loading) {
+    visibility: hidden;
+  }
+  .trade-loading {
     position: absolute;
     inset: 0;
     display: flex;
@@ -204,6 +208,10 @@
       border: none;
       object-fit: cover;
     }
+    .title h4 {
+      align-self: flex-start; // Only the name itself is clickable
+      max-width: 100%;
+    }
     button.icon {
       --button-size: 24px;
     }
@@ -265,10 +273,17 @@
     padding: var(--margin-half);
     border: 1px solid transparent;
     border-radius: 6px;
-    background: var(--color-frame-bg-50);
+    background: var(--color-frame-bg-90);
     &.confirmed {
       border-color: var(--color-accent);
       box-shadow: inset 0 0 6px var(--color-accent);
+    }
+    &.selected {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 4px var(--color-link-text);
+    }
+    &.selected.confirmed {
+      box-shadow: inset 0 0 6px var(--color-accent), 0 0 4px var(--color-link-text);
     }
   }
 

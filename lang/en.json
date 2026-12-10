@@ -3117,12 +3117,15 @@
     },
     "PRESETS": {
       "Alchemist": "Alchemist",
+      "Arcanist": "Arcanist",
       "Archetype": "Archetype Default ({preset})",
       "Armorer": "Armorer",
       "Bowyer": "Bowyer",
       "General": "General Goods",
+      "Jeweler": "Jeweler",
       "NoPreset": "No Preset",
       "None": "Not a Trader",
+      "Tailor": "Tailor",
       "Unknown": "Unknown ({id})",
       "Weaponsmith": "Weaponsmith"
     },

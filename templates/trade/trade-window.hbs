@@ -1,8 +1,8 @@
 {{#*inline "header"}}
 <header class="line-item actor-header" data-actor-id="{{id}}">
-    <img class="icon" src="{{img}}" alt="{{name}}">
+    <img class="icon" src="{{img}}" alt="{{name}}" {{#if (and canView (not recipient))}}data-action="viewActor"{{/if}}>
     <div class="title">
-        <h4 {{#if canView}}data-action="viewActor"{{/if}}>{{name}}</h4>
+        <h4 {{#if (and canView (not recipient))}}data-action="viewActor"{{/if}}>{{name}}</h4>
         {{#if recipient}}
         <button type="button" class="currency-given" data-action="editCurrency" {{disabled (not isOwner)}}
                 aria-label="{{localize "TRADE.ACTIONS.EditCurrency"}}" data-tooltip>
@@ -34,7 +34,8 @@
 {{/inline}}
 
 {{#*inline "recipient"}}
-<section class="recipient flexcol {{#if confirmed}}confirmed{{/if}}" data-recipient="{{id}}">
+<section class="recipient flexcol {{#if confirmed}}confirmed{{/if}} {{#if selected}}selected{{/if}}"
+         data-recipient="{{id}}" {{#if selectable}}data-action="selectTrader"{{/if}}>
     {{> header recipient=true}}
     {{#if (or items.length droppable)}}
     <ol class="items-list {{#if droppable}}droppable{{/if}}">
@@ -70,7 +71,10 @@
 </div>
 {{/inline}}
 
-<div class="trade-columns {{#if isBarter}}barter{{/if}}">
+<div class="trade-columns {{#if isBarter}}barter{{/if}} {{#if loading}}loading{{/if}}">
+    {{#if loading}}
+    <div class="trade-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    {{/if}}
 
     {{#if isBarter}}
     <aside class="flexcol" data-side="trader">
@@ -121,9 +125,6 @@
         {{#if wares}}
         {{> header wares}}
         <div class="wares-list flexcol">
-            {{#if wares.loading}}
-            <div class="wares-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
-            {{/if}}
             {{#each wares.groups as |group|}}
             <details class="wares-group" data-type="{{group.type}}" {{#if group.expanded}}open{{/if}}>
                 <summary><h2 class="divider">{{group.label}} <i class="fa-solid fa-chevron-down"></i></h2></summary>
@@ -141,7 +142,7 @@
                 </ol>
             </details>
             {{else}}
-            {{#unless wares.loading}}<p class="hint">{{localize "TRADE.NoItems"}}</p>{{/unless}}
+            <p class="hint">{{localize "TRADE.NoItems"}}</p>
             {{/each}}
         </div>
 

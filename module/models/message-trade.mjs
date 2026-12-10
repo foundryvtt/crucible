@@ -184,21 +184,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       for ( const actorId of actorIds ) await game.actors.get(actorId)?.generateStock();
     }
     return this.#transact(trade => {
-      for ( const actorId of actorIds ) {
-        const priorSide = trade.getSide(actorId);
-        if ( priorSide === side ) continue;
-        if ( (side === "target") && trade.target ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
-        if ( (side === "trader") && !trade.isBarter && trade.traders.size ) {
-          throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
-        }
-        if ( priorSide ) trade.#detachActor(actorId);
-        if ( side === "target" ) {
-          const isBarter = CrucibleTradeMessage.#isMerchant(actorId) || (trade.traders.size > 1);
-          const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(actorId) : null;
-          trade.#commit({target: actorId, disposition});
-        }
-        else trade.#commit({traders: [...trade._source.traders, actorId]});
-      }
+      for ( const actorId of actorIds ) trade.#attachActor(actorId, side);
     });
   }
 
@@ -224,6 +210,22 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   async removeActor(actorId) {
     return this.#transact(trade => trade.#detachActor(actorId));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Replace the target of a trade which exchanges nothing yet.
+   * @param {string} actorId                      The world actor id
+   * @returns {Promise<void>}
+   */
+  async replaceTarget(actorId) {
+    await game.actors.get(actorId)?.generateStock();
+    return this.#transact(trade => {
+      if ( !trade.isEmpty ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
+      if ( trade.target ) trade.#detachActor(trade.target);
+      trade.#attachActor(actorId, "target");
+    });
   }
 
   /* -------------------------------------------- */
@@ -263,6 +265,29 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   static #isMerchant(actorId) {
     return !!game.actors.get(actorId)?.system.trade?.enabled;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Add an actor to one side of this trade's source, moving it from the other side if it is already a participant.
+   * @param {string} actorId                      The world actor id
+   * @param {"trader"|"target"} side              The side to join
+   */
+  #attachActor(actorId, side) {
+    const priorSide = this.getSide(actorId);
+    if ( priorSide === side ) return;
+    if ( (side === "target") && this.target ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
+    if ( (side === "trader") && !this.isBarter && this.traders.size ) {
+      throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
+    }
+    if ( priorSide ) this.#detachActor(actorId);
+    if ( side === "target" ) {
+      const isBarter = CrucibleTradeMessage.#isMerchant(actorId) || (this.traders.size > 1);
+      const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(actorId) : null;
+      this.#commit({target: actorId, disposition});
+    }
+    else this.#commit({traders: [...this._source.traders, actorId]});
   }
 
   /* -------------------------------------------- */
@@ -1022,6 +1047,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Start a new trade brokered by the Gamemasters and open its window. Only one trade is active at a time.
+   * An active trade which exchanges nothing yet takes the new target instead.
    * @param {object} [options]
    * @param {CrucibleActor} [options.target]      A world actor to trade with
    * @returns {Promise<ChatMessage>}              The trade message, an existing one if a trade is in progress
@@ -1029,7 +1055,13 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   static async start({target}={}) {
     if ( !game.user.isGM ) throw new Error(_loc("TRADE.ERRORS.Permission"));
     let message = game.messages.find(m => (m.type === "trade") && m.system.isActive);
-    if ( message ) ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
+    if ( message ) {
+      const trade = message.system;
+      if ( target && (target.id !== trade.target) ) {
+        if ( trade.isEmpty ) await trade.replaceTarget(target.id);
+        else ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
+      }
+    }
     else {
       const targetId = target?.id ?? null;
       await game.actors.get(targetId)?.generateStock();

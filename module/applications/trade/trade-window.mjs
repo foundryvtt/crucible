@@ -85,10 +85,16 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   #collapsedWares = new Set();
 
   /**
-   * The seed of the target's stock once this window has generated it, showing a spinner over the wares until then.
+   * The seed of the target's stock once this window has generated it, showing a spinner until then.
    * @type {number|null|undefined}
    */
   #stockSeed;
+
+  /**
+   * The seed of the target's stock which this window has scheduled to generate.
+   * @type {number|null|undefined}
+   */
+  #stockScheduled;
 
   /**
    * Whether the trade was a barter trade when last rendered, to resize the window when its mode changes.
@@ -155,8 +161,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const traders = [...trade.traders];
     const isBarter = trade.isBarter;
     const target = game.actors.get(trade.target);
+    const wares = (isBarter && target) ? this.#prepareWares(target) : null;
     return Object.assign(context, {
       isBarter,
+      loading: !!wares?.loading,
       isGM: game.user.isGM,
       currencyField: CrucibleTradeWindow.#CURRENCY_FIELD,
       traders: traders.map(id => this.#prepareRecipient(id)).filter(Boolean),
@@ -164,7 +172,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       balance: this.#prepareBalance(),
       mode: this.#prepareMode(),
       summaries: isBarter ? traders.map(id => this.#prepareSummary(id)).filter(Boolean) : null,
-      wares: (isBarter && target) ? this.#prepareWares(target) : null,
+      wares,
       personality: (isBarter && target) ? this.#preparePersonality(target) : null
     });
   }
@@ -299,6 +307,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     return {
       ...this.#prepareActor(actor),
       confirmed: !!confirmedBy,
+      selected: trade.isBarter && (actorId === this.selectedTrader),
+      selectable: trade.isBarter && actor.isOwner && trade.traders.has(actorId),
       confirmTooltip,
       signatory: trade.signatories.has(actorId),
       given: trade.currency.reduce((total, l) => total + (l.from === actorId ? l.amount : 0), 0),
@@ -341,14 +351,9 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       if ( line.from === target.id ) offered.set(line.item, (offered.get(line.item) ?? 0) + line.quantity);
     }
 
-    // A merchant's generated stock, re-rendering once generated
+    // A merchant's generated stock, which _onRender schedules
     const isMerchant = !!target.system.trade?.enabled;
-    const seed = target.system.trade?.stock.seed;
-    const loading = isMerchant && (seed !== this.#stockSeed);
-    if ( loading ) target.generateStock().then(() => {
-      this.#stockSeed = seed;
-      this.render();
-    });
+    const loading = isMerchant && (target.system.trade.stock.seed !== this.#stockSeed);
 
     // Group wares by type
     const types = new Map();
@@ -431,6 +436,26 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         else this.#collapsedWares.add(details.dataset.type);
       });
     }
+    if ( context.loading ) this.#scheduleStock();
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate the target's stock once the loading spinner has painted, re-rendering once generated.
+   */
+  #scheduleStock() {
+    const target = game.actors.get(this.trade.target);
+    const seed = target.system.trade.stock.seed;
+    if ( seed === this.#stockScheduled ) return;
+    this.#stockScheduled = seed;
+
+    // Generation never yields to the browser, so wait until after the next paint
+    requestAnimationFrame(() => setTimeout(async () => {
+      await target.generateStock();
+      this.#stockSeed = seed;
+      this.render();
+    }));
   }
 
   /* -------------------------------------------- */
@@ -719,7 +744,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @param {HTMLElement} target
    */
   static async #onSelectTrader(event, target) {
-    this.#selectedTrader = target.closest("[data-trader]").dataset.trader;
+    if ( event.target.closest("input, select, textarea, button") ) return; // Leave form controls their focus
+    const actorId = target.dataset.trader ?? target.dataset.recipient;
+    if ( actorId === this.#selectedTrader ) return;
+    this.#selectedTrader = actorId;
     await this.render();
   }
 
@@ -755,7 +783,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
-   * Open the sheet of a participating actor.
+   * Open the sheet of a participating actor, also selecting it when it is a trader this user owns.
    * @this {CrucibleTradeWindow}
    * @param {PointerEvent} event
    * @param {HTMLElement} target
@@ -763,6 +791,11 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    */
   static async #onViewActor(event, target) {
     const actor = game.actors.get(target.closest("[data-actor-id]").dataset.actorId);
-    await actor?.sheet.render({force: true});
+    if ( !actor ) return;
+    if ( target.closest("[data-trader]") && actor.isOwner && (this.#selectedTrader !== actor.id) ) {
+      this.#selectedTrader = actor.id;
+      await this.render();
+    }
+    await actor.sheet.render({force: true});
   }
 }
