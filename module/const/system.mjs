@@ -12,6 +12,7 @@ import * as WEAPON from "./weapon.mjs";
 import * as ACCESSORY from "./accessory.mjs";
 import * as ACTOR from "./actor.mjs";
 import * as TALENT from "./talents.mjs";
+import * as TRADE_STOCK from "./trade.mjs";
 import {defineEnum} from "./enum.mjs";
 import {derivedConditions, statusEffects} from "./statuses.mjs";
 
@@ -234,7 +235,7 @@ export const TIME = Object.freeze({
  * Configuration of trading with merchants. A merchant's rates move one percentage point per point of disposition,
  * selling cheaper and buying dearer as its opinion of the party improves.
  * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
- *   restockCurrency: {base: number, variance: number}, presets: Record<string, {label: string}>,
+ *   restockCurrency: {base: number, variance: number}, presets: Record<string, {label: string, rules?: Function}>,
  *   preferences: Record<string, {id: string, label: string, icon: string}>}}
  */
 export const TRADE = Object.freeze({
@@ -242,12 +243,12 @@ export const TRADE = Object.freeze({
   disposition: Object.freeze({min: -20, max: 20}),
   restockSeconds: 60 * 60 * 24 * 7,
   restockCurrency: Object.freeze({base: 2500, variance: 0.25}), // Per level, varying by up to 25% either way
-  presets: Object.freeze({ // TODO placeholders with labels only, given stock rules in step 8
+  presets: Object.freeze({ // TODO presets other than weaponsmith are placeholders without stock rules
     alchemist: {label: "TRADE.PRESETS.Alchemist"},
     armorer: {label: "TRADE.PRESETS.Armorer"},
     bowyer: {label: "TRADE.PRESETS.Bowyer"},
     general: {label: "TRADE.PRESETS.General"},
-    weaponsmith: {label: "TRADE.PRESETS.Weaponsmith"}
+    weaponsmith: {label: "TRADE.PRESETS.Weaponsmith", rules: TRADE_STOCK.weaponsmith}
   }),
   preferences: Object.freeze(defineEnum({
     loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart"},

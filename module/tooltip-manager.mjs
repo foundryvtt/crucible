@@ -71,6 +71,8 @@ export default class CrucibleTooltipManager extends foundry.helpers.interaction.
         return cls.#displayPassiveCheck(event);
       case "tag":
         return cls.#displayTagTooltip(event);
+      case "tradeWare":
+        return cls.#displayTradeWareTooltip(event);
     }
   }
 
@@ -158,6 +160,28 @@ export default class CrucibleTooltipManager extends foundry.helpers.interaction.
   static async #displayFromUuid(event) {
     const element = event.target;
     const item = await fromUuid(element.dataset.uuid);
+    if ( typeof item?.renderCard !== "function" ) return;
+    event.stopImmediatePropagation();
+
+    element.dataset.tooltipHtml = ""; // Placeholder to prevent double-activation
+    element.dataset.tooltipHtml = await item.renderCard();
+    element.dataset.tooltipClass = "crucible crucible-tooltip";
+    const pointerover = new event.constructor(event.type, event);
+    element.dispatchEvent(pointerover);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Display an item an Actor gives in a trade, which may be generated merchant stock without a resolvable UUID.
+   * @param {PointerEvent} event
+   * @returns {Promise<void>}
+   */
+  static async #displayTradeWareTooltip(event) {
+    const element = event.target;
+    const {actorId, itemId} = element.dataset;
+    const actor = game.actors.get(actorId);
+    const item = actor?.items.get(itemId) ?? actor?.tradeWares.get(itemId);
     if ( typeof item?.renderCard !== "function" ) return;
     event.stopImmediatePropagation();
 

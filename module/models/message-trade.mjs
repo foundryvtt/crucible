@@ -681,25 +681,32 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   #prepareOperations() {
     const changes = new Map(this.participants.map(id => [id, {currency: 0, quantities: new Map(), create: [],
-      purchased: new Set()}]));
+      purchased: {}}]));
     const adjustQuantity = (actorId, item, delta) => {
       const {quantities} = changes.get(actorId);
       quantities.set(item.id, (quantities.get(item.id) ?? item.system.quantity) + delta);
     };
 
-    // Item lines, where an entry of generated stock is purchased rather than reduced
+    // Item lines, where generated stock is purchased rather than reduced
     for ( const line of this.items ) {
       const giver = game.actors.get(line.from);
       const item = this.getItem(line.from, line.item);
       const recipient = game.actors.get(line.to);
       if ( giver.items.has(item.id) ) adjustQuantity(line.from, item, -line.quantity);
-      else changes.get(line.from).purchased.add(item.id);
-      const stack = item.isStackable() && recipient.itemTypes[item.type].find(o => item.isStackable({target: o}));
+      else {
+        const {purchased} = changes.get(line.from);
+        purchased[item.id] = (purchased[item.id] ?? giver.system.trade.stock.purchased[item.id] ?? 0) + line.quantity;
+      }
+
+      // Join a stack the recipient owns, or create a stack, or create each unit of an item which does not stack
+      const stackable = item.isStackable();
+      const stack = stackable && recipient.itemTypes[item.type].find(o => item.isStackable({target: o}));
       if ( stack ) adjustQuantity(line.to, stack, line.quantity);
       else {
         const data = game.items.fromCompendium(item, {clearFolder: true});
-        data.system.quantity = line.quantity;
-        changes.get(line.to).create.push(data);
+        data.system.quantity = stackable ? line.quantity : 1;
+        const create = changes.get(line.to).create;
+        for ( let i = 0; i < (stackable ? 1 : line.quantity); i++ ) create.push(foundry.utils.deepClone(data));
       }
     }
 
@@ -716,7 +723,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       const actor = game.actors.get(actorId);
       const update = {_id: actorId};
       if ( currency ) update["system.currency"] = actor.system.currency + currency;
-      if ( purchased.size ) update["system.trade.stock.purchased"] = [...actor.system.trade.stock.purchased, ...purchased];
+      for ( const [itemId, quantity] of Object.entries(purchased) ) {
+        update[`system.trade.stock.purchased.${itemId}`] = quantity;
+      }
       if ( Object.keys(update).length > 1 ) actorUpdates.push(update);
       const updateItems = [];
       const deleteItems = [];

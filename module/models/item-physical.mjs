@@ -312,9 +312,25 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
    * @param {string} quality            A quality tier id, applied when the item has no prefix affixes.
    *                                    Pass a blank string for items which never display quality, such as
    *                                    natural weapons and armor.
+   * @param {object} [options]
+   * @param {boolean} [options.broken=false]  Is the item broken?
    * @returns {string}                  The composed item name
    */
-  static composeItemName(baseName, affixes, quality) {
+  static composeItemName(baseName, affixes, quality, {broken=false}={}) {
+    const name = CruciblePhysicalItem.#composeUnbrokenName(baseName, affixes, quality);
+    return broken ? _loc("ITEM.COMPOSED_NAME.Broken", {name}) : name;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Compose the name of an item from its base name, affixes, and quality, without regard to its broken state.
+   * @param {string} baseName           The name of the base item being composed
+   * @param {CrucibleItem[]} affixes    Affixes which belong to the item
+   * @param {string} quality            A quality tier id, or a blank string
+   * @returns {string}
+   */
+  static #composeUnbrokenName(baseName, affixes, quality) {
 
     // No affixes, quality only
     const qualityTier = quality === "standard" ? null : SYSTEM.ITEM.QUALITY_TIERS[quality];

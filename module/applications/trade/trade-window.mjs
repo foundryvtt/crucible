@@ -48,6 +48,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       purchase: CrucibleTradeWindow.#onPurchase,
       removeActor: CrucibleTradeWindow.#onRemoveActor,
       removeLine: CrucibleTradeWindow.#onRemoveLine,
+      restock: CrucibleTradeWindow.#onRestock,
       selectTrader: CrucibleTradeWindow.#onSelectTrader,
       toggleMode: CrucibleTradeWindow.#onToggleMode,
       viewActor: CrucibleTradeWindow.#onViewActor
@@ -209,6 +210,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const editable = this.trade.canModifyLine(line);
     return {
       id: line._id,
+      actorId: line.from,
+      itemId: line.item,
       name: item?.name ?? line.item,
       img: item?.img,
       quantity: line.quantity,
@@ -347,17 +350,13 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       this.render();
     });
 
-    // Group wares by type, then by category
+    // Group wares by type
     const types = new Map();
     for ( const item of target.tradeWares ) {
-      const available = item.system.quantity - (offered.get(item.id) ?? 0);
-      const type = types.get(item.type)
-        ?? {type: item.type, label: _loc(`TYPES.Item.${item.type}Plural`), categories: new Map()};
+      const type = types.get(item.type) ?? {type: item.type, label: _loc(`TYPES.Item.${item.type}Plural`), items: []};
       types.set(item.type, type);
-      const categoryLabel = item.system.config.category?.label ?? "";
-      const category = type.categories.get(categoryLabel) ?? {label: categoryLabel, items: []};
-      type.categories.set(categoryLabel, category);
-      category.items.push({
+      const available = item.system.quantity - (offered.get(item.id) ?? 0);
+      type.items.push({
         id: item.id,
         name: item.name,
         img: item.img,
@@ -368,24 +367,17 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       });
     }
 
-    // Sort groups and items by label
-    const byLabel = (a, b) => a.label.localeCompare(b.label, game.i18n.lang);
-    const groups = [...types.values()].sort(byLabel).map(type => {
-      const categories = [...type.categories.values()].sort(byLabel);
-      for ( const c of categories ) c.items.sort((a, b) => a.name.localeCompare(b.name, game.i18n.lang));
-      return {
-        type: type.type,
-        label: type.label,
-        categories,
-        showCategories: categories.length > 1,
-        expanded: !this.#collapsedWares.has(type.type)
-      };
+    // Sort groups by label and wares by ascending price
+    const groups = [...types.values()].sort((a, b) => a.label.localeCompare(b.label, game.i18n.lang)).map(type => {
+      type.items.sort((a, b) => (a.price - b.price) || a.name.localeCompare(b.name, game.i18n.lang));
+      return {...type, expanded: !this.#collapsedWares.has(type.type)};
     });
     return {
       ...this.#prepareActor(target),
       funds: target.isOwner ? target.system.currency : null,
       canPurchase: !!this.selectedTrader,
       removable: true,
+      restockable: isMerchant && game.user.isGM && trade.isEmpty && !loading,
       loading,
       groups
     };
@@ -703,6 +695,19 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   static async #onRemoveLine(event, target) {
     const lineId = target.closest("[data-line]").dataset.line;
     await this.#modify("removeItem", lineId);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Restock the target merchant's wares and coin while no exchange is in progress.
+   * @this {CrucibleTradeWindow}
+   */
+  static async #onRestock() {
+    const merchant = game.actors.get(this.trade.target);
+    if ( !merchant || !this.trade.isEmpty ) return;
+    await merchant.generateStock({restock: true});
+    ui.notifications.info(_loc("TRADE.Restocked", {actor: merchant.name}));
   }
 
   /* -------------------------------------------- */

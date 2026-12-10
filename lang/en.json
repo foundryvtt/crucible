@@ -2055,6 +2055,7 @@
       "UnEquipDetail": "Un-equip the {item}"
     },
     "COMPOSED_NAME": {
+      "Broken": "Broken {name}",
       "Prefix": "{prefixes} {name}",
       "Suffix": "{name} of {suffixes}"
     },

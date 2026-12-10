@@ -268,7 +268,7 @@ export default class CrucibleItem extends foundry.documents.Item {
     const {quality: baseQuality, properties} = baseItem.system;
     const unmarked = properties.has("natural") || (itemData.system.quality === baseQuality);
     itemData.name = name || crucible.api.models.CruciblePhysicalItem.composeItemName(baseItem.name, affixEffects,
-      unmarked ? "" : itemData.system.quality) || baseItem.name;
+      unmarked ? "" : itemData.system.quality, {broken}) || baseItem.name;
 
     // Flag compendium source
     itemData._stats ??= {};
@@ -384,12 +384,12 @@ export default class CrucibleItem extends foundry.documents.Item {
       }
     }
 
-    // Procedurally rename for a quality tier change, unless the update also explicitly renames the item
-    const newQuality = data.system?.quality;
-    if ( newQuality && (newQuality !== this.system.quality) ) {
+    // Procedurally rename for a quality tier or broken state change, unless the update also explicitly renames the item
+    const {quality=this.system.quality, broken=this.system.broken} = data.system ?? {};
+    if ( (quality !== this.system.quality) || (broken !== this.system.broken) ) {
       const isRenamed = ("name" in data) && (data.name !== this.name);
       if ( !isRenamed && (await this.hasProceduralName()) ) {
-        data.name = await this.getProceduralName({quality: newQuality});
+        data.name = await this.getProceduralName({quality, broken});
       }
     }
   }
@@ -669,17 +669,21 @@ export default class CrucibleItem extends foundry.documents.Item {
   /**
    * Generate a randomized loot item within a given price budget.
    * @param {object} options
-   * @param {{min: number, max: number}} options.price   Required price range in currency
+   * @param {{min?: number, max?: number}} [options.price]  Optional price range in currency, unbounded if omitted
    * @param {string} [options.baseUuid]                  Optional UUID of a specific base item to enchant
    * @param {string|string[]} [options.itemTypes]         Optional item type or "type.category" filter(s)
-   * @param {string} [options.quality]                   Optional forced quality tier
+   * @param {string|string[]} [options.quality]          Optional quality tier, or tiers, which the item may have
+   * @param {boolean} [options.broken]                   Optionally force the item to be broken or not
+   * @param {boolean} [options.enchanted]                Optionally force the item to bear affixes or not
    * @param {number} [options.maxRetries=10]             Maximum retry attempts
    * @param {function(): number} [options.random]       A source of random numbers in [0, 1)
    * @returns {Promise<CrucibleItem>}
    */
-  static async randomize({price, baseUuid, itemTypes, quality, maxRetries=10, random=Math.random}={}) {
+  static async randomize({price, baseUuid, itemTypes, quality, broken, enchanted, maxRetries=10,
+    random=Math.random}={}) {
     const sources = await CrucibleItem.#loadRandomizeSources();
-    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, quality, maxRetries, random});
+    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, quality, broken, enchanted, maxRetries,
+      random});
   }
 
   /* -------------------------------------------- */
@@ -732,10 +736,8 @@ export default class CrucibleItem extends foundry.documents.Item {
    */
   static async #randomize(sources, options) {
     const {equipment: allEquipment, affixes: allAffixes} = sources;
-    const {price, baseUuid, itemTypes, quality, maxRetries=10, random=Math.random} = options;
-    if ( !Number.isNumeric(price?.min) || !Number.isNumeric(price?.max) ) {
-      throw new Error("A price range {min, max} is required.");
-    }
+    const {baseUuid, itemTypes, quality, broken, enchanted, maxRetries=10, random=Math.random} = options;
+    const price = {min: options.price?.min ?? 0, max: options.price?.max ?? Infinity};
     const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
 
     // Filter base item candidates
@@ -760,7 +762,8 @@ export default class CrucibleItem extends foundry.documents.Item {
     // Attempt randomization with retries
     for ( let attempt = 0; attempt < maxRetries; attempt++ ) {
       try {
-        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality, random});
+        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality, broken, enchanted,
+          random});
         if ( result ) return result;
       } catch(err) {
         if ( attempt === (maxRetries - 1) ) throw err;
@@ -777,42 +780,47 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {ActiveEffect[]} allAffixes                 All affix documents from the compendium
    * @param {object} context                            Shared context
    * @param {{min: number; max: number}} context.price  Required price range in currency
-   * @param {string} [context.quality]                  Optional forced quality tier
+   * @param {string|string[]} [context.quality]         Optional quality tier, or tiers, which the item may have
+   * @param {boolean} [context.broken]                  Optionally force the item to be broken or not
+   * @param {boolean} [context.enchanted]               Optionally force the item to bear affixes or not
    * @param {function(): number} context.random         A source of random numbers in [0, 1)
    * @returns {CrucibleItem|null}
    */
-  static #randomizeAttempt(candidates, allAffixes, {price, quality: forcedQuality, random}) {
+  static #randomizeAttempt(candidates, allAffixes, {price, quality: allowedQuality, broken: forcedBroken,
+    enchanted: forcedEnchanted, random}) {
 
     // Step 1: Select a random base item
     const baseItem = candidates[Math.floor(random() * candidates.length)];
     const basePrice = baseItem.system._source.price;
 
-    // Step 2: Determine which rarity values produce a price within range
+    // Step 2: Find every quality + broken + affixTiers combination permitted by the constraints, by resulting rarity
+    const QT = crucible.CONST.ITEM.QUALITY_TIERS;
+    const allowedQualities = [allowedQuality ?? []].flat();
+    const qualityTiers = allowedQualities.length ? allowedQualities.map(q => QT[q]) : Object.values(QT);
+    const brokenStates = typeof forcedBroken === "boolean" ? [forcedBroken] : [false, true];
+    const combinations = new Map();
+    for ( const qt of qualityTiers ) {
+      if ( !qt ) continue;
+      for ( const broken of brokenStates ) {
+        for ( let affixTiers = 0; affixTiers <= qt.capacity; affixTiers++ ) {
+          if ( (forcedEnchanted === true) && !affixTiers ) continue;
+          if ( (forcedEnchanted === false) && affixTiers ) break;
+          const rarity = qt.rarity + affixTiers - (broken ? 2 : 0);
+          if ( !combinations.has(rarity) ) combinations.set(rarity, []);
+          combinations.get(rarity).push({quality: qt, broken, affixTiers});
+        }
+      }
+    }
+
+    // Step 3: Choose a reachable rarity which produces a price within range, then a combination achieving it
     const validRarities = [];
-    for ( let r = -3; r <= 10; r++ ) {
+    for ( const r of combinations.keys() ) {
       const p = baseItem.system.constructor.computePrice(basePrice, r);
       if ( (p >= price.min) && (p <= price.max) ) validRarities.push(r);
     }
     if ( !validRarities.length ) return null;
-    const targetRarity = validRarities[Math.floor(random() * validRarities.length)];
-
-    // Step 3: Find a quality + broken + affixTiers combination that achieves target rarity
-    const QT = crucible.CONST.ITEM.QUALITY_TIERS;
-    const qualityTiers = forcedQuality ? [QT[forcedQuality]] : Object.values(QT);
-    const viable = [];
-    for ( const qt of qualityTiers ) {
-      if ( !qt ) continue;
-      for ( const broken of [false, true] ) {
-        const needed = targetRarity - qt.rarity - (broken ? -2 : 0);
-        if ( (needed < 0) || (needed > qt.capacity) ) continue;
-
-        // Verify prefix/suffix split is achievable
-        const half = qt.capacity / 2;
-        if ( needed > (half * 2) ) continue;
-        viable.push({quality: qt, broken, affixTiers: needed});
-      }
-    }
-    if ( !viable.length ) return null;
+    validRarities.sort((a, b) => a - b);
+    const viable = combinations.get(validRarities[Math.floor(random() * validRarities.length)]);
     const chosen = viable[Math.floor(random() * viable.length)];
 
     // Step 4: Select random affixes to fill the needed tier budget
@@ -869,7 +877,7 @@ export default class CrucibleItem extends foundry.documents.Item {
     // Compose item name
     const composed = baseItem.system.constructor.composeItemName(baseItem.name, affixEffects.map(ae => ({
       name: ae.name, system: ae.system
-    })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id);
+    })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id, {broken: chosen.broken});
     if ( composed ) itemData.name = composed;
 
     // Flag compendium source
@@ -928,15 +936,16 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {string} [options.baseName]                 A base item name overriding the resolved base item
    * @param {CrucibleActiveEffect[]} [options.affixes]  Affix effects overriding the item's own affixes
    * @param {string} [options.quality]                  A quality tier id overriding the item's current quality
+   * @param {boolean} [options.broken]                  A broken state overriding the item's current state
    * @returns {Promise<string>}    The procedural name, or the current name if one cannot be composed
    */
-  async getProceduralName({baseName, affixes, quality=this.system.quality}={}) {
+  async getProceduralName({baseName, affixes, quality=this.system.quality, broken=this.system.broken}={}) {
     if ( !(this.system instanceof crucible.api.models.CruciblePhysicalItem) ) return this.name;
     baseName ??= await this.#getBaseItemName();
     if ( !baseName ) return this.name;
     affixes ??= this.effects.filter(e => e.type === "affix");
     if ( this.system.properties.has("natural") ) quality = ""; // Natural weapons and armor never display quality
-    return this.system.constructor.composeItemName(baseName, affixes, quality);
+    return this.system.constructor.composeItemName(baseName, affixes, quality, {broken});
   }
 
   /* -------------------------------------------- */
@@ -954,7 +963,9 @@ export default class CrucibleItem extends foundry.documents.Item {
     const cls = this.system.constructor;
     const natural = this.system.properties.has("natural");
     for ( const quality of Object.keys(crucible.CONST.ITEM.QUALITY_TIERS) ) {
-      if ( this.name === cls.composeItemName(baseName, affixes, natural ? "" : quality) ) return true;
+      for ( const broken of [false, true] ) {
+        if ( this.name === cls.composeItemName(baseName, affixes, natural ? "" : quality, {broken}) ) return true;
+      }
     }
     return false;
   }

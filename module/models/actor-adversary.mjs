@@ -74,14 +74,15 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
           count: new fields.NumberField({...requiredInteger, positive: true, initial: 1}),
           itemTypes: new fields.SetField(new fields.StringField({blank: false})),
           price: new fields.SchemaField({min: new CrucibleCurrencyField(), max: new CrucibleCurrencyField()}),
-          quality: new fields.StringField({required: true, blank: false, nullable: true, initial: null,
-            choices: SYSTEM.ITEM.QUALITY_TIERS}),
+          quality: new fields.SetField(new fields.StringField({choices: SYSTEM.ITEM.QUALITY_TIERS})),
+          broken: new fields.BooleanField({nullable: true, initial: null}),
+          enchanted: new fields.BooleanField({nullable: true, initial: null}),
           baseUuid: new fields.DocumentUUIDField({type: "Item"})
         })),
         seed: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
         untilTime: new fields.NumberField({required: true, nullable: true, initial: null}),
         hash: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
-        purchased: new fields.SetField(new fields.StringField({blank: false}))
+        purchased: new fields.TypedObjectField(new fields.NumberField({...requiredInteger, min: 0, initial: 0}))
       })
     });
 

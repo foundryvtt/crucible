@@ -132,7 +132,8 @@ Hooks.once("init", async function() {
     /**
      * Stock presets which a merchant may use, keyed by id. An archetype or actor may name a preset which is not
      * configured, for example one provided by a module which is no longer active, and such a merchant has no preset.
-     * @type {Record<string, {label: string}>}
+     * Stock rules are an array, or a function of the merchant and a seeded random source which returns an array.
+     * @type {Record<string, {label: string, rules?: object[]|function(CrucibleActor, function(): number): object[]}>}
      */
     tradePresets: foundry.utils.deepClone(SYSTEM.TRADE.presets),
 

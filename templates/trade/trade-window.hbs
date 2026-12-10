@@ -13,8 +13,12 @@
                            data-tooltip></crucible-currency>
         {{/if}}
     </div>
-    {{#if (or signatory removable)}}
+    {{#if (or signatory removable restockable)}}
     <div class="controls">
+        {{#if restockable}}
+        <button type="button" class="icon fa-solid fa-rotate" data-action="restock"
+                aria-label="{{localize "TRADE.ACTIONS.Restock"}}" data-tooltip></button>
+        {{/if}}
         {{#if signatory}}
         <button type="button" class="icon fa-solid {{#if confirmed}}fa-rotate-left{{else}}fa-check{{/if}} confirm"
                 data-action="confirm" aria-pressed="{{confirmed}}"
@@ -35,7 +39,8 @@
     {{#if (or items.length droppable)}}
     <ol class="items-list {{#if droppable}}droppable{{/if}}">
         {{#each items}}
-        <li class="line-item" data-line="{{id}}">
+        <li class="line-item" data-line="{{id}}" data-crucible-tooltip="tradeWare" data-actor-id="{{actorId}}"
+            data-item-id="{{itemId}}">
             <img class="icon" src="{{img}}" alt="{{name}}">
             <div class="title">
                 <h4>{{name}}</h4>
@@ -122,11 +127,9 @@
             {{#each wares.groups as |group|}}
             <details class="wares-group" data-type="{{group.type}}" {{#if group.expanded}}open{{/if}}>
                 <summary><h2 class="divider">{{group.label}} <i class="fa-solid fa-chevron-down"></i></h2></summary>
-                {{#each group.categories as |category|}}
-                {{#if group.showCategories}}<h4 class="hint">{{category.label}}</h4>{{/if}}
                 <ol class="items-list">
-                    {{#each category.items}}
-                    <li class="line-item {{cssClass}}" data-item-id="{{id}}"
+                    {{#each group.items}}
+                    <li class="line-item {{cssClass}}" data-item-id="{{id}}" data-crucible-tooltip="tradeWare" data-tooltip-direction="LEFT" data-actor-id="{{@root.wares.id}}"
                         {{#if (and available @root.wares.canPurchase)}}data-action="purchase"{{/if}}>
                         <img class="icon" src="{{img}}" alt="{{name}}">
                         <div class="title">
@@ -136,7 +139,6 @@
                     </li>
                     {{/each}}
                 </ol>
-                {{/each}}
             </details>
             {{else}}
             {{#unless wares.loading}}<p class="hint">{{localize "TRADE.NoItems"}}</p>{{/unless}}
