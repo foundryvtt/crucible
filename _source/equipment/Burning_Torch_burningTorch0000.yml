@@ -7,7 +7,7 @@ system:
   category: simple1
   quantity: 1
   weight: 1
-  price: 3
+  price: 0
   quality: standard
   broken: false
   enchantment: mundane

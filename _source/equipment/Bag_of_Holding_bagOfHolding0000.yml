@@ -15,6 +15,7 @@ system:
   invested: false
   properties:
     - investment
+    - unique
   description:
     public: >-
       <p>This spectacularly worked satchel features elaborate ornamentation that

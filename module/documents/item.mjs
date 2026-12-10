@@ -756,7 +756,11 @@ export default class CrucibleItem extends foundry.documents.Item {
         if ( !allowedTypes.length && !affixableTypes.has(item.type) ) return false;
         if ( !AffixModel.allowsItemType(allowedTypes, item.type, item.system.category) ) return false;
         if ( allowedCrafts.length && !allowedCrafts.includes(item.system.craft) ) return false;
+        if ( !item.system._source.price ) return false; // Not for sale
         if ( item.system.price > price.max ) return false;
+        if ( !CrucibleItem.#canRandomize(item) ) {
+          return CrucibleItem.#allowsFixedItem(item, {price, quality, broken, enchanted});
+        }
         return true;
       });
     }
@@ -792,9 +796,16 @@ export default class CrucibleItem extends foundry.documents.Item {
   static #randomizeAttempt(candidates, allAffixes, {price, quality: allowedQuality, broken: forcedBroken,
     enchanted: forcedEnchanted, random}) {
 
-    // Step 1: Select a random base item
+    // Step 1: Select a random base item, drawing a fixed item as is
     const baseItem = candidates[Math.floor(random() * candidates.length)];
     const basePrice = baseItem.system._source.price;
+    const itemData = baseItem.toObject();
+    itemData._stats ??= {};
+    itemData._stats.compendiumSource = baseItem.uuid;
+    delete itemData._id;
+
+    // If the base item cannot be randomized, it can be returned directly.
+    if ( !CrucibleItem.#canRandomize(baseItem) ) return new this(itemData);
 
     // Step 2: Find every quality + broken + affixTiers combination permitted by the constraints, by resulting rarity
     const QT = crucible.CONST.ITEM.QUALITY_TIERS;
@@ -873,7 +884,6 @@ export default class CrucibleItem extends foundry.documents.Item {
     }
 
     // Step 5: Compose the item
-    const itemData = baseItem.toObject();
     itemData.system.quality = chosen.quality.id;
     itemData.system.broken = chosen.broken;
     itemData.effects = [...(itemData.effects || []), ...affixEffects];
@@ -883,12 +893,42 @@ export default class CrucibleItem extends foundry.documents.Item {
       name: ae.name, system: ae.system
     })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id, {broken: chosen.broken});
     if ( composed ) itemData.name = composed;
-
-    // Flag compendium source
-    itemData._stats ??= {};
-    itemData._stats.compendiumSource = baseItem.uuid;
-    delete itemData._id;
     return new this(itemData);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Can randomization roll an item's quality and affixes, rather than drawing it as is?
+   * Any preset quality, enchantment, or affix makes it a fixed item, such as a Ring of Reinforcement.
+   * @param {CrucibleItem} item                         A candidate equipment item
+   * @returns {boolean}
+   */
+  static #canRandomize(item) {
+    const {quality, enchantment="mundane"} = item.system;
+    if ( (quality !== "standard") || (enchantment !== "mundane") ) return false;
+    return !item.effects.some(e => e.type === "affix");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Does a fixed item, which randomization draws as is, satisfy the randomization constraints unaltered?
+   * @param {CrucibleItem} item                         The fixed item
+   * @param {object} constraints
+   * @param {{min: number; max: number}} constraints.price  Required price range in currency
+   * @param {string|string[]} [constraints.quality]     Optional quality tier, or tiers, which the item may have
+   * @param {boolean} [constraints.broken]              Optionally require the item to be broken or not
+   * @param {boolean} [constraints.enchanted]           Optionally require the item to bear affixes or not
+   * @returns {boolean}
+   */
+  static #allowsFixedItem(item, {price, quality, broken, enchanted}) {
+    const allowedQualities = [quality ?? []].flat();
+    if ( allowedQualities.length && !allowedQualities.includes(item.system.quality) ) return false;
+    if ( (typeof broken === "boolean") && (broken !== item.system.broken) ) return false;
+    const hasAffixes = item.effects.some(e => e.type === "affix");
+    if ( (typeof enchanted === "boolean") && (enchanted !== hasAffixes) ) return false;
+    return (item.system.price >= price.min) && (item.system.price <= price.max);
   }
 
   /* -------------------------------------------- */
