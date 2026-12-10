@@ -7,6 +7,30 @@
 const PHYSICAL_TYPES = ["accessory", "armor", "consumable", "loot", "tool", "weapon"];
 
 /**
+ * The identifiers of the supplies which gameplay needs, which a general goods merchant always stocks in depth.
+ * @type {string[]}
+ */
+const GENERAL_STAPLES = ["rations", "torch", "lanternOil"];
+
+/* -------------------------------------------- */
+
+/**
+ * Stock rules for an alchemist: alchemical consumables, kept in depth since identical draws stack.
+ * @param {CrucibleActor} actor             The merchant
+ * @returns {object[]}
+ */
+export function alchemist(actor) {
+  const level = actor.system.advancement.threatLevel;
+  const wares = {itemTypes: ["consumable"], craft: "alchemy", broken: false};
+  return [
+    {...wares, count: 12, quality: getBaselineQuality(level), price: {max: 800 * level}},
+    {...wares, count: 3, price: {min: 800 * level, max: 4000 * level}}
+  ];
+}
+
+/* -------------------------------------------- */
+
+/**
  * Stock rules for an arcanist: talismans, which are costly enough that fewer are kept on hand, and a few scrolls.
  * @param {CrucibleActor} actor             The merchant
  * @returns {object[]}
@@ -54,6 +78,27 @@ export function bowyer(actor) {
     {...wares, count: 10, quality: getBaselineQuality(level), broken: false, enchanted: false},
     {...wares, count: 5, price: {min: 300 * level, max: 1200 * level}},
     {...wares, count: 2, price: {min: 1200 * level, max: 4000 * level}}
+  ];
+}
+
+/* -------------------------------------------- */
+
+/**
+ * Stock rules for a general goods merchant: a breadth of cheap sundries, its staples in deep stacks, smaller stacks of
+ * finer consumables, plain tools which no Trade Skill makes, and a few unpredictable oddities.
+ * @param {CrucibleActor} actor             The merchant
+ * @returns {object[]}
+ */
+export function general(actor) {
+  const level = actor.system.advancement.threatLevel;
+  const baseline = {quality: getBaselineQuality(level), broken: false, enchanted: false};
+  const stack = {stackable: true, price: {min: 20 + (5 * level), max: 50 + (10 * level)}};
+  return [
+    {...baseline, itemTypes: ["consumable", "loot"], count: 18, price: {max: 100 * level}},
+    ...GENERAL_STAPLES.map(id => ({...baseline, ...stack, identifiers: [id], count: 2})), // Never fewer than one
+    {...baseline, ...stack, itemTypes: ["consumable"], quality: getBaselineQuality(level * 2), count: 3},
+    {...baseline, itemTypes: ["tool"], craft: "", count: 4, price: {max: 1500 * level}},
+    {itemTypes: PHYSICAL_TYPES, count: 4, price: {max: 3000 * level}}
   ];
 }
 

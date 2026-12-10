@@ -3287,10 +3287,13 @@ export default class CrucibleActor extends Actor {
     const twister = new foundry.dice.MersenneTwister(seed);
     const random = () => twister.random();
     const sources = [];
-    for ( const {count, price, itemTypes=[], craft, quality, broken, enchanted, baseUuid} of rules ) {
-      const config = {price, itemTypes: [...itemTypes], craft: craft instanceof Set ? [...craft] : craft,
+    for ( const {count, price, identifiers=[], itemTypes=[], craft, quality, broken, enchanted, stackable,
+      baseUuid} of rules ) {
+      const config = {price, identifiers: [...identifiers], itemTypes: [...itemTypes],
+        craft: craft instanceof Set ? [...craft] : craft,
         quality: quality instanceof Set ? [...quality] : quality, broken: broken ?? undefined,
-        enchanted: enchanted ?? undefined, baseUuid: baseUuid ?? undefined, random};
+        enchanted: enchanted ?? undefined, stackable: stackable ?? undefined, baseUuid: baseUuid ?? undefined,
+        random};
       const items = await Item.implementation.randomizeMany(config, count);
       for ( const item of items ) sources.push(item.toObject());
     }

@@ -671,20 +671,22 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {object} options
    * @param {{min?: number, max?: number}} [options.price]  Optional price range in currency, unbounded if omitted
    * @param {string} [options.baseUuid]                  Optional UUID of a specific base item to enchant
+   * @param {string[]} [options.identifiers]             Optional identifiers of eligible base items
    * @param {string|string[]} [options.itemTypes]        Optional item type or "type.category" filter(s)
-   * @param {string|string[]} [options.craft]            Optional Trade Skill, or skills, which made the base item
+   * @param {string|string[]} [options.craft]            Optional Trade Skill(s) which made the base item, "" for none
    * @param {string|string[]} [options.quality]          Optional quality tier, or tiers, which the item may have
    * @param {boolean} [options.broken]                   Optionally force the item to be broken or not
    * @param {boolean} [options.enchanted]                Optionally force the item to bear affixes or not
+   * @param {boolean} [options.stackable]                Optionally require a stackable item, priced as a whole stack
    * @param {number} [options.maxRetries=10]             Maximum retry attempts
    * @param {function(): number} [options.random]        A source of random numbers in [0, 1)
    * @returns {Promise<CrucibleItem>}
    */
-  static async randomize({price, baseUuid, itemTypes, craft, quality, broken, enchanted, maxRetries=10,
-    random=Math.random}={}) {
+  static async randomize({price, baseUuid, identifiers, itemTypes, craft, quality, broken, enchanted, stackable,
+    maxRetries=10, random=Math.random}={}) {
     const sources = await CrucibleItem.#loadRandomizeSources();
-    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, craft, quality, broken, enchanted,
-      maxRetries, random});
+    return CrucibleItem.#randomize(sources, {price, baseUuid, identifiers, itemTypes, craft, quality, broken,
+      enchanted, stackable, maxRetries, random});
   }
 
   /* -------------------------------------------- */
@@ -737,9 +739,14 @@ export default class CrucibleItem extends foundry.documents.Item {
    */
   static async #randomize(sources, options) {
     const {equipment: allEquipment, affixes: allAffixes} = sources;
-    const {baseUuid, itemTypes, craft, quality, broken, enchanted, maxRetries=10, random=Math.random} = options;
-    const price = {min: options.price?.min ?? 0, max: options.price?.max ?? Infinity};
+    const {baseUuid, identifiers=[], itemTypes, craft, quality, broken, enchanted, stackable, maxRetries=10,
+      random=Math.random} = options;
     const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
+
+    // A stackable draw prices its whole stack, so any unit within the range may be stacked up to it
+    const stackPrice = {min: options.price?.min ?? 0, max: options.price?.max ?? Infinity};
+    const isStack = (stackable === true) && Number.isFinite(stackPrice.max);
+    const price = isStack ? {min: 0, max: stackPrice.max} : stackPrice;
 
     // Filter base item candidates
     let candidates;
@@ -753,9 +760,13 @@ export default class CrucibleItem extends foundry.documents.Item {
       const allowedCrafts = [craft ?? []].flat();
       candidates = allEquipment.filter(item => {
         if ( !(item.system instanceof crucible.api.models.CruciblePhysicalItem) ) return false;
-        if ( !allowedTypes.length && !affixableTypes.has(item.type) ) return false;
+        if ( identifiers.length && !identifiers.includes(item.system.identifier) ) return false;
+        if ( !(allowedTypes.length || identifiers.length) && !affixableTypes.has(item.type) ) return false;
         if ( !AffixModel.allowsItemType(allowedTypes, item.type, item.system.category) ) return false;
         if ( allowedCrafts.length && !allowedCrafts.includes(item.system.craft) ) return false;
+        if ( (typeof stackable === "boolean") && (stackable !== item.system.properties.has("stackable")) ) {
+          return false;
+        }
         if ( !item.system._source.price ) return false; // Not for sale
         if ( item.system.price > price.max ) return false;
         if ( !CrucibleItem.#canRandomize(item) ) {
@@ -771,7 +782,12 @@ export default class CrucibleItem extends foundry.documents.Item {
       try {
         const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality, broken, enchanted,
           random});
-        if ( result ) return result;
+        if ( !result ) continue;
+        if ( isStack ) {
+          const value = stackPrice.min + (random() * (stackPrice.max - stackPrice.min));
+          result.updateSource({system: {quantity: Math.max(Math.floor(value / result.system.price), 1)}});
+        }
+        return result;
       } catch(err) {
         if ( attempt === (maxRetries - 1) ) throw err;
       }

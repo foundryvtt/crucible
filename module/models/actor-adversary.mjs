@@ -72,12 +72,14 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
         preset: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
         rules: new fields.ArrayField(new fields.SchemaField({
           count: new fields.NumberField({...requiredInteger, positive: true, initial: 1}),
+          identifiers: new fields.SetField(new fields.StringField({blank: false})),
           itemTypes: new fields.SetField(new fields.StringField({blank: false})),
           craft: new fields.SetField(new fields.StringField({blank: false})),
           price: new fields.SchemaField({min: new CrucibleCurrencyField(), max: new CrucibleCurrencyField()}),
           quality: new fields.SetField(new fields.StringField({choices: SYSTEM.ITEM.QUALITY_TIERS})),
           broken: new fields.BooleanField({nullable: true, initial: null}),
           enchanted: new fields.BooleanField({nullable: true, initial: null}),
+          stackable: new fields.BooleanField({nullable: true, initial: null}),
           baseUuid: new fields.DocumentUUIDField({type: "Item"})
         })),
         seed: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
