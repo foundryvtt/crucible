@@ -4,6 +4,7 @@ img: icons/consumables/potions/bottle-conical-fumes-green.webp
 system:
   identifier: causticPhial
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 250

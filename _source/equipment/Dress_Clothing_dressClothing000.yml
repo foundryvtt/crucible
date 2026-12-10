@@ -6,6 +6,7 @@ img: icons/equipment/chest/robe-layered-red.webp
 system:
   identifier: clothing
   category: unarmored
+  craft: tailoring
   quantity: 1
   weight: 2
   price: 100

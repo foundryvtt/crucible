@@ -4,6 +4,7 @@ img: icons/equipment/neck/amulet-round-engraved-blue.webp
 system:
   identifier: amuletDetermination
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 100

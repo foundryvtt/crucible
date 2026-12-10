@@ -4,6 +4,7 @@ img: icons/containers/bags/pack-leather-gold-pink.webp
 system:
   identifier: bagOfHolding
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 5
   price: 100

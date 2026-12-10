@@ -6,6 +6,7 @@ img: icons/equipment/shield/round-wooden-pointed-boss-steel-brown.webp
 system:
   identifier: roundShield
   category: shieldLight
+  craft: fletching
   quantity: 1
   weight: 4
   price: 240

@@ -4,6 +4,7 @@ img: icons/equipment/neck/necklace-runed-sowelu-teal.webp
 system:
   identifier: amuletNimbleness
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 100

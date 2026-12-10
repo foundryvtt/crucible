@@ -4,6 +4,7 @@ img: icons/commodities/gems/gem-shattered-blue.webp
 system:
   identifier: talismanCold1
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 690

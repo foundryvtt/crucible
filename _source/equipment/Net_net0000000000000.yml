@@ -4,6 +4,7 @@ img: icons/tools/fishing/net-simple-tan.webp
 system:
   identifier: net
   category: trap
+  craft: tailoring
   quantity: 1
   weight: 3
   price: 100

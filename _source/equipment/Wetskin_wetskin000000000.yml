@@ -4,6 +4,7 @@ type: consumable
 system:
   identifier: survivalWetskin
   category: other
+  craft: tailoring
   quality: standard
   price: 20
   quantity: 1

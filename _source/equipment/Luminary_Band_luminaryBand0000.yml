@@ -4,6 +4,7 @@ img: icons/equipment/finger/ring-cabochon-gold-orange.webp
 system:
   identifier: ringLuminary
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 90

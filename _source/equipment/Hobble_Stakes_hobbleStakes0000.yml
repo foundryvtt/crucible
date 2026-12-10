@@ -5,6 +5,7 @@ img: icons/commodities/wood/kindling-sticks-brown.webp
 system:
   identifier: hobbleStakes
   category: trap
+  craft: fletching
   quantity: 1
   weight: 12
   price: 320

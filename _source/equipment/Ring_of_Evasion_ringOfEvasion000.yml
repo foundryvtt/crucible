@@ -4,6 +4,7 @@ img: icons/equipment/finger/ring-ball-silver.webp
 system:
   identifier: ringEvasion
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 90

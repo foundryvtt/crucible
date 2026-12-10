@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-ornate-eye.webp
 system:
   identifier: talismanVoid2
   category: talisman2
+  craft: fletching
   quantity: 1
   weight: 4
   price: 1150

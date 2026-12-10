@@ -4,6 +4,7 @@ type: weapon
 img: icons/weapons/daggers/dagger-jeweled-black.webp
 system:
   category: talisman1
+  craft: smithing
   quantity: 1
   weight: 1
   price: 750

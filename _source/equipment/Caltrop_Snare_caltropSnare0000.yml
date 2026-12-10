@@ -5,6 +5,7 @@ img: icons/sundries/survival/leather-strap-brown.webp
 system:
   identifier: caltropSnare
   category: trap
+  craft: smithing
   quantity: 1
   weight: 16
   price: 280

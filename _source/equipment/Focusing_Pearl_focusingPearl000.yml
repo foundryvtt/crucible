@@ -5,6 +5,7 @@ img: icons/commodities/gems/pearl-blue-gold.webp
 system:
   identifier: focusingPearl
   category: trinket
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 150

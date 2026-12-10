@@ -5,6 +5,7 @@ img: icons/consumables/potions/flask-corked-blue-glow.webp
 system:
   identifier: frostdropPhial
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 250

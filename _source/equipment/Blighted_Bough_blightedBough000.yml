@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-forest-hooked.webp
 system:
   identifier: talismanPoison2
   category: talisman2
+  craft: fletching
   quantity: 1
   weight: 5
   price: 1100

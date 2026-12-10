@@ -5,6 +5,7 @@ img: icons/tools/scribal/spectacles-glasses.webp
 system:
   identifier: eyesOfTheInspector
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 200

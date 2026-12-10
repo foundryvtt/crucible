@@ -4,6 +4,7 @@ img: icons/equipment/finger/ring-band-copper.webp
 system:
   identifier: ring
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 90

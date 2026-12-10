@@ -4,6 +4,7 @@ img: icons/equipment/finger/ring-band-engraved-scrolls-silver.webp
 system:
   identifier: ringGliding
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 90

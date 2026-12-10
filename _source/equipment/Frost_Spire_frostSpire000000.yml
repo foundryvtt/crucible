@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-simple-blue.webp
 system:
   identifier: talismanCold2
   category: talisman2
+  craft: jewelcraft
   quantity: 1
   weight: 5
   price: 1080

@@ -4,6 +4,7 @@ img: icons/consumables/potions/potion-flask-corked-cyan.webp
 system:
   identifier: chokingAmpoule
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 0
   price: 250

@@ -4,6 +4,7 @@ type: weapon
 img: icons/weapons/daggers/dagger-straight-thin-black.webp
 system:
   category: light1
+  craft: smithing
   quantity: 1
   weight: 1
   price: 80

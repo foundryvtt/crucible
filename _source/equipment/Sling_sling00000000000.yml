@@ -3,6 +3,7 @@ type: weapon
 img: icons/weapons/slings/slingshot-wood.webp
 system:
   category: projectile1
+  craft: tailoring
   quantity: 1
   weight: 1
   price: 80

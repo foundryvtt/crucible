@@ -5,6 +5,7 @@ img: icons/weapons/thrown/bomb-fuse-red-black.webp
 system:
   identifier: blastFlask
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 250

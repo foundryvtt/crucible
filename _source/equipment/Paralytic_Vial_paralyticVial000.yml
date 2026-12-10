@@ -4,6 +4,7 @@ img: icons/consumables/potions/potion-bottle-skull-label-poison-teal.webp
 system:
   identifier: paralyticToxinVial
   category: flask
+  craft: cooking
   quantity: 1
   weight: 0
   price: 650

@@ -6,6 +6,7 @@ folder: pibeFfUJ9FFbWkoY
 flags: {}
 system:
   category: shieldHeavy
+  craft: smithing
   quantity: 1
   weight: 8
   price: 640

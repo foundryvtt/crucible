@@ -4,6 +4,7 @@ type: loot
 system:
   identifier: incense
   category: ingredient
+  craft: alchemy
   enchantment: mundane
   quality: standard
   price: 1

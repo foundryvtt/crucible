@@ -6,6 +6,7 @@ img: icons/equipment/chest/shirt-collared-green.webp
 system:
   identifier: clothing
   category: unarmored
+  craft: tailoring
   quantity: 1
   weight: 1
   price: 100

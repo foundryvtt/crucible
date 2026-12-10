@@ -6,6 +6,7 @@ flags:
   core: {}
 system:
   category: medium
+  craft: tailoring
   quantity: 1
   weight: 20
   price: 520

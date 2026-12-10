@@ -4,6 +4,7 @@ img: icons/weapons/axes/pickaxe-iron-green.webp
 system:
   identifier: pickaxe
   category: simple1
+  craft: smithing
   quantity: 1
   weight: 5
   price: 300

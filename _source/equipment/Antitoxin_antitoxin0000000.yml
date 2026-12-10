@@ -6,6 +6,7 @@ img: icons/consumables/potions/potion-vial-tube-yellow.webp
 system:
   identifier: antitoxin
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 250

@@ -6,6 +6,7 @@ folder: lGF14ntdvbicThxI
 flags: {}
 system:
   category: unarmed
+  craft: smithing
   quantity: 1
   weight: 3
   price: 240

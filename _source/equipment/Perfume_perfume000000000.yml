@@ -4,6 +4,7 @@ type: consumable
 system:
   identifier: perfume
   category: other
+  craft: alchemy
   quality: standard
   price: 10
   quantity: 1

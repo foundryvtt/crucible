@@ -4,6 +4,7 @@ img: icons/equipment/neck/pendant-simple-tooth.webp
 system:
   identifier: amulet
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 100

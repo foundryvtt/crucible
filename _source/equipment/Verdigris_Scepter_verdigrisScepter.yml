@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-ornate-green.webp
 system:
   identifier: talismanAcid2
   category: talisman2
+  craft: smithing
   quantity: 1
   weight: 6
   price: 1180

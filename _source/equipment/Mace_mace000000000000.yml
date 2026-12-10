@@ -4,6 +4,7 @@ img: icons/weapons/maces/mace-flanged-steel-grey.webp
 system:
   identifier: mace
   category: simple1
+  craft: smithing
   quantity: 1
   weight: 4
   price: 320

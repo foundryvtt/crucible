@@ -4,6 +4,7 @@ type: loot
 system:
   identifier: blanket
   category: other
+  craft: tailoring
   enchantment: mundane
   quality: standard
   price: 60

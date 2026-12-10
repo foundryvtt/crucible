@@ -3,6 +3,7 @@ type: weapon
 img: icons/weapons/ammunition/arrow-simple-grey.webp
 system:
   category: projectile1
+  craft: fletching
   quantity: 1
   weight: 2
   price: 160

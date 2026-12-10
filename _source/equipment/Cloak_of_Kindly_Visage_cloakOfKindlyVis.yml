@@ -5,6 +5,7 @@ img: icons/equipment/back/cloak-collared-grey.webp
 system:
   identifier: cloakKindlyVisage
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 0
   price: 110

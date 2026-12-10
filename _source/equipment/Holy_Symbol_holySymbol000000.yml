@@ -4,6 +4,7 @@ img: icons/equipment/neck/amulet-round-star-gold.webp
 system:
   identifier: talismanRadiant1
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 780

@@ -4,6 +4,7 @@ img: icons/weapons/wands/wand-carved-fire.webp
 system:
   identifier: talismanFire1
   category: talisman1
+  craft: fletching
   quantity: 1
   weight: 1
   price: 630

@@ -5,6 +5,7 @@ img: icons/consumables/potions/potion-bottle-fumes-blue.webp
 system:
   identifier: potionOfGliding
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 160

@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-engraved-red.webp
 system:
   identifier: talismanFire2
   category: talisman2
+  craft: fletching
   quantity: 1
   weight: 4
   price: 1050

@@ -6,6 +6,7 @@ folder: NNHjWBS5AM148J20
 flags: {}
 system:
   category: mechanical1
+  craft: fletching
   quantity: 1
   weight: 4
   price: 640

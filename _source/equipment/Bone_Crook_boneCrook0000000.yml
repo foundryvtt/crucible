@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-animal-skull-horned.webp
 system:
   identifier: talismanCorruption2
   category: talisman2
+  craft: jewelcraft
   quantity: 1
   weight: 3
   price: 1120

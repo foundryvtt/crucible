@@ -4,6 +4,7 @@ type: consumable
 system:
   identifier: soap
   category: other
+  craft: alchemy
   quality: standard
   price: 1
   quantity: 1

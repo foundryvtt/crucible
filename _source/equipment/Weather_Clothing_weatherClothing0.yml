@@ -4,6 +4,7 @@ img: icons/equipment/back/cloak-heavy-fur-blue.webp
 system:
   identifier: clothingWeather
   category: clothing
+  craft: tailoring
   enchantment: mundane
   quality: standard
   price: 120
