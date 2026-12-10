@@ -13,8 +13,12 @@
                            data-tooltip></crucible-currency>
         {{/if}}
     </div>
-    {{#if (or signatory removable restockable)}}
+    {{#if (or signatory removable configurable restockable)}}
     <div class="controls">
+        {{#if configurable}}
+        <button type="button" class="icon fa-solid fa-gear" data-action="configureTrader"
+                aria-label="{{localize "TRADE.ACTIONS.ConfigureTrader"}}" data-tooltip></button>
+        {{/if}}
         {{#if restockable}}
         <button type="button" class="icon fa-solid fa-rotate" data-action="restock"
                 aria-label="{{localize "TRADE.ACTIONS.Restock"}}" data-tooltip></button>

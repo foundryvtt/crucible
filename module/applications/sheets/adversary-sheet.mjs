@@ -165,46 +165,7 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
    * @returns {Promise<void>}
    */
   static async #onConfigureTrader(event) {
-    const {fields} = this.actor.system.schema.fields.trade;
-    const source = this.actor._source.system.trade;
-    const content = document.createElement("div");
-    const {CrucibleTradeMessage} = crucible.api.models;
-    const archetypePreset = this.actor.system.details.archetype?.tradePreset;
-    const archetypeLabel = archetypePreset
-      && (CrucibleTradeMessage.getTradePreset(archetypePreset)?.label ?? archetypePreset);
-    content.append(
-      fields.enabled.toFormGroup({}, {name: "enabled", value: source.enabled}),
-      fields.stock.fields.preset.toFormGroup({}, {
-        name: "stock.preset",
-        value: source.stock.preset,
-        options: CrucibleTradeMessage.getTradePresetOptions(source.stock.preset),
-        blank: archetypeLabel ? _loc("TRADE.PRESETS.Archetype", {preset: archetypeLabel}) : _loc("TRADE.PRESETS.NoPreset")
-      }),
-      fields.disposition.toFormGroup({}, {name: "disposition", value: source.disposition})
-    );
-    const personality = document.createElement("fieldset");
-    const legend = document.createElement("legend");
-    legend.textContent = _loc("TRADE.PERSONALITY.Label");
-    personality.append(legend);
-    for ( const [skill, field] of Object.entries(fields.personality.fields) ) {
-      personality.append(field.toFormGroup({label: _loc(SYSTEM.SKILLS[skill].label)},
-        {name: `personality.${skill}`, value: source.personality[skill], localize: true}));
-    }
-    content.append(personality);
-    const data = await foundry.applications.api.DialogV2.prompt({
-      window: {title: _loc("TRADE.ACTIONS.ConfigureTrader"), icon: "fa-solid fa-scale-balanced"},
-      position: {width: 400},
-      content,
-      ok: {callback: (_event, button) => new foundry.applications.ux.FormDataExtended(button.form).object},
-      rejectClose: false
-    });
-    if ( !data ) return;
-    data["stock.preset"] ||= null; // The blank option defers to the Archetype's preset
-    try {
-      await this.actor.update({system: {trade: foundry.utils.expandObject(data)}});
-    } catch(err) {
-      ui.notifications.error(err.message);
-    }
+    await this.actor.system.configureTraderDialog();
   }
 
   /* -------------------------------------------- */

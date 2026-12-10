@@ -43,6 +43,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       addParty: CrucibleTradeWindow.#onAddParty,
       balance: CrucibleTradeWindow.#onBalance,
       cancelTrade: CrucibleTradeWindow.#onCancelTrade,
+      configureTrader: CrucibleTradeWindow.#onConfigureTrader,
       confirm: CrucibleTradeWindow.#onConfirm,
       editCurrency: CrucibleTradeWindow.#onEditCurrency,
       purchase: CrucibleTradeWindow.#onPurchase,
@@ -382,6 +383,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       funds: target.isOwner ? target.system.currency : null,
       canPurchase: !!this.selectedTrader,
       removable: true,
+      configurable: (target.type === "adversary") && game.user.isGM && trade.isEmpty && !loading,
       restockable: isMerchant && game.user.isGM && trade.isEmpty && !loading,
       loading,
       groups
@@ -619,6 +621,19 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
+   * Configure the target as a merchant while no exchange is in progress.
+   * @this {CrucibleTradeWindow}
+   * @returns {Promise<void>}
+   */
+  static async #onConfigureTrader() {
+    const target = game.actors.get(this.trade.target);
+    if ( (target?.type !== "adversary") || !this.trade.isEmpty ) return;
+    await target.system.configureTraderDialog();
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Toggle the confirmation of one participating actor's side of the trade.
    * @this {CrucibleTradeWindow}
    * @param {PointerEvent} event
@@ -670,11 +685,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       const value = trade.currency.find(l => (l.from === giver.id) && (l.to === id))?.amount ?? 0;
       content.append(field.toFormGroup({stacked: true}, {name: id, value}));
     }
-    const data = await DialogV2.prompt({
+    const data = await DialogV2.input({
       window: {title: _loc("TRADE.ACTIONS.EditCurrency"), icon: "fa-solid fa-coins"},
       position: {width: 360},
       content,
-      ok: {callback: (_event, button) => new foundry.applications.ux.FormDataExtended(button.form).object},
       rejectClose: false
     });
     if ( !data ) return;
