@@ -2069,6 +2069,10 @@
       "category": {
         "label": "Category"
       },
+      "craft": {
+        "label": "Craft",
+        "hint": "The Trade Skill which creates this item, if any."
+      },
       "description": {
         "private": {
           "hint": "A description of this item which is only visible to Gamemaster users.",

@@ -14,6 +14,9 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
     return {
       identifier: new crucibleFields.ItemIdentifierField(),
       category: new fields.StringField({required: true, choices: this.ITEM_CATEGORIES, initial: this.DEFAULT_CATEGORY}),
+      craft: new fields.StringField({required: true, blank: true, choices: () => {
+        return Object.fromEntries(Object.entries(SYSTEM.SKILLS).filter(([, skill]) => skill.group === "trade"));
+      }}),
       quantity: new fields.NumberField({required: true, nullable: false, integer: true, initial: 1, min: 0}),
       weight: new fields.NumberField({required: true, nullable: false, integer: true, initial: 0, min: 0}),
       price: new fields.NumberField({required: true, nullable: false, integer: true, initial: 0, min: 0}),
