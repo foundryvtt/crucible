@@ -79,10 +79,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       revision: new fields.NumberField({required: true, nullable: false, integer: true, min: 0, initial: 0}),
       traders: new fields.SetField(actorField()),
       target: new fields.ForeignDocumentField(BaseActor, {idOnly: true}),
-      rates: new fields.SchemaField({
-        buy: new fields.NumberField({required: true, nullable: false, positive: true, initial: 1}),
-        sell: new fields.NumberField({required: true, nullable: false, positive: true, initial: 0.5})
-      }, {nullable: true, initial: null}),
+      disposition: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
       items: new fields.ArrayField(new fields.SchemaField({
         _id: idField({initial: () => foundry.utils.randomID()}),
         from: actorField(),
@@ -136,11 +133,21 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   }
 
   /**
-   * Is this a barter trade with a merchant, priced at its buy and sell rates, rather than a direct trade?
+   * Is this a barter trade with a merchant, priced at its rates, rather than a direct trade at list price?
    * @type {boolean}
    */
   get isBarter() {
-    return !!this.rates;
+    return this.disposition !== null;
+  }
+
+  /**
+   * The rates at which the target sells and buys items in a barter trade, set by its disposition, or null.
+   * @type {{sell: number, buy: number}|null}
+   */
+  get rates() {
+    if ( !this.isBarter ) return null;
+    const {sell, buy} = SYSTEM.TRADE.rates;
+    return {sell: sell - (this.disposition / 100), buy: buy + (this.disposition / 100)};
   }
 
   /**
@@ -167,6 +174,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Add actors to one side of the trade. An existing target must be removed before another can replace it.
+   * A target willing to trade makes it a barter trade at the target's disposition, any other target a direct trade.
    * @param {string[]} actorIds                   The world actor ids
    * @param {"trader"|"target"} side              The side to join
    * @returns {Promise<void>}
@@ -181,7 +189,11 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
           throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
         }
         if ( priorSide ) trade.#detachActor(actorId);
-        if ( side === "target" ) trade.#commit({target: actorId});
+        if ( side === "target" ) {
+          const isBarter = CrucibleTradeMessage.#isMerchant(actorId) || (trade.traders.size > 1);
+          const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(actorId) : null;
+          trade.#commit({target: actorId, disposition});
+        }
         else trade.#commit({traders: [...trade._source.traders, actorId]});
       }
     });
@@ -222,11 +234,32 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     return this.#transact(trade => {
       if ( isBarter === trade.isBarter ) return;
       if ( !isBarter && (trade.traders.size > 1) ) throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
-      const {buy, sell} = trade.schema.fields.rates.fields;
-      const rates = isBarter ? {buy: buy.initial, sell: sell.initial} : null; // TODO merchant rates in step 7
-      trade.#commit({rates});
+      const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(trade.target) : null;
+      trade.#commit({disposition});
       if ( isBarter ) trade.updateSource({currency: trade.#prepareSettlement()});
     });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * The persisted disposition of a prospective target, neutral for an actor which is not a merchant.
+   * @param {string|null} actorId                 The world actor id
+   * @returns {number}
+   */
+  static #getDisposition(actorId) {
+    return game.actors.get(actorId)?.system.trade?.disposition ?? 0;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Is an actor a merchant willing to trade, so that trades with it are barter trades?
+   * @param {string|null} actorId                 The world actor id
+   * @returns {boolean}
+   */
+  static #isMerchant(actorId) {
+    return !!game.actors.get(actorId)?.system.trade?.enabled;
   }
 
   /* -------------------------------------------- */
@@ -331,7 +364,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const item = game.actors.get(line.from)?.items.get(line.item);
     if ( !item ) return 0;
     let rate = 1;
-    if ( this.isBarter ) rate = line.to === this.target ? this.rates.sell : this.rates.buy;
+    if ( this.isBarter ) rate = line.from === this.target ? this.rates.sell : this.rates.buy;
     return Math.round(item.system.price * line.quantity * rate);
   }
 
@@ -872,6 +905,33 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * Retrieve a configured stock preset, tolerating an id which no configured preset matches.
+   * @param {string|null} id              The preset id
+   * @returns {{label: string}|null}      The preset configuration, or null if not configured
+   */
+  static getTradePreset(id) {
+    const presets = crucible.CONFIG.tradePresets;
+    return (id && Object.hasOwn(presets, id)) ? presets[id] : null;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the configured stock presets as select options, including a chosen preset which is not configured.
+   * @param {string|null} current         The chosen preset id
+   * @returns {FormSelectOption[]}
+   */
+  static getTradePresetOptions(current) {
+    const options = Object.entries(crucible.CONFIG.tradePresets).map(([value, {label}]) => ({value, label}));
+    if ( current && !this.getTradePreset(current) ) {
+      options.push({value: current, label: _loc("TRADE.PRESETS.Unknown", {id: current})});
+    }
+    return options;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Offer Gamemasters a context option to start a trade with an actor in the Actors sidebar.
    * @param {foundry.applications.sidebar.tabs.ActorDirectory} application
    * @param {ContextMenuEntry[]} options
@@ -940,7 +1000,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     let message = game.messages.find(m => (m.type === "trade") && m.system.isActive);
     if ( message ) ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
     else {
-      const trade = new this({target: target?.id ?? null});
+      const targetId = target?.id ?? null;
+      const disposition = this.#isMerchant(targetId) ? this.#getDisposition(targetId) : null;
+      const trade = new this({target: targetId, disposition});
       message = await ChatMessage.implementation.create({
         type: "trade",
         system: trade.toObject(),

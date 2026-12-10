@@ -2553,6 +2553,9 @@ export default class CrucibleActor extends Actor {
 
       // Include granted items in Actor update
       if ( updateItems.length ) updateData.items = updateItems;
+
+      // A detail item with a trader preset makes the actor willing to trade
+      if ( detail.tradePreset ) updateData["system.trade.enabled"] = true;
       message = _loc("ACTOR.ACTIONS.AppliedDetailItem", {name: detail.name, type, actor: this.name});
     }
     return {updateData, deleteItemIds, message};

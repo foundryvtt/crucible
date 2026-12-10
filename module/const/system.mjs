@@ -231,6 +231,33 @@ export const TIME = Object.freeze({
 /* -------------------------------------------- */
 
 /**
+ * Configuration of trading with merchants. A merchant's rates move one percentage point per point of disposition,
+ * selling cheaper and buying dearer as its opinion of the party improves.
+ * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
+ *   presets: Record<string, {label: string}>, preferences: Record<string, {id: string, label: string, icon: string}>}}
+ */
+export const TRADE = Object.freeze({
+  rates: Object.freeze({sell: 1, buy: 0.5}),
+  disposition: Object.freeze({min: -20, max: 20}),
+  restockSeconds: 60 * 60 * 24 * 7,
+  presets: Object.freeze({ // TODO placeholders with labels only, given stock rules in step 8
+    alchemist: {label: "TRADE.PRESETS.Alchemist"},
+    armorer: {label: "TRADE.PRESETS.Armorer"},
+    bowyer: {label: "TRADE.PRESETS.Bowyer"},
+    general: {label: "TRADE.PRESETS.General"},
+    weaponsmith: {label: "TRADE.PRESETS.Weaponsmith"}
+  }),
+  preferences: Object.freeze(defineEnum({
+    loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart"},
+    liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up"},
+    disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down"},
+    loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack"}
+  }))
+});
+
+/* -------------------------------------------- */
+
+/**
  * Prepare a provided system const enum for use in RULES, when its tooltip must be derived from a rules compendium
  * page. Removes any existing tooltip (as these, if present, are not explanation of the rules but of value calculation)
  * and adds the input page to each entry.
@@ -362,5 +389,6 @@ export const SYSTEM = {
   TEMPERATURE_TIERS,
   THREAT_RANKS,
   TIME,
+  TRADE,
   WEAPON: {...WEAPON}
 };

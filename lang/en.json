@@ -868,6 +868,22 @@
         "hint": "The amount of currency possessed by this Actor.",
         "label": "Currency Amount"
       },
+      "trade": {
+        "disposition": {
+          "hint": "This merchant's opinion of the party, from -20 to +20. Each point lowers its selling rate and raises its buying rate by one percentage point.",
+          "label": "Disposition"
+        },
+        "enabled": {
+          "hint": "Trades with a merchant willing to trade are barter trades at its rates.",
+          "label": "Willing to Trade"
+        },
+        "stock": {
+          "preset": {
+            "hint": "The preset which stocks this merchant's wares, overriding its Archetype's preset.",
+            "label": "Trader Preset"
+          }
+        }
+      },
       "details": {
         "biography": {
           "age.label": "Age",
@@ -1358,6 +1374,10 @@
       "talents": {
         "hint": "Configure one or more talents which this Archetype receives automatically.",
         "label": "Granted Talents"
+      },
+      "tradePreset": {
+        "hint": "The stock preset of a merchant with this Archetype. Applying an Archetype with a preset makes the adversary willing to trade.",
+        "label": "Trader Preset"
       },
       "training": {
         "hint": "Training points which this Archetype grants freely, costing no Proficiency Points and not refundable.",
@@ -3065,6 +3085,7 @@
       "BarterMode": "Switch to Barter Trade",
       "Cancel": "Cancel Trade",
       "CancelConfirm": "Cancel this trade for every participant? Nothing will be exchanged.",
+      "ConfigureTrader": "Configure Trader",
       "DirectMode": "Switch to Direct Trade",
       "EditCurrency": "Edit Currency Given",
       "Join": "Join Trade",
@@ -3082,9 +3103,22 @@
     },
     "PERSONALITY": {
       "Disliked": "Disliked",
+      "Label": "Personality",
       "Liked": "Liked",
       "Loathed": "Loathed",
-      "Loved": "Loved"
+      "Loved": "Loved",
+      "Unknown": "Unknown"
+    },
+    "PRESETS": {
+      "Alchemist": "Alchemist",
+      "Archetype": "Archetype Default ({preset})",
+      "Armorer": "Armorer",
+      "Bowyer": "Bowyer",
+      "General": "General Goods",
+      "NoPreset": "No Preset",
+      "None": "Not a Trader",
+      "Unknown": "Unknown ({id})",
+      "Weaponsmith": "Weaponsmith"
     },
     "RATES": {
       "Buy": "Buy {pct}%",
@@ -3104,9 +3138,11 @@
     "DropTraders": "Drag actors here to add traders.",
     "Funds": "Available Currency",
     "NoItems": "Nothing to trade.",
+    "NotTrader": "Not a trader.",
     "Receives": "{actor} Receives",
     "Target": "Target",
     "Title": "Trade",
+    "Trader": "Trader",
     "Traders": "Traders",
     "ERRORS": {
       "ActiveTrade": "A trade is already in progress.",

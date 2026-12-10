@@ -130,6 +130,13 @@ Hooks.once("init", async function() {
     languages: foundry.utils.deepClone(SYSTEM.ACTOR.LANGUAGES),
 
     /**
+     * Stock presets which a merchant may use, keyed by id. An archetype or actor may name a preset which is not
+     * configured, for example one provided by a module which is no longer active, and such a merchant has no preset.
+     * @type {Record<string, {label: string}>}
+     */
+    tradePresets: foundry.utils.deepClone(SYSTEM.TRADE.presets),
+
+    /**
      * Visually scale tokens smaller the farther they are away from the 'camera' (viewed level).
      * @type {boolean}
      */
@@ -718,6 +725,7 @@ function preLocalizeConfig() {
   localizeConfigObject(crucible.CONFIG.knowledge);
   localizeConfigObject(crucible.CONFIG.languageCategories);
   localizeConfigObject(crucible.CONFIG.languages);
+  localizeConfigObject(crucible.CONFIG.tradePresets);
 }
 
 /* -------------------------------------------- */

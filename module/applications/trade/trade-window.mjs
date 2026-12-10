@@ -238,23 +238,34 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {object}
    */
   #preparePersonality(target) {
-    const {buy, sell} = this.trade.rates;
+    const {sell, buy} = this.trade.rates;
     const rates = target.isOwner ? {
-      buy: _loc("TRADE.RATES.Buy", {pct: Math.round(sell * 100)}),
-      sell: _loc("TRADE.RATES.Sell", {pct: Math.round(buy * 100)})
+      buy: _loc("TRADE.RATES.Buy", {pct: Math.round(buy * 100)}),
+      sell: _loc("TRADE.RATES.Sell", {pct: Math.round(sell * 100)})
     } : null;
 
-    // TODO mockup only, replaced by the target's actual personality and disposition in steps 9 and 10
-    const preferences = {diplomacy: "loved", performance: "liked", deception: "disliked", intimidation: "loathed"};
-    const icons = {loved: "fa-heart", liked: "fa-thumbs-up", disliked: "fa-thumbs-down", loathed: "fa-heart-crack"};
-    const skills = Object.entries(preferences).map(([id, preference]) => ({
-      label: SYSTEM.PROFICIENCY.SKILLS[id].label,
-      img: SYSTEM.PROFICIENCY.SKILLS[id].icon,
-      preference: _loc(`TRADE.PERSONALITY.${preference.capitalize()}`),
-      icon: icons[preference],
-      cssClass: preference
-    }));
-    const disposition = {pct: 50, label: _loc("TRADE.DISPOSITION.Label", {disposition: _loc("TRADE.DISPOSITION.Neutral")})};
+    // Disposition
+    const {min, max} = SYSTEM.TRADE.disposition;
+    const value = this.trade.disposition;
+    const disposition = {
+      pct: Math.round(((value - min) / (max - min)) * 100),
+      label: _loc("TRADE.DISPOSITION.Label", {disposition: value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral")})
+    };
+
+    // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
+    const trade = target.system.trade;
+    if ( !trade ) return {skills: [], rates, disposition};
+    const skills = Object.keys(trade.personality).sort().map(id => {
+      const known = target.isOwner || trade.revealed.has(id);
+      const preference = known ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
+      return {
+        label: SYSTEM.SKILLS[id].label,
+        img: SYSTEM.SKILLS[id].icon,
+        preference: preference ? _loc(preference.label) : _loc("TRADE.PERSONALITY.Unknown"),
+        icon: preference?.icon ?? "fa-question",
+        cssClass: preference?.id ?? "unknown"
+      };
+    });
     return {skills, rates, disposition};
   }
 
@@ -339,7 +350,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         img: item.img,
         available,
         showStack: available > 1,
-        price: Math.round(item.system.price * trade.rates.buy),
+        price: Math.round(item.system.price * trade.rates.sell),
         cssClass: available > 0 ? "" : "unavailable"
       });
     }

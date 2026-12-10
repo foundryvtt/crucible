@@ -37,7 +37,8 @@ export default class CrucibleArchetypeItem extends foundry.abstract.TypeDataMode
         quantity: new fields.NumberField({required: true, nullable: false, integer: true, initial: 1}),
         equipped: new fields.BooleanField(),
         autoScale: new fields.BooleanField()
-      }))
+      })),
+      tradePreset: new fields.StringField({required: true, blank: false, nullable: true, initial: null})
     };
   }
 

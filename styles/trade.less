@@ -1,4 +1,62 @@
 /* ----------------------------------------- */
+/*  Merchant Profile                         */
+/* ----------------------------------------- */
+
+// A merchant's preferred approaches to bartering, shown in the trade window and on adversary sheets
+.crucible .preferences {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.crucible .preference {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  column-gap: 0.375rem;
+  align-items: center;
+  font-size: var(--font-size-12);
+  img.icon {
+    grid-row: span 2;
+    width: 24px;
+    border: none;
+  }
+  .attitude {
+    font-size: var(--font-size-11);
+  }
+  &.loved .attitude { color: var(--color-result-verygood); }
+  &.liked .attitude { color: var(--color-result-verycool); }
+  &.disliked .attitude { color: var(--color-result-warn); }
+  &.loathed .attitude { color: var(--color-result-verybad); }
+}
+
+// A merchant's disposition between its buying and selling rates
+.crucible .disposition {
+  display: flex;
+  align-items: center;
+  gap: var(--margin-half);
+  .meter {
+    position: relative;
+    flex: 1;
+    height: 8px;
+    border: 1px solid var(--color-frame);
+    border-radius: 4px;
+    background: linear-gradient(to right, var(--color-result-verybad), var(--color-frame-bg-50),
+      var(--color-result-verygood));
+  }
+  .marker {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 14px;
+    translate: -50%;
+    border-radius: 2px;
+    background: var(--color-text-emphatic);
+  }
+}
+
+/* ----------------------------------------- */
 /*  Trade Window                             */
 /* ----------------------------------------- */
 
@@ -48,8 +106,7 @@
   h4 {
     margin: 0;
   }
-  .items-list,
-  .preferences {
+  .items-list {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
@@ -256,51 +313,5 @@
   // The target's personality profile and disposition, pinned beneath its wares
   .trade-personality {
     flex: none;
-  }
-  .disposition {
-    display: flex;
-    align-items: center;
-    gap: var(--margin-half);
-    .meter {
-      position: relative;
-      flex: 1;
-      height: 8px;
-      border: 1px solid var(--color-frame);
-      border-radius: 4px;
-      background: linear-gradient(to right, var(--color-result-verybad), var(--color-frame-bg-50),
-        var(--color-result-verygood));
-    }
-    .marker {
-      position: absolute;
-      top: -4px;
-      width: 4px;
-      height: 14px;
-      translate: -50%;
-      border-radius: 2px;
-      background: var(--color-text-emphatic);
-    }
-  }
-  .preferences {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .preference {
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    column-gap: 0.375rem;
-    align-items: center;
-    font-size: var(--font-size-12);
-    img.icon {
-      grid-row: span 2;
-      width: 24px;
-      border: none;
-    }
-    .attitude {
-      font-size: var(--font-size-11);
-    }
-    &.loved .attitude { color: var(--color-result-verygood); }
-    &.liked .attitude { color: var(--color-result-verycool); }
-    &.disliked .attitude { color: var(--color-result-warn); }
-    &.loathed .attitude { color: var(--color-result-verybad); }
   }
 }

@@ -2,6 +2,7 @@ import CrucibleBaseActor from "./actor-base.mjs";
 import CrucibleTaxonomyItem from "./item-taxonomy.mjs";
 import CrucibleArchetypeItem from "./item-archetype.mjs";
 import {allocatePoints} from "../advancement.mjs";
+import {CrucibleCurrencyField} from "./fields.mjs";
 
 /**
  * Data schema, attributes, and methods specific to Adversary type Actors.
@@ -49,6 +50,39 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
       }),
       knowledge: new fields.SetField(new fields.StringField({blank: false})),
       languages: new fields.SetField(new fields.StringField({blank: false}))
+    });
+
+    // Trading
+    const personality = {diplomacy: "loved", performance: "liked", deception: "disliked", intimidation: "loathed"};
+    for ( const [skill, initial] of Object.entries(personality) ) {
+      personality[skill] = new fields.StringField({required: true, choices: SYSTEM.TRADE.preferences, initial});
+    }
+    schema.trade = new fields.SchemaField({
+      enabled: new fields.BooleanField(),
+      disposition: new fields.NumberField({...requiredInteger, ...SYSTEM.TRADE.disposition, initial: 0}),
+      personality: new fields.SchemaField(personality, {validate: value => {
+        const preferences = Object.values(value ?? {});
+        if ( new Set(preferences).size !== preferences.length ) {
+          throw new Error("Each approach must have a different preference.");
+        }
+      }}),
+      revealed: new fields.SetField(new fields.StringField({choices: Object.keys(personality)})),
+      volume: new CrucibleCurrencyField(),
+      stock: new fields.SchemaField({
+        preset: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
+        rules: new fields.ArrayField(new fields.SchemaField({
+          count: new fields.NumberField({...requiredInteger, positive: true, initial: 1}),
+          itemTypes: new fields.SetField(new fields.StringField({blank: false})),
+          price: new fields.SchemaField({min: new CrucibleCurrencyField(), max: new CrucibleCurrencyField()}),
+          quality: new fields.StringField({required: true, blank: false, nullable: true, initial: null,
+            choices: SYSTEM.ITEM.QUALITY_TIERS}),
+          baseUuid: new fields.DocumentUUIDField({type: "Item"})
+        })),
+        seed: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
+        untilTime: new fields.NumberField({required: true, nullable: true, initial: null}),
+        hash: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
+        purchased: new fields.SetField(new fields.NumberField({...requiredInteger, min: 0}))
+      })
     });
 
     // Adversaries do not track ability or training advancement, both being derived from Taxonomy and Archetype
@@ -214,6 +248,9 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
     // Initialize default archetype and taxonomy data
     this.details.archetype ||= CrucibleArchetypeItem.cleanData();
     this.details.taxonomy ||= CrucibleTaxonomyItem.cleanData();
+
+    // Trader preset, or one defined by the Archetype
+    this.trade.stock.preset ??= this.details.archetype.tradePreset;
 
     // Compute threat level
     const adv = this.advancement;

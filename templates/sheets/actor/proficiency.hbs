@@ -123,5 +123,34 @@
                 {{/each}}
             </div>
         </div>
+        {{#if trader}}
+        <div class="sheet-section trader flexcol">
+            <h3>
+                {{localize "TRADE.Trader"}}{{#if trader.preset}}: {{trader.preset}}{{/if}}
+                <button type="button" class="icon fa-solid fa-gear" data-action="configureTrader"
+                        aria-label="{{localize "TRADE.ACTIONS.ConfigureTrader"}}" data-tooltip></button>
+            </h3>
+            {{#if trader.enabled}}
+            <div class="disposition">
+                <span class="hint">{{trader.buy}}</span>
+                <div class="meter" aria-label="{{trader.label}}" data-tooltip>
+                    <span class="marker" style="left: {{trader.pct}}%"></span>
+                </div>
+                <span class="hint">{{trader.sell}}</span>
+            </div>
+            <ol class="preferences">
+                {{#each trader.preferences}}
+                <li class="preference {{cssClass}}">
+                    <img class="icon" src="{{img}}" alt="{{localize label}}">
+                    <span>{{localize label}}</span>
+                    <span class="attitude"><i class="fa-solid {{icon}}"></i> {{localize preference}}</span>
+                </li>
+                {{/each}}
+            </ol>
+            {{else}}
+            <p class="hint">{{localize "TRADE.NotTrader"}}</p>
+            {{/if}}
+        </div>
+        {{/if}}
     </footer>
 </section>

@@ -40,4 +40,9 @@
         {{/if}}
         <p class="hint">{{localize "ARCHETYPE.SHEET.TrainingHint"}}</p>
     </fieldset>
+    <fieldset {{fieldDisabled}}>
+        <legend>{{localize "TRADE.Trader"}}</legend>
+        {{formGroup fields.tradePreset value=system.tradePreset options=tradePresets
+                    blank=(localize "TRADE.PRESETS.None")}}
+    </fieldset>
 </section>
