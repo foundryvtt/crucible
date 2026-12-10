@@ -22,6 +22,15 @@ export default class CrucibleChatMessage extends ChatMessage {
    */
   _vfxPlayback;
 
+  /**
+   * A trade stays private to its whisper recipients even once barter checks make it a roll message.
+   * @inheritDoc
+   */
+  get visible() {
+    if ( this.type === "trade" ) return this.isAuthor || this.whisper.includes(game.user.id);
+    return super.visible;
+  }
+
   /* -------------------------------------------- */
   /*  Database Operations                         */
   /* -------------------------------------------- */

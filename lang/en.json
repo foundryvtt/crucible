@@ -3095,6 +3095,8 @@
       "EditCurrency": "Edit Currency Given",
       "Join": "Join Trade",
       "Remove": "Remove from Trade",
+      "Reset": "Reset Trade",
+      "ResetConfirm": "Clear all goods and checks from this trade?",
       "Restock": "Restock Now",
       "Start": "Start Trade",
       "Unconfirm": "Withdraw Confirmation"
@@ -3140,6 +3142,7 @@
       "Completed": "Trade Completed"
     },
     "Bartering": "Bartering",
+    "CheckTitle": "Barter Check",
     "ConfirmedBy": "Confirmed by {user}",
     "CurrencyTransfer": "Currency {actor} gives to:",
     "DropItems": "Drag items here to give them to {actor}.",
@@ -3156,6 +3159,9 @@
     "Traders": "Traders",
     "ERRORS": {
       "ActiveTrade": "A trade is already in progress.",
+      "CheckBarter": "Only a trade with a merchant allows barter checks.",
+      "CheckSkill": "{skill} has already been tried in this trade.",
+      "CheckTaken": "{actor} has already made a barter check in this trade.",
       "ConfirmPermission": "You must own {actor} to confirm their side of the trade.",
       "DirectTrader": "A direct trade is between one trader and one target.",
       "Empty": "There is nothing to exchange in this trade.",

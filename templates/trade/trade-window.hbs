@@ -161,10 +161,11 @@
             </div>
             <ol class="preferences">
                 {{#each personality.skills}}
-                <li class="preference {{cssClass}}">
+                <li class="preference {{cssClass}}" {{#if rollable}}data-action="rollCheck" data-skill="{{id}}"{{/if}}>
                     <img class="icon" src="{{img}}" alt="{{label}}">
                     <span>{{label}}</span>
                     <span class="attitude"><i class="fa-solid {{icon}}"></i> {{preference}}</span>
+                    {{#if check}}<span class="hint">{{check}}</span>{{/if}}
                 </li>
                 {{/each}}
             </ol>

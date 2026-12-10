@@ -2,6 +2,7 @@
  * @import CrucibleActor from "../documents/actor.mjs";
  */
 import {CrucibleCurrencyField} from "./fields.mjs";
+import StandardCheck from "../dice/standard-check.mjs";
 
 /**
  * An item exchanged in a trade, given by one actor to another on the opposite side.
@@ -108,6 +109,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * Barter checks changed in this working copy of the trade, saved as the rolls of its message.
+   * @type {StandardCheck[]|undefined}
+   */
+  #checks;
+
+  /* -------------------------------------------- */
+
+  /**
    * Is this trade still in progress?
    * @type {boolean}
    */
@@ -130,6 +139,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   get isEmpty() {
     return !this.items.length && !this.currency.length;
+  }
+
+  /**
+   * Does this trade have no ledger lines and no barter checks yet?
+   * @type {boolean}
+   */
+  get isUntouched() {
+    return this.isEmpty && !this.checks.length;
   }
 
   /**
@@ -166,6 +183,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const ids = new Set();
     for ( const line of [...this.items, ...this.currency] ) ids.add(line.from).add(line.to);
     return ids;
+  }
+
+  /**
+   * The barter checks which traders have made in this trade.
+   * @type {StandardCheck[]}
+   */
+  get checks() {
+    return this.#checks ?? this.parent?.rolls.filter(r => r instanceof StandardCheck) ?? [];
   }
 
   /* -------------------------------------------- */
@@ -215,14 +240,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Replace the target of a trade which exchanges nothing yet.
+   * Replace the target of an untouched trade.
    * @param {string} actorId                      The world actor id
    * @returns {Promise<void>}
    */
   async replaceTarget(actorId) {
     await game.actors.get(actorId)?.generateStock();
     return this.#transact(trade => {
-      if ( !trade.isEmpty ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
+      if ( !trade.isUntouched ) throw new Error(_loc("TRADE.ERRORS.TargetExists"));
       if ( trade.target ) trade.#detachActor(trade.target);
       trade.#attachActor(actorId, "target");
     });
@@ -631,6 +656,48 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   }
 
   /* -------------------------------------------- */
+  /*  Barter Checks                               */
+  /* -------------------------------------------- */
+
+  /**
+   * The DC of a barter check: the target's passive score in the skill, adjusted by its preference for the skill.
+   * @param {string} skillId                      A social skill of the target's personality
+   * @returns {number}
+   */
+  getCheckDC(skillId) {
+    const target = game.actors.get(this.target);
+    const preference = target?.system.trade?.personality[skillId];
+    if ( !preference ) throw new Error(`Invalid barter check skill ${skillId}`);
+    return target.system.skills[skillId].passive + SYSTEM.TRADE.preferences[preference].dc;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Record a trader's barter check, at most one per trader and one per skill, against the DC this trade sets.
+   * @param {StandardCheck} check                 An evaluated skill check made by a trader
+   * @returns {Promise<void>}
+   */
+  async recordCheck(check) {
+    return this.#transact(trade => {
+      if ( !trade.isBarter ) throw new Error(_loc("TRADE.ERRORS.CheckBarter"));
+      const {actorId, type: skillId} = check.data;
+      const actor = trade.#getParticipant(actorId);
+      if ( !trade.traders.has(actorId) ) throw new Error(_loc("TRADE.ERRORS.Permission"));
+      for ( const {data} of trade.checks ) {
+        if ( data.actorId === actorId ) throw new Error(_loc("TRADE.ERRORS.CheckTaken", {actor: actor.name}));
+        if ( data.type === skillId ) {
+          throw new Error(_loc("TRADE.ERRORS.CheckSkill", {skill: _loc(SYSTEM.SKILLS[skillId].label)}));
+        }
+      }
+      const recorded = StandardCheck.fromData(check.toJSON());
+      recorded.data.dc = trade.getCheckDC(skillId);
+      trade.#checks = [...trade.checks, recorded];
+      trade.#commit({});
+    });
+  }
+
+  /* -------------------------------------------- */
   /*  Confirmation and Execution                  */
   /* -------------------------------------------- */
 
@@ -640,6 +707,19 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   async cancel() {
     return this.#transact(trade => trade.updateSource({status: "cancelled"}));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Reset the trade to untouched, clearing its ledger and barter checks while keeping its participants.
+   * @returns {Promise<void>}
+   */
+  async reset() {
+    return this.#transact(trade => {
+      trade.#checks = [];
+      trade.#commit({items: [], currency: []});
+    });
   }
 
   /* -------------------------------------------- */
@@ -815,12 +895,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {object}
    */
   #prepareMessageUpdate() {
-    return {
+    const update = {
       _id: this.parent.id,
       system: this.toObject(),
       flavor: this.#prepareFlavor(),
       whisper: this.#getWhisperRecipients()
     };
+    if ( this.#checks ) update.rolls = this.#checks.map(c => JSON.stringify(c));
+    return update;
   }
 
   /* -------------------------------------------- */
@@ -918,6 +1000,11 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
         const [from, amounts] = args;
         trade.#assertRequestAllowed(trade.#isOwner(from, user));
         return trade.setCurrencies(from, amounts);
+      }
+      case "recordCheck": {
+        const check = StandardCheck.fromData(args[0]);
+        trade.#assertRequestAllowed((check instanceof StandardCheck) && trade.#isOwner(check.data.actorId, user));
+        return trade.recordCheck(check);
       }
       case "setConfirmedState": {
         const [actorId, confirmed, {revision}={}] = args;
@@ -1047,7 +1134,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Start a new trade brokered by the Gamemasters and open its window. Only one trade is active at a time.
-   * An active trade which exchanges nothing yet takes the new target instead.
+   * An untouched active trade takes the new target instead.
    * @param {object} [options]
    * @param {CrucibleActor} [options.target]      A world actor to trade with
    * @returns {Promise<ChatMessage>}              The trade message, an existing one if a trade is in progress
@@ -1058,7 +1145,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     if ( message ) {
       const trade = message.system;
       if ( target && (target.id !== trade.target) ) {
-        if ( trade.isEmpty ) await trade.replaceTarget(target.id);
+        if ( trade.isUntouched ) await trade.replaceTarget(target.id);
         else ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
       }
     }

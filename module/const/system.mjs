@@ -237,7 +237,7 @@ export const TIME = Object.freeze({
  * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
  *   stockBreadth: {min: number, max: number}, restockCurrency: {base: number, variance: number},
  *   presets: Record<string, {label: string, rules?: Function}>,
- *   preferences: Record<string, {id: string, label: string, icon: string}>}}
+ *   preferences: Record<string, {id: string, label: string, icon: string, dc: number}>}}
  */
 export const TRADE = Object.freeze({
   rates: Object.freeze({sell: 1, buy: 0.5}),
@@ -256,10 +256,10 @@ export const TRADE = Object.freeze({
     weaponsmith: {label: "TRADE.PRESETS.Weaponsmith", rules: TRADE_STOCK.weaponsmith}
   }),
   preferences: Object.freeze(defineEnum({
-    loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart"},
-    liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up"},
-    disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down"},
-    loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack"}
+    loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart", dc: -2},
+    liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up", dc: -1},
+    disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down", dc: 2},
+    loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack", dc: 4}
   }))
 });
 

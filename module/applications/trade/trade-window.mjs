@@ -44,6 +44,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       balance: CrucibleTradeWindow.#onBalance,
       cancelTrade: CrucibleTradeWindow.#onCancelTrade,
       configureTrader: CrucibleTradeWindow.#onConfigureTrader,
+      resetTrade: CrucibleTradeWindow.#onResetTrade,
+      rollCheck: CrucibleTradeWindow.#onRollCheck,
       confirm: CrucibleTradeWindow.#onConfirm,
       editCurrency: CrucibleTradeWindow.#onEditCurrency,
       purchase: CrucibleTradeWindow.#onPurchase,
@@ -272,10 +274,17 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
     const trade = target.system.trade;
     if ( !trade ) return {skills: [], rates, disposition};
+    const trader = game.actors.get(this.selectedTrader);
+    const checks = this.trade.checks;
+    const canRoll = this.trade.isBarter && !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
     const skills = Object.keys(trade.personality).sort().map(id => {
       const known = target.isOwner || trade.revealed.has(id);
       const preference = known ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
+      const check = checks.find(c => c.data.type === id);
       return {
+        id,
+        rollable: canRoll && !check,
+        check: check && `${game.actors.get(check.data.actorId)?.name}: ${check.total} vs DC ${check.data.dc}`, // TODO placeholder until 10b
         label: SYSTEM.SKILLS[id].label,
         img: SYSTEM.SKILLS[id].icon,
         preference: preference ? _loc(preference.label) : _loc("TRADE.PERSONALITY.Unknown"),
@@ -383,8 +392,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       funds: target.isOwner ? target.system.currency : null,
       canPurchase: !!this.selectedTrader,
       removable: true,
-      configurable: (target.type === "adversary") && game.user.isGM && trade.isEmpty && !loading,
-      restockable: isMerchant && game.user.isGM && trade.isEmpty && !loading,
+      configurable: (target.type === "adversary") && game.user.isGM && trade.isUntouched && !loading,
+      restockable: isMerchant && game.user.isGM && trade.isUntouched && !loading,
       loading,
       groups
     };
@@ -397,7 +406,11 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /** @inheritDoc */
   _getHeaderControls() {
     const controls = super._getHeaderControls();
-    if ( game.user.isGM ) controls.push({icon: "fa-solid fa-ban", label: "TRADE.ACTIONS.Cancel", action: "cancelTrade"});
+    if ( !game.user.isGM ) return controls;
+    controls.push(
+      {icon: "fa-solid fa-arrow-rotate-left", label: "TRADE.ACTIONS.Reset", action: "resetTrade"},
+      {icon: "fa-solid fa-ban", label: "TRADE.ACTIONS.Cancel", action: "cancelTrade"}
+    );
     return controls;
   }
 
@@ -621,13 +634,13 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
-   * Configure the target as a merchant while no exchange is in progress.
+   * Configure the target as a merchant while the trade is untouched.
    * @this {CrucibleTradeWindow}
    * @returns {Promise<void>}
    */
   static async #onConfigureTrader() {
     const target = game.actors.get(this.trade.target);
-    if ( (target?.type !== "adversary") || !this.trade.isEmpty ) return;
+    if ( (target?.type !== "adversary") || !this.trade.isUntouched ) return;
     await target.system.configureTraderDialog();
   }
 
@@ -739,12 +752,52 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
-   * Restock the target merchant's wares and coin while no exchange is in progress.
+   * Reset the trade to untouched, keeping its participants.
+   * @this {CrucibleTradeWindow}
+   * @returns {Promise<void>}
+   */
+  static async #onResetTrade() {
+    const confirmed = await DialogV2.confirm({
+      window: {title: _loc("TRADE.ACTIONS.Reset"), icon: "fa-solid fa-arrow-rotate-left"},
+      content: `<p>${_loc("TRADE.ACTIONS.ResetConfirm")}</p>`
+    });
+    if ( confirmed ) await this.#modify("reset");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Make a barter check in a social skill as the selected trader.
+   * TODO placeholder interaction until step 10b
+   * @this {CrucibleTradeWindow}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   * @returns {Promise<void>}
+   */
+  static async #onRollCheck(event, target) {
+    const trader = game.actors.get(this.selectedTrader);
+    if ( !trader?.isOwner ) return;
+    const merchant = game.actors.get(this.trade.target);
+    const tried = new Set(this.trade.checks.map(c => c.data.type));
+    const skills = {};
+    for ( const id of Object.keys(merchant.system.trade.personality).sort() ) {
+      if ( !tried.has(id) ) skills[id] = {dc: this.trade.getCheckDC(id)};
+    }
+    const check = await trader.rollSkill(target.dataset.skill, {
+      dialog: {title: _loc("TRADE.CheckTitle"), configurable: false, skills}
+    });
+    if ( check ) await this.#modify("recordCheck", check);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Restock the target merchant's wares and coin while the trade is untouched.
    * @this {CrucibleTradeWindow}
    */
   static async #onRestock() {
     const merchant = game.actors.get(this.trade.target);
-    if ( !merchant || !this.trade.isEmpty ) return;
+    if ( !merchant || !this.trade.isUntouched ) return;
     await merchant.generateStock({restock: true});
     ui.notifications.info(_loc("TRADE.Restocked", {actor: merchant.name}));
   }
