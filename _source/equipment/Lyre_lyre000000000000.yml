@@ -4,7 +4,7 @@ img: icons/tools/instruments/harp-red.webp
 system:
   identifier: talismanPsychic1
   category: talisman1
-  craft: fletching
+  craft: jewelcraft
   quantity: 1
   weight: 2
   price: 690

@@ -671,19 +671,20 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {object} options
    * @param {{min?: number, max?: number}} [options.price]  Optional price range in currency, unbounded if omitted
    * @param {string} [options.baseUuid]                  Optional UUID of a specific base item to enchant
-   * @param {string|string[]} [options.itemTypes]         Optional item type or "type.category" filter(s)
+   * @param {string|string[]} [options.itemTypes]        Optional item type or "type.category" filter(s)
+   * @param {string|string[]} [options.craft]            Optional Trade Skill, or skills, which made the base item
    * @param {string|string[]} [options.quality]          Optional quality tier, or tiers, which the item may have
    * @param {boolean} [options.broken]                   Optionally force the item to be broken or not
    * @param {boolean} [options.enchanted]                Optionally force the item to bear affixes or not
    * @param {number} [options.maxRetries=10]             Maximum retry attempts
-   * @param {function(): number} [options.random]       A source of random numbers in [0, 1)
+   * @param {function(): number} [options.random]        A source of random numbers in [0, 1)
    * @returns {Promise<CrucibleItem>}
    */
-  static async randomize({price, baseUuid, itemTypes, quality, broken, enchanted, maxRetries=10,
+  static async randomize({price, baseUuid, itemTypes, craft, quality, broken, enchanted, maxRetries=10,
     random=Math.random}={}) {
     const sources = await CrucibleItem.#loadRandomizeSources();
-    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, quality, broken, enchanted, maxRetries,
-      random});
+    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, craft, quality, broken, enchanted,
+      maxRetries, random});
   }
 
   /* -------------------------------------------- */
@@ -736,7 +737,7 @@ export default class CrucibleItem extends foundry.documents.Item {
    */
   static async #randomize(sources, options) {
     const {equipment: allEquipment, affixes: allAffixes} = sources;
-    const {baseUuid, itemTypes, quality, broken, enchanted, maxRetries=10, random=Math.random} = options;
+    const {baseUuid, itemTypes, craft, quality, broken, enchanted, maxRetries=10, random=Math.random} = options;
     const price = {min: options.price?.min ?? 0, max: options.price?.max ?? Infinity};
     const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
 
@@ -749,10 +750,12 @@ export default class CrucibleItem extends foundry.documents.Item {
     } else {
       const AffixModel = CONFIG.ActiveEffect.dataModels.affix;
       const allowedTypes = [itemTypes ?? []].flat();
+      const allowedCrafts = [craft ?? []].flat();
       candidates = allEquipment.filter(item => {
         if ( !(item.system instanceof crucible.api.models.CruciblePhysicalItem) ) return false;
         if ( !allowedTypes.length && !affixableTypes.has(item.type) ) return false;
         if ( !AffixModel.allowsItemType(allowedTypes, item.type, item.system.category) ) return false;
+        if ( allowedCrafts.length && !allowedCrafts.includes(item.system.craft) ) return false;
         if ( item.system.price > price.max ) return false;
         return true;
       });

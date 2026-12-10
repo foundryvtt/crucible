@@ -4,7 +4,7 @@ img: icons/weapons/staves/staff-hooked-banded.webp
 system:
   identifier: talismanElectricity2
   category: talisman2
-  craft: smithing
+  craft: jewelcraft
   quantity: 1
   weight: 5
   price: 1180

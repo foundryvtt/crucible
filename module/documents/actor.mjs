@@ -3188,17 +3188,22 @@ export default class CrucibleActor extends Actor {
   /* -------------------------------------------- */
 
   /**
-   * The rules which generate a merchant's stock from a seed: its own, otherwise those of its preset.
+   * The rules which generate a merchant's stock from a seed, its own or its preset's, scaled by its stock breadth.
    * @param {number} seed                 The stock seed
    * @returns {object[]}
    */
   #getStockRules(seed) {
-    const {rules, preset} = this.system.trade.stock;
-    if ( rules.length ) return rules;
-    const presetRules = crucible.api.models.CrucibleTradeMessage.getTradePreset(preset)?.rules ?? [];
-    if ( typeof presetRules !== "function" ) return presetRules;
     const twister = new foundry.dice.MersenneTwister(seed + 1); // Independent of the item generation sequence
-    return presetRules(this, () => twister.random());
+    const random = () => twister.random();
+    const {min, max} = SYSTEM.TRADE.stockBreadth;
+    const breadth = min + ((max - min) * random()); // First draw, shared with #restock
+    const {rules, preset} = this.system.trade.stock;
+    let stockRules = rules;
+    if ( !rules.length ) {
+      stockRules = crucible.api.models.CrucibleTradeMessage.getTradePreset(preset)?.rules ?? [];
+      if ( typeof stockRules === "function" ) stockRules = stockRules(this, random);
+    }
+    return stockRules.map(rule => ({...rule, count: Math.floor((rule.count * breadth) + random())}));
   }
 
   /* -------------------------------------------- */
@@ -3250,13 +3255,14 @@ export default class CrucibleActor extends Actor {
   /* -------------------------------------------- */
 
   /**
-   * Replace a merchant's stock with a newly generated one and reset its coin to a level-based steady state.
+   * Replace a merchant's stock with a newly generated one and reset its coin, which falls as its stock broadens.
    * @returns {Promise<void>}
    */
   async #restock() {
     const seed = Math.floor(Math.random() * (2 ** 31));
     const {base, variance} = SYSTEM.TRADE.restockCurrency;
-    const factor = 1 + (variance * ((2 * Math.random()) - 1));
+    const breadth = new foundry.dice.MersenneTwister(seed + 1).random(); // The first draw of #getStockRules
+    const factor = 1 + (variance * (1 - (2 * breadth)));
     const sources = await this.#loadStock(seed);
     await this.update({system: {
       currency: Math.round(base * this.system.advancement.threatLevel * factor),
@@ -3281,9 +3287,10 @@ export default class CrucibleActor extends Actor {
     const twister = new foundry.dice.MersenneTwister(seed);
     const random = () => twister.random();
     const sources = [];
-    for ( const {count, price, itemTypes=[], quality, broken, enchanted, baseUuid} of rules ) {
-      const config = {price, itemTypes: [...itemTypes], quality: quality instanceof Set ? [...quality] : quality,
-        broken: broken ?? undefined, enchanted: enchanted ?? undefined, baseUuid: baseUuid ?? undefined, random};
+    for ( const {count, price, itemTypes=[], craft, quality, broken, enchanted, baseUuid} of rules ) {
+      const config = {price, itemTypes: [...itemTypes], craft: craft instanceof Set ? [...craft] : craft,
+        quality: quality instanceof Set ? [...quality] : quality, broken: broken ?? undefined,
+        enchanted: enchanted ?? undefined, baseUuid: baseUuid ?? undefined, random};
       const items = await Item.implementation.randomizeMany(config, count);
       for ( const item of items ) sources.push(item.toObject());
     }

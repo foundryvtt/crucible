@@ -4,7 +4,7 @@ img: icons/tools/instruments/drum-brown-red.webp
 system:
   identifier: talismanPsychic2
   category: talisman2
-  craft: fletching
+  craft: jewelcraft
   quantity: 1
   weight: 6
   price: 1120

@@ -1055,8 +1055,8 @@ pages:
         data-rule="skill.fletching"><p>@UUID[Compendium.crucible.rules.JournalEntry.crucibleCrafting.JournalEntryPage.fletching0000000]{Fletching}
         is the working of wood. It is best known for bows and their ammunition,
         but extends to every wooden implement a company carries: staves and
-        cudgels, light shields, wooden talismans, and the seasoned stock other
-        crafters require.</p></dd><dt><p>Glyphweaving</p></dt><dd
+        cudgels, light shields, the wooden parts of talismans, and the seasoned
+        stock other crafters require.</p></dd><dt><p>Glyphweaving</p></dt><dd
         data-rule="skill.glyphweaving"><p>@UUID[Compendium.crucible.rules.JournalEntry.crucibleCrafting.JournalEntryPage.glyphweaving0000]{Glyphweaving}
         inscribes a metaphysical Rune into a physical Glyph which can be
         carried, traded, and eventually bound into equipment. The same
@@ -1066,8 +1066,8 @@ pages:
         data-rule="skill.jewelcraft"><p>@UUID[Compendium.crucible.rules.JournalEntry.crucibleCrafting.JournalEntryPage.jewelcraft000000]{Jewelcraft}
         is the cutting of stones and the raising of settings to hold them. Its
         products are rings, amulets and other ornaments worn in an accessory
-        slot, along with the cut gems other trades require for their finest
-        work.</p></dd><dt><p>Smithing</p></dt><dd
+        slot, every talisman, whatever trades supplied its parts, and the cut
+        gems other trades require for their finest work.</p></dd><dt><p>Smithing</p></dt><dd
         data-rule="skill.smithing"><p>@UUID[Compendium.crucible.rules.JournalEntry.crucibleCrafting.JournalEntryPage.smithing00000000]{Smithing}
         is the working of base metals and alloys into arms and armor. A smith
         produces metal weapons of every category, metal armor and heavy shields,

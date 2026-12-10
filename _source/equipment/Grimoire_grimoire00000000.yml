@@ -3,7 +3,7 @@ type: weapon
 img: icons/sundries/books/book-symbol-spiral-silver-blue.webp
 system:
   category: talisman1
-  craft: glyphweaving
+  craft: jewelcraft
   quantity: 1
   weight: 3
   price: 750

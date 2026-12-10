@@ -226,8 +226,8 @@ pages:
       content: >-
         <p><strong>Fletching</strong> is the working of wood. It is best known
         for bows and their ammunition, but extends to every wooden implement a
-        company carries: staves and cudgels, light shields, wooden talismans,
-        and the seasoned stock other crafters require. Where a piece is mostly
+        company carries: staves and cudgels, light shields, the wooden parts
+        of talismans, and the seasoned stock other crafters require. Where a piece is mostly
         wood it is a fletcher's work, and a cracked stave comes back to the
         fletcher to be @UUID[.repair0000000000]{repaired}.</p><section
         class="gameplay"><p>Wood is not uniform, nor does it behave as if it
@@ -252,8 +252,8 @@ pages:
         and
         @UUID[Compendium.crucible.equipment.Item.greatclub0000000]{Greatclub}</p></li><li><p>@UUID[Compendium.crucible.equipment.Item.buckler000000000]{Buckler}
         and @UUID[Compendium.crucible.equipment.Item.roundShield00000]{Round
-        Shield}</p></li><li><p>@UUID[Compendium.crucible.equipment.Item.flameStaff000000]{Flame
-        Staff} and other wooden talismans</p></li><li><p>More examples as the
+        Shield}</p></li><li><p>Staff and wand blanks, which a jewelcrafter
+        assembles into talismans</p></li><li><p>More examples as the
         crafting system matures.</p></li></ul><h2
         class="divider">Improvisational Fletching</h2><p>While not required to
         use the Fletching skill, the <strong>Grainwork</strong> talent provides
@@ -296,7 +296,10 @@ pages:
         <p><strong>Jewelcraft</strong> is the cutting of stones and the raising
         of settings to hold them. Its products are rings, amulets and other
         ornaments worn in an accessory slot, along with the cut gems other
-        trades require for their finest work. Any magic in a gem was put there
+        trades require for their finest work. Every talisman is a
+        jewelcrafter's assembly, whatever it is made from: a fletcher may shape
+        the staff or a smith forge the rod, but the jewelcrafter completes
+        it. Any magic in a gem was put there
         by an enchanter. A parted setting is the jewelcrafter's to
         @UUID[.repair0000000000]{repair}.</p><section class="gameplay"><p>We
         work at a scale where a hair's breadth is a visible error. Read the
@@ -321,7 +324,10 @@ pages:
         @UUID[Compendium.crucible.equipment.Item.amulet0000000000]{Amulet}</p></li><li><p>@UUID[Compendium.crucible.equipment.Item.spellband0000000]{Spellband}
         and @UUID[Compendium.crucible.equipment.Item.focusingPearl000]{Focusing
         Pearl}</p></li><li><p>@UUID[Compendium.crucible.equipment.Item.gemOfIlluminatio]{Gem
-        of Illumination} and similar trinkets</p></li><li><p>Cut gems and
+        of Illumination} and similar
+        trinkets</p></li><li><p>@UUID[Compendium.crucible.equipment.Item.arcaneOrb0000000]{Arcane
+        Orb}, @UUID[Compendium.crucible.equipment.Item.flameStaff000000]{Flame
+        Staff}, and every other talisman</p></li><li><p>Cut gems and
         stones, as ingredients for other trades</p></li><li><p>More examples as
         the crafting system matures.</p></li></ul><h2
         class="divider">Improvisational Jewelcraft</h2><p>While not required to
@@ -447,8 +453,8 @@ pages:
         has stakes as vital as ours. As you forge the metal, so too will you
         forge a reputation as either a savior whose work is to be prized or a
         charlatan whose slag can never be trusted.</p><p>- Duregar Molt,
-        smith</p></section><p>Smithing also answers for any talisman cut from
-        metal. At the higher grades the work stops being solitary: a masterwork
+        smith</p></section><p>A smith also forges the metal parts of talismans,
+        though a jewelcrafter assembles them. At the higher grades the work stops being solitary: a masterwork
         blade wants a tailor's treated leather at the grip and a jewelcrafter's
         cut stone in the pommel. Metal that breaks is a smith's to
         @UUID[.repair0000000000]{mend}.</p><p>Smithing checks are scaled by
@@ -1032,7 +1038,7 @@ pages:
                         <p>Wood, lumber, refined metal, treated leather, woven cloth, ornamental inputs</p>
                     </td>
                     <td>
-                        <p>Bows and crossbows, arrows and bolts, quarterstaves, cudgels and mauls, light shields, wooden talismans, seasoned wood for other trades.</p>
+                        <p>Bows and crossbows, arrows and bolts, quarterstaves, cudgels and mauls, light shields, wooden talisman parts, seasoned wood for other trades.</p>
                     </td>
                 </tr>
                 <tr>
@@ -1051,10 +1057,10 @@ pages:
                         <p>@UUID[.jewelcraft000000]</p>
                     </td>
                     <td>
-                        <p>Uncut gemstones, refined metal, treated leather, woven cloth</p>
+                        <p>Uncut gemstones, refined metal, seasoned wood, treated leather, woven cloth</p>
                     </td>
                     <td>
-                        <p>Rings, amulets, pendants and ornaments, certain talismans, and ornamental inputs for other trades.</p>
+                        <p>Rings, amulets, pendants and ornaments, every talisman, and ornamental inputs for other trades.</p>
                     </td>
                 </tr>
                 <tr>
@@ -1065,7 +1071,7 @@ pages:
                         <p>Unrefined metal, refined ingots, seasoned wood, treated leather, woven cloth, ornamental inputs</p>
                     </td>
                     <td>
-                        <p>Metal weapons of every category, metal armor, heavy shields, metal talismans, ingots</p>
+                        <p>Metal weapons of every category, metal armor, heavy shields, metal talisman parts, ingots</p>
                     </td>
                 </tr>
                 <tr>
