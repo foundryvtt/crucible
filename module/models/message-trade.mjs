@@ -180,6 +180,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {Promise<void>}
    */
   async addActors(actorIds, side) {
+    if ( side === "target" ) {
+      for ( const actorId of actorIds ) await game.actors.get(actorId)?.generateStock();
+    }
     return this.#transact(trade => {
       for ( const actorId of actorIds ) {
         const priorSide = trade.getSide(actorId);
@@ -356,12 +359,25 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * Resolve an item an actor gives in the trade: an item it owns, or one of the wares it offers as a merchant.
+   * @param {string} actorId                      The id of the giving actor
+   * @param {string} itemId                       The item id
+   * @returns {CrucibleItem|undefined}
+   */
+  getItem(actorId, itemId) {
+    const actor = game.actors.get(actorId);
+    return actor?.items.get(itemId) ?? actor?.tradeWares.get(itemId);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Price an item line at the merchant's rate in a barter trade, or at list price in a direct trade.
    * @param {TradeItemLine} line      The item line
    * @returns {number}                The value in base currency units
    */
   getItemValue(line) {
-    const item = game.actors.get(line.from)?.items.get(line.item);
+    const item = this.getItem(line.from, line.item);
     if ( !item ) return 0;
     let rate = 1;
     if ( this.isBarter ) rate = line.from === this.target ? this.rates.sell : this.rates.buy;
@@ -579,7 +595,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   #validateItem(from, itemId, lines) {
     const actor = this.#getParticipant(from);
-    const item = actor.items.get(itemId);
+    const item = this.getItem(from, itemId);
     if ( !item?.isTradeable ) {
       throw new Error(_loc("TRADE.ERRORS.ItemUnavailable", {item: item?.name ?? itemId, actor: actor.name}));
     }
@@ -664,17 +680,20 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {DatabaseWriteOperation[]}
    */
   #prepareOperations() {
-    const changes = new Map(this.participants.map(id => [id, {currency: 0, quantities: new Map(), create: []}]));
+    const changes = new Map(this.participants.map(id => [id, {currency: 0, quantities: new Map(), create: [],
+      purchased: new Set()}]));
     const adjustQuantity = (actorId, item, delta) => {
       const {quantities} = changes.get(actorId);
       quantities.set(item.id, (quantities.get(item.id) ?? item.system.quantity) + delta);
     };
 
-    // Item lines
+    // Item lines, where an entry of generated stock is purchased rather than reduced
     for ( const line of this.items ) {
-      const item = game.actors.get(line.from).items.get(line.item);
+      const giver = game.actors.get(line.from);
+      const item = this.getItem(line.from, line.item);
       const recipient = game.actors.get(line.to);
-      adjustQuantity(line.from, item, -line.quantity);
+      if ( giver.items.has(item.id) ) adjustQuantity(line.from, item, -line.quantity);
+      else changes.get(line.from).purchased.add(item.id);
       const stack = item.isStackable() && recipient.itemTypes[item.type].find(o => item.isStackable({target: o}));
       if ( stack ) adjustQuantity(line.to, stack, line.quantity);
       else {
@@ -693,9 +712,12 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     // Batch operations
     const actorUpdates = [];
     const operations = [];
-    for ( const [actorId, {currency, quantities, create}] of changes ) {
+    for ( const [actorId, {currency, quantities, create, purchased}] of changes ) {
       const actor = game.actors.get(actorId);
-      if ( currency ) actorUpdates.push({_id: actorId, "system.currency": actor.system.currency + currency});
+      const update = {_id: actorId};
+      if ( currency ) update["system.currency"] = actor.system.currency + currency;
+      if ( purchased.size ) update["system.trade.stock.purchased"] = [...actor.system.trade.stock.purchased, ...purchased];
+      if ( Object.keys(update).length > 1 ) actorUpdates.push(update);
       const updateItems = [];
       const deleteItems = [];
       for ( const [itemId, quantity] of quantities ) {
@@ -718,8 +740,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const recipients = [];
     for ( const actorId of this.participants ) {
       const items = this.items.filter(l => l.to === actorId).map(l => {
-        const item = game.actors.get(l.from).items.get(l.item);
-        return {name: item.name, quantity: l.quantity};
+        return {name: this.getItem(l.from, l.item).name, quantity: l.quantity};
       });
       const currency = this.currency.reduce((total, l) => total + (l.to === actorId ? l.amount : 0), 0);
       if ( items.length || currency ) recipients.push({name: game.actors.get(actorId).name, items, currency});
@@ -791,6 +812,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     return CrucibleTradeMessage.#SEMAPHORE.add(async () => {
       const trade = this.parent.system.clone();
       if ( !trade.isActive ) throw new Error(_loc("TRADE.ERRORS.Inactive"));
+      await game.actors.get(trade.target)?.generateStock(); // Resolve lines which give generated stock
       change(trade);
       if ( trade.isConfirmed ) await trade.#execute();
       else await trade.#save();
@@ -1001,6 +1023,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     if ( message ) ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
     else {
       const targetId = target?.id ?? null;
+      await game.actors.get(targetId)?.generateStock();
       const disposition = this.#isMerchant(targetId) ? this.#getDisposition(targetId) : null;
       const trade = new this({target: targetId, disposition});
       message = await ChatMessage.implementation.create({

@@ -116,6 +116,9 @@
         {{#if wares}}
         {{> header wares}}
         <div class="wares-list flexcol">
+            {{#if wares.loading}}
+            <div class="wares-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+            {{/if}}
             {{#each wares.groups as |group|}}
             <details class="wares-group" data-type="{{group.type}}" {{#if group.expanded}}open{{/if}}>
                 <summary><h2 class="divider">{{group.label}} <i class="fa-solid fa-chevron-down"></i></h2></summary>
@@ -136,7 +139,7 @@
                 {{/each}}
             </details>
             {{else}}
-            <p class="hint">{{localize "TRADE.NoItems"}}</p>
+            {{#unless wares.loading}}<p class="hint">{{localize "TRADE.NoItems"}}</p>{{/unless}}
             {{/each}}
         </div>
 

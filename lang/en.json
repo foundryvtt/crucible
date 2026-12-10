@@ -3090,6 +3090,7 @@
       "EditCurrency": "Edit Currency Given",
       "Join": "Join Trade",
       "Remove": "Remove from Trade",
+      "Restock": "Restock Now",
       "Start": "Start Trade",
       "Unconfirm": "Withdraw Confirmation"
     },
@@ -3140,6 +3141,7 @@
     "NoItems": "Nothing to trade.",
     "NotTrader": "Not a trader.",
     "Receives": "{actor} Receives",
+    "Restocked": "{actor} has restocked their wares and coin.",
     "Target": "Target",
     "Title": "Trade",
     "Trader": "Trader",

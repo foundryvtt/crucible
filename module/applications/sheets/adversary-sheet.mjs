@@ -17,6 +17,7 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
       editTaxonomy: AdversarySheet.#onEditTaxonomy,
       levelDecrease: AdversarySheet.#onLevelDecrease,
       levelIncrease: AdversarySheet.#onLevelIncrease,
+      restockTrader: AdversarySheet.#onRestockTrader,
       splitCurrency: AdversarySheet.#onSplitCurrency,
       toggleImportant: AdversarySheet.#onToggleImportant
     }
@@ -204,6 +205,19 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
     } catch(err) {
       ui.notifications.error(err.message);
     }
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Restock this Adversary's generated merchant stock and coin now, regardless of when its stock expires.
+   * @this {AdversarySheet}
+   * @param {PointerEvent} event
+   * @returns {Promise<void>}
+   */
+  static async #onRestockTrader(event) {
+    await this.actor.generateStock({restock: true});
+    ui.notifications.info(_loc("TRADE.Restocked", {actor: this.actor.name}));
   }
 
   /* -------------------------------------------- */

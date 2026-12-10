@@ -674,25 +674,69 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {string|string[]} [options.itemTypes]         Optional item type or "type.category" filter(s)
    * @param {string} [options.quality]                   Optional forced quality tier
    * @param {number} [options.maxRetries=10]             Maximum retry attempts
+   * @param {function(): number} [options.random]       A source of random numbers in [0, 1)
    * @returns {Promise<CrucibleItem>}
    */
-  static async randomize({price, baseUuid, itemTypes, quality, maxRetries=10}={}) {
+  static async randomize({price, baseUuid, itemTypes, quality, maxRetries=10, random=Math.random}={}) {
+    const sources = await CrucibleItem.#loadRandomizeSources();
+    return CrucibleItem.#randomize(sources, {price, baseUuid, itemTypes, quality, maxRetries, random});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate several randomized loot items from the same options, loading the equipment and affix packs only once.
+   * Items which cannot be generated within the constraints are omitted.
+   * @param {object} config                             Options as for {@link CrucibleItem.randomize}
+   * @param {number} quantity                           The number of items to generate
+   * @returns {Promise<CrucibleItem[]>}
+   */
+  static async randomizeMany(config, quantity) {
+    const sources = await CrucibleItem.#loadRandomizeSources();
+    const items = [];
+    for ( let i = 0; i < quantity; i++ ) {
+      try {
+        items.push(await CrucibleItem.#randomize(sources, config));
+      } catch(err) {
+        console.warn(`Crucible | ${err.message}`);
+      }
+    }
+    return items;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Load every equipment item and affix from the configured packs, ordered by id so that seeded generation repeats.
+   * @returns {Promise<{equipment: CrucibleItem[], affixes: ActiveEffect[]}>}
+   */
+  static async #loadRandomizeSources() {
+    const load = async packIds => {
+      const documents = [];
+      for ( const packId of packIds ) {
+        const pack = game.packs.get(packId);
+        if ( pack ) documents.push(...await pack.getDocuments());
+      }
+      return documents.sort((a, b) => a.id.localeCompare(b.id));
+    };
+    return {equipment: await load(crucible.CONFIG.packs.equipment), affixes: await load(crucible.CONFIG.packs.affix)};
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate a randomized loot item from loaded equipment and affixes.
+   * @param {{equipment: CrucibleItem[], affixes: ActiveEffect[]}} sources   Loaded equipment and affixes
+   * @param {object} options                            Options as for {@link CrucibleItem.randomize}
+   * @returns {Promise<CrucibleItem>}
+   */
+  static async #randomize(sources, options) {
+    const {equipment: allEquipment, affixes: allAffixes} = sources;
+    const {price, baseUuid, itemTypes, quality, maxRetries=10, random=Math.random} = options;
     if ( !Number.isNumeric(price?.min) || !Number.isNumeric(price?.max) ) {
       throw new Error("A price range {min, max} is required.");
     }
     const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
-
-    // Load all equipment items and all affixes from configured packs
-    const allEquipment = [];
-    for ( const packId of crucible.CONFIG.packs.equipment ) {
-      const pack = game.packs.get(packId);
-      if ( pack ) allEquipment.push(...await pack.getDocuments());
-    }
-    const allAffixes = [];
-    for ( const packId of crucible.CONFIG.packs.affix ) {
-      const pack = game.packs.get(packId);
-      if ( pack ) allAffixes.push(...await pack.getDocuments());
-    }
 
     // Filter base item candidates
     let candidates;
@@ -716,7 +760,7 @@ export default class CrucibleItem extends foundry.documents.Item {
     // Attempt randomization with retries
     for ( let attempt = 0; attempt < maxRetries; attempt++ ) {
       try {
-        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality});
+        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality, random});
         if ( result ) return result;
       } catch(err) {
         if ( attempt === (maxRetries - 1) ) throw err;
@@ -734,12 +778,13 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {object} context                            Shared context
    * @param {{min: number; max: number}} context.price  Required price range in currency
    * @param {string} [context.quality]                  Optional forced quality tier
+   * @param {function(): number} context.random         A source of random numbers in [0, 1)
    * @returns {CrucibleItem|null}
    */
-  static #randomizeAttempt(candidates, allAffixes, {price, quality: forcedQuality}) {
+  static #randomizeAttempt(candidates, allAffixes, {price, quality: forcedQuality, random}) {
 
     // Step 1: Select a random base item
-    const baseItem = candidates[Math.floor(Math.random() * candidates.length)];
+    const baseItem = candidates[Math.floor(random() * candidates.length)];
     const basePrice = baseItem.system._source.price;
 
     // Step 2: Determine which rarity values produce a price within range
@@ -749,7 +794,7 @@ export default class CrucibleItem extends foundry.documents.Item {
       if ( (p >= price.min) && (p <= price.max) ) validRarities.push(r);
     }
     if ( !validRarities.length ) return null;
-    const targetRarity = validRarities[Math.floor(Math.random() * validRarities.length)];
+    const targetRarity = validRarities[Math.floor(random() * validRarities.length)];
 
     // Step 3: Find a quality + broken + affixTiers combination that achieves target rarity
     const QT = crucible.CONST.ITEM.QUALITY_TIERS;
@@ -768,7 +813,7 @@ export default class CrucibleItem extends foundry.documents.Item {
       }
     }
     if ( !viable.length ) return null;
-    const chosen = viable[Math.floor(Math.random() * viable.length)];
+    const chosen = viable[Math.floor(random() * viable.length)];
 
     // Step 4: Select random affixes to fill the needed tier budget
     const eligibleAffixes = allAffixes.filter(a => {
@@ -786,7 +831,7 @@ export default class CrucibleItem extends foundry.documents.Item {
       // Randomly split budget between prefix and suffix within capacity
       const maxPrefix = Math.min(chosen.affixTiers, half);
       const minPrefix = Math.max(0, chosen.affixTiers - half);
-      const prefixBudget = minPrefix + Math.floor(Math.random() * (maxPrefix - minPrefix + 1));
+      const prefixBudget = minPrefix + Math.floor(random() * (maxPrefix - minPrefix + 1));
       const suffixBudget = chosen.affixTiers - prefixBudget;
 
       // Draw affixes for each budget
@@ -794,7 +839,7 @@ export default class CrucibleItem extends foundry.documents.Item {
         const drawn = [];
         const used = new Set();
         let remaining = budget;
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const shuffled = [...pool].sort(() => random() - 0.5);
         for ( const affix of shuffled ) {
           if ( remaining <= 0 ) break;
           if ( used.has(affix.system.identifier) ) continue;

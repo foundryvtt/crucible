@@ -129,6 +129,10 @@
                 {{localize "TRADE.Trader"}}{{#if trader.preset}}: {{trader.preset}}{{/if}}
                 <button type="button" class="icon fa-solid fa-gear" data-action="configureTrader"
                         aria-label="{{localize "TRADE.ACTIONS.ConfigureTrader"}}" data-tooltip></button>
+                {{#if trader.enabled}}
+                <button type="button" class="icon fa-solid fa-rotate" data-action="restockTrader"
+                        aria-label="{{localize "TRADE.ACTIONS.Restock"}}" data-tooltip></button>
+                {{/if}}
             </h3>
             {{#if trader.enabled}}
             <div class="disposition">

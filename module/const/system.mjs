@@ -234,12 +234,14 @@ export const TIME = Object.freeze({
  * Configuration of trading with merchants. A merchant's rates move one percentage point per point of disposition,
  * selling cheaper and buying dearer as its opinion of the party improves.
  * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
- *   presets: Record<string, {label: string}>, preferences: Record<string, {id: string, label: string, icon: string}>}}
+ *   restockCurrency: {base: number, variance: number}, presets: Record<string, {label: string}>,
+ *   preferences: Record<string, {id: string, label: string, icon: string}>}}
  */
 export const TRADE = Object.freeze({
   rates: Object.freeze({sell: 1, buy: 0.5}),
   disposition: Object.freeze({min: -20, max: 20}),
   restockSeconds: 60 * 60 * 24 * 7,
+  restockCurrency: Object.freeze({base: 2500, variance: 0.25}), // Per level, varying by up to 25% either way
   presets: Object.freeze({ // TODO placeholders with labels only, given stock rules in step 8
     alchemist: {label: "TRADE.PRESETS.Alchemist"},
     armorer: {label: "TRADE.PRESETS.Armorer"},

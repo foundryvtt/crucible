@@ -84,6 +84,12 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   #collapsedWares = new Set();
 
   /**
+   * The seed of the target's stock once this window has generated it, showing a spinner over the wares until then.
+   * @type {number|null|undefined}
+   */
+  #stockSeed;
+
+  /**
    * Whether the trade was a barter trade when last rendered, to resize the window when its mode changes.
    * @type {boolean}
    */
@@ -198,8 +204,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {object}
    */
   #prepareLine(line, showGiver) {
-    const giver = game.actors.get(line.from);
-    const item = giver?.items.get(line.item);
+    const item = this.trade.getItem(line.from, line.item);
     const stack = item?.system.quantity ?? 1;
     const editable = this.trade.canModifyLine(line);
     return {
@@ -210,7 +215,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       editable,
       quantityField: editable && (stack > 1) ? new foundry.data.fields.NumberField({integer: true, min: 0, max: stack})
         : null,
-      giver: showGiver ? giver?.name : null,
+      giver: showGiver ? game.actors.get(line.from)?.name : null,
       value: this.trade.getItemValue(line)
     };
   }
@@ -333,10 +338,18 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       if ( line.from === target.id ) offered.set(line.item, (offered.get(line.item) ?? 0) + line.quantity);
     }
 
-    // Group tradeable items by type, then by category
+    // A merchant's generated stock, re-rendering once generated
+    const isMerchant = !!target.system.trade?.enabled;
+    const seed = target.system.trade?.stock.seed;
+    const loading = isMerchant && (seed !== this.#stockSeed);
+    if ( loading ) target.generateStock().then(() => {
+      this.#stockSeed = seed;
+      this.render();
+    });
+
+    // Group wares by type, then by category
     const types = new Map();
-    for ( const item of target.items ) {
-      if ( !item.isTradeable ) continue;
+    for ( const item of target.tradeWares ) {
       const available = item.system.quantity - (offered.get(item.id) ?? 0);
       const type = types.get(item.type)
         ?? {type: item.type, label: _loc(`TYPES.Item.${item.type}Plural`), categories: new Map()};
@@ -373,6 +386,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       funds: target.isOwner ? target.system.currency : null,
       canPurchase: !!this.selectedTrader,
       removable: true,
+      loading,
       groups
     };
   }
@@ -495,11 +509,11 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @param {object} [options]
    * @param {HTMLElement} [options.element]     The element the item was dropped onto
    * @param {number} [options.quantity]         A quantity to offer, otherwise the whole remaining stack
+   * @param {CrucibleActor} [options.giver]       The giving actor, if not the item's parent as for generated stock
    * @returns {Promise<void>}
    */
-  async #offerItem(item, {element, quantity}={}) {
+  async #offerItem(item, {element, quantity, giver=item?.parent}={}) {
     const trade = this.trade;
-    const giver = item?.parent;
     if ( !giver || (game.actors.get(giver.id) !== giver) || !trade.getSide(giver.id) ) {
       ui.notifications.warn(_loc("TRADE.ERRORS.ItemUnavailable", {item: item?.name, actor: giver?.name}));
       return;
@@ -661,8 +675,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   static async #onPurchase(event, target) {
-    const item = game.actors.get(this.trade.target)?.items.get(target.dataset.itemId);
-    await this.#offerItem(item, {quantity: 1});
+    const item = this.trade.getItem(this.trade.target, target.dataset.itemId);
+    await this.#offerItem(item, {quantity: 1, giver: game.actors.get(this.trade.target)});
   }
 
   /* -------------------------------------------- */

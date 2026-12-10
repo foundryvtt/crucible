@@ -81,7 +81,7 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
         seed: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
         untilTime: new fields.NumberField({required: true, nullable: true, initial: null}),
         hash: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
-        purchased: new fields.SetField(new fields.NumberField({...requiredInteger, min: 0}))
+        purchased: new fields.SetField(new fields.StringField({blank: false}))
       })
     });
 
