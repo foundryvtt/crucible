@@ -805,7 +805,12 @@ export default class CrucibleItem extends foundry.documents.Item {
     delete itemData._id;
 
     // If the base item cannot be randomized, it can be returned directly.
-    if ( !CrucibleItem.#canRandomize(baseItem) ) return new this(itemData);
+    if ( !CrucibleItem.#canRandomize(baseItem) ) {
+      if ( itemData.system.category === "scroll" ) {
+        foundry.utils.mergeObject(itemData, CrucibleItem.#randomizeScroll(baseItem, random));
+      }
+      return new this(itemData);
+    }
 
     // Step 2: Find every quality + broken + affixTiers combination permitted by the constraints, by resulting rarity
     const QT = crucible.CONST.ITEM.QUALITY_TIERS;
@@ -894,6 +899,30 @@ export default class CrucibleItem extends foundry.documents.Item {
     })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id, {broken: chosen.broken});
     if ( composed ) itemData.name = composed;
     return new this(itemData);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Inscribe a drawn spell scroll with distinct random spellcraft components, as many as its quality allows.
+   * Each inscribable component is equally likely.
+   * @param {CrucibleItem} scroll                       The drawn spell scroll
+   * @param {function(): number} random                 A source of random numbers in [0, 1)
+   * @returns {object}                                  Item data which inscribes the scroll
+   */
+  static #randomizeScroll(scroll, random) {
+    const model = scroll.system.constructor;
+    const pool = [];
+    for ( const [key, field] of Object.entries(model.schema.fields.scroll.fields) ) {
+      for ( const id of Object.keys(field.element.choices) ) pool.push([key, id]);
+    }
+    const components = {runes: [], gestures: [], inflections: []};
+    const budget = model.getScrollBudget(scroll.system.quality);
+    for ( let i = 0; (i < budget) && pool.length; i++ ) {
+      const [key, id] = pool.splice(Math.floor(random() * pool.length), 1)[0];
+      components[key].push(id);
+    }
+    return model.getInscription(components);
   }
 
   /* -------------------------------------------- */

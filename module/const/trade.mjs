@@ -7,7 +7,7 @@
 const PHYSICAL_TYPES = ["accessory", "armor", "consumable", "loot", "tool", "weapon"];
 
 /**
- * Stock rules for an arcanist: talismans, which are costly enough that fewer are kept on hand.
+ * Stock rules for an arcanist: talismans, which are costly enough that fewer are kept on hand, and a few scrolls.
  * @param {CrucibleActor} actor             The merchant
  * @returns {object[]}
  */
@@ -17,7 +17,8 @@ export function arcanist(actor) {
   return [
     {...wares, count: 6, quality: getBaselineQuality(level), broken: false, enchanted: false},
     {...wares, count: 4, price: {min: 300 * level, max: 1200 * level}},
-    {...wares, count: 2, price: {min: 1200 * level, max: 4000 * level}}
+    {...wares, count: 2, price: {min: 1200 * level, max: 4000 * level}},
+    {itemTypes: ["consumable.scroll"], count: 2, price: {max: 1500 * level}}
   ];
 }
 

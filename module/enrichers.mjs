@@ -1293,8 +1293,9 @@ async function composeScrollItem(anchor) {
   const total = scroll.runes.length + scroll.gestures.length + scroll.inflections.length;
   let quality;
   let baseUuid;
-  for ( const [q, tier] of Object.entries(SYSTEM.ITEM.QUALITY_TIERS) ) {
-    if ( (tier.bonus === total) && SYSTEM.CONSUMABLE.SCROLLS[q] ) {
+  const model = crucible.api.models.CrucibleConsumableItem;
+  for ( const q of Object.keys(SYSTEM.ITEM.QUALITY_TIERS) ) {
+    if ( (model.getScrollBudget(q) === total) && SYSTEM.CONSUMABLE.SCROLLS[q] ) {
       quality = q;
       baseUuid = SYSTEM.CONSUMABLE.SCROLLS[q];
       break;
@@ -1303,10 +1304,8 @@ async function composeScrollItem(anchor) {
   if ( !baseUuid ) return null;
   const baseItem = await fromUuid(baseUuid);
   if ( !baseItem ) return null;
-  const itemData = baseItem.toObject();
-  itemData.system.scroll = scroll;
+  const itemData = foundry.utils.mergeObject(baseItem.toObject(), model.getInscription(scroll, {name}));
   itemData.system.quality = quality;
-  itemData.name = name || crucible.api.models.CrucibleConsumableItem.getScrollName(scroll) || baseItem.name;
   itemData._stats ??= {};
   itemData._stats.compendiumSource = baseUuid;
   delete itemData._id;

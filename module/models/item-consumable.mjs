@@ -53,7 +53,7 @@ export default class CrucibleConsumableItem extends CruciblePhysicalItem {
   static validateJoint(data) {
     super.validateJoint(data);
     if ( data.category !== "scroll" ) return;
-    const budget = SYSTEM.ITEM.QUALITY_TIERS[data.quality]?.bonus ?? 0;
+    const budget = this.getScrollBudget(data.quality);
     let components = 0;
     for ( const c in this.schema.fields.scroll.fields ) {
       components += (data.scroll?.[c]?.length || 0);
@@ -92,8 +92,8 @@ export default class CrucibleConsumableItem extends CruciblePhysicalItem {
       + " only be used for consumables of the `scroll` category.");
     const result = await CrucibleScrollConfigDialog.input({item: this.parent});
     if ( !result ) return null;
-    result.name ||= this.parent.name;
-    const update = foundry.utils.expandObject(result);
+    const {name, system} = foundry.utils.expandObject(result);
+    const update = CrucibleConsumableItem.getInscription(system.scroll, {name});
     try {
       if ( save ) await this.parent.update(update);
       else this.parent.updateSource(update);
@@ -142,6 +142,31 @@ export default class CrucibleConsumableItem extends CruciblePhysicalItem {
       tags.uses = _loc(usesLabel, {value, max});
     }
     return tags;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the change which inscribes a spell scroll with spellcraft components, naming it after them by default.
+   * @param {{runes: string[], gestures: string[], inflections: string[]}} scroll  The spellcraft components
+   * @param {object} [options]
+   * @param {string} [options.name]              An explicit name for the inscribed scroll
+   * @returns {object}                           Item data which inscribes the scroll, keeping its name if unnamed
+   */
+  static getInscription(scroll, {name}={}) {
+    name ||= CrucibleConsumableItem.getScrollName(scroll);
+    return name ? {name, system: {scroll}} : {system: {scroll}};
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * The number of spellcraft components a spell scroll of a quality tier can hold.
+   * @param {string} quality                      A quality tier id
+   * @returns {number}
+   */
+  static getScrollBudget(quality) {
+    return SYSTEM.ITEM.QUALITY_TIERS[quality]?.bonus ?? 0;
   }
 
   /* -------------------------------------------- */
@@ -211,7 +236,7 @@ class CrucibleScrollConfigDialog extends DialogV2 {
     // Budget hint
     const hint = document.createElement("p");
     hint.className = "hint";
-    const budget = item.system.config.quality.bonus;
+    const budget = CrucibleConsumableItem.getScrollBudget(item.system.quality);
     hint.textContent = _loc("CONSUMABLE.SCROLL.ComponentBudget", {budget});
     div.append(hint);
 
