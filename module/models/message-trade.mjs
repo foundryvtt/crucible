@@ -50,6 +50,15 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   });
 
   /**
+   * The modes of a trade: a direct trade at list price, or a barter trade with a merchant at its rates.
+   * @type {Readonly<Record<string, string>>}
+   */
+  static MODES = Object.freeze({
+    direct: "TRADE.MODES.Direct",
+    barter: "TRADE.MODES.Barter"
+  });
+
+  /**
    * The Handlebars template which renders the trade card content.
    * @type {string}
    */
@@ -80,7 +89,8 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       revision: new fields.NumberField({required: true, nullable: false, integer: true, min: 0, initial: 0}),
       traders: new fields.SetField(actorField()),
       target: new fields.ForeignDocumentField(BaseActor, {idOnly: true}),
-      disposition: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
+      mode: new fields.StringField({required: true, choices: this.MODES, initial: "direct"}),
+      disposition: new fields.NumberField({required: true, integer: true, nullable: false, initial: 0}),
       items: new fields.ArrayField(new fields.SchemaField({
         _id: idField({initial: () => foundry.utils.randomID()}),
         from: actorField(),
@@ -154,17 +164,25 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @type {boolean}
    */
   get isBarter() {
-    return this.disposition !== null;
+    return this.mode === "barter";
   }
 
   /**
-   * The rates at which the target sells and buys items in a barter trade, set by its disposition, or null.
+   * The target's disposition: its disposition when the trade started, moved by the swing of barter checks.
+   * @type {number}
+   */
+  get currentDisposition() {
+    const {min, max} = SYSTEM.TRADE.disposition;
+    return Math.clamp(this.disposition + this.swing, min, max);
+  }
+
+  /**
+   * The rates at which the target sells and buys items in a barter trade, set by its current disposition, or null.
    * @type {{sell: number, buy: number}|null}
    */
   get rates() {
     if ( !this.isBarter ) return null;
-    const {sell, buy} = SYSTEM.TRADE.rates;
-    return {sell: sell - (this.disposition / 100), buy: buy + (this.disposition / 100)};
+    return CrucibleTradeMessage.#getRates(this.currentDisposition);
   }
 
   /**
@@ -193,13 +211,37 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     return this.#checks ?? this.parent?.rolls.filter(r => r instanceof StandardCheck) ?? [];
   }
 
+  /**
+   * The share of the swing which executing a barter trade makes permanent: its value against the target's purse.
+   * Items are valued at the starting rates, so that checks which move the rates leave this share unchanged.
+   * @type {number}
+   */
+  get retention() {
+    const target = game.actors.get(this.target);
+    if ( !this.isBarter || !target ) return 0;
+    const rates = CrucibleTradeMessage.#getRates(this.disposition);
+    const value = this.items.reduce((total, line) => total + this.getItemValue(line, {rates}), 0);
+    const level = Math.max(target.system.advancement?.threatLevel ?? 0, 1);
+    const purse = Math.max(target.system.currency, SYSTEM.TRADE.purseFloor * level);
+    return Math.min(value / purse, 1);
+  }
+
+  /**
+   * The total change in disposition from every barter check, or zero in a direct trade.
+   * @type {number}
+   */
+  get swing() {
+    if ( !this.isBarter ) return 0;
+    return this.checks.reduce((total, check) => total + this.getCheckSwing(check), 0);
+  }
+
   /* -------------------------------------------- */
   /*  Participants                                */
   /* -------------------------------------------- */
 
   /**
    * Add actors to one side of the trade. An existing target must be removed before another can replace it.
-   * A target willing to trade makes it a barter trade at the target's disposition, any other target a direct trade.
+   * A target willing to trade makes it a barter trade, any other target a direct trade.
    * @param {string[]} actorIds                   The world actor ids
    * @param {"trader"|"target"} side              The side to join
    * @returns {Promise<void>}
@@ -256,17 +298,16 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Convert between a direct trade and a barter trade, which re-prices the ledger.
-   * @param {boolean} isBarter                    Should the trade become a barter trade?
+   * Change the mode of the trade, which re-prices the ledger.
+   * @param {string} mode                         A mode in {@link CrucibleTradeMessage.MODES}
    * @returns {Promise<void>}
    */
-  async setBarter(isBarter) {
+  async setMode(mode) {
     return this.#transact(trade => {
-      if ( isBarter === trade.isBarter ) return;
-      if ( !isBarter && (trade.traders.size > 1) ) throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
-      const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(trade.target) : null;
-      trade.#commit({disposition});
-      if ( isBarter ) trade.updateSource({currency: trade.#prepareSettlement()});
+      if ( mode === trade.mode ) return;
+      if ( (mode === "direct") && (trade.traders.size > 1) ) throw new Error(_loc("TRADE.ERRORS.DirectTrader"));
+      trade.#commit({mode});
+      if ( trade.isBarter ) trade.updateSource({currency: trade.#prepareSettlement()});
     });
   }
 
@@ -279,6 +320,18 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   static #getDisposition(actorId) {
     return game.actors.get(actorId)?.system.trade?.disposition ?? 0;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * The rates at which a merchant sells and buys items at a disposition.
+   * @param {number} disposition                  The merchant's disposition
+   * @returns {{sell: number, buy: number}}
+   */
+  static #getRates(disposition) {
+    const {sell, buy} = SYSTEM.TRADE.rates;
+    return {sell: sell - (disposition / 100), buy: buy + (disposition / 100)};
   }
 
   /* -------------------------------------------- */
@@ -309,8 +362,8 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     if ( priorSide ) this.#detachActor(actorId);
     if ( side === "target" ) {
       const isBarter = CrucibleTradeMessage.#isMerchant(actorId) || (this.traders.size > 1);
-      const disposition = isBarter ? CrucibleTradeMessage.#getDisposition(actorId) : null;
-      this.#commit({target: actorId, disposition});
+      const disposition = CrucibleTradeMessage.#getDisposition(actorId);
+      this.#commit({target: actorId, mode: isBarter ? "barter" : "direct", disposition});
     }
     else this.#commit({traders: [...this._source.traders, actorId]});
   }
@@ -424,13 +477,15 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /**
    * Price an item line at the merchant's rate in a barter trade, or at list price in a direct trade.
    * @param {TradeItemLine} line      The item line
+   * @param {object} [options]
+   * @param {{sell: number, buy: number}|null} [options.rates]  Rates other than the trade's current rates
    * @returns {number}                The value in base currency units
    */
-  getItemValue(line) {
+  getItemValue(line, {rates=this.rates}={}) {
     const item = this.getItem(line.from, line.item);
     if ( !item ) return 0;
     let rate = 1;
-    if ( this.isBarter ) rate = line.from === this.target ? this.rates.sell : this.rates.buy;
+    if ( rates ) rate = line.from === this.target ? rates.sell : rates.buy;
     return Math.round(item.system.price * line.quantity * rate);
   }
 
@@ -674,6 +729,21 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * The change in disposition from one barter check, set by the target's preference for its skill.
+   * @param {StandardCheck} check                 A recorded barter check
+   * @returns {number}
+   */
+  getCheckSwing(check) {
+    const target = game.actors.get(this.target);
+    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
+    if ( !preference ) return 0;
+    if ( check.isSuccess ) return preference.success + (check.isCriticalSuccess ? 1 : 0);
+    return preference.failure - (check.isCriticalFailure ? 1 : 0);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Record a trader's barter check, at most one per trader and one per skill, against the DC this trade sets.
    * @param {StandardCheck} check                 An evaluated skill check made by a trader
    * @returns {Promise<void>}
@@ -694,6 +764,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       recorded.data.dc = trade.getCheckDC(skillId);
       trade.#checks = [...trade.checks, recorded];
       trade.#commit({});
+      trade.updateSource({currency: trade.#prepareSettlement()}); // Re-price at the new rates
     });
   }
 
@@ -1152,8 +1223,8 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     else {
       const targetId = target?.id ?? null;
       await game.actors.get(targetId)?.generateStock();
-      const disposition = this.#isMerchant(targetId) ? this.#getDisposition(targetId) : null;
-      const trade = new this({target: targetId, disposition});
+      const mode = this.#isMerchant(targetId) ? "barter" : "direct";
+      const trade = new this({target: targetId, mode, disposition: this.#getDisposition(targetId)});
       message = await ChatMessage.implementation.create({
         type: "trade",
         system: trade.toObject(),

@@ -3109,6 +3109,10 @@
       "Label": "Disposition: {disposition}",
       "Neutral": "Neutral"
     },
+    "MODES": {
+      "Barter": "Barter Trade",
+      "Direct": "Direct Trade"
+    },
     "PERSONALITY": {
       "Disliked": "Disliked",
       "Label": "Personality",

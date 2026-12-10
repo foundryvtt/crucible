@@ -265,10 +265,12 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
 
     // Disposition
     const {min, max} = SYSTEM.TRADE.disposition;
-    const value = this.trade.disposition;
+    const value = this.trade.currentDisposition;
     const disposition = {
       pct: Math.round(((value - min) / (max - min)) * 100),
-      label: _loc("TRADE.DISPOSITION.Label", {disposition: value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral")})
+      label: _loc("TRADE.DISPOSITION.Label", {disposition: value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral")}),
+      // TODO placeholder until 10b
+      swing: `Swing ${this.trade.swing.signedString()}, ${Math.round(this.trade.retention * 100)}% kept`
     };
 
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
@@ -284,7 +286,9 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       return {
         id,
         rollable: canRoll && !check,
-        check: check && `${game.actors.get(check.data.actorId)?.name}: ${check.total} vs DC ${check.data.dc}`, // TODO placeholder until 10b
+        // TODO placeholder until 10b
+        check: check && `${game.actors.get(check.data.actorId)?.name}: ${check.total} vs DC ${check.data.dc}, ${
+          this.trade.getCheckSwing(check).signedString()}`,
         label: SYSTEM.SKILLS[id].label,
         img: SYSTEM.SKILLS[id].icon,
         preference: preference ? _loc(preference.label) : _loc("TRADE.PERSONALITY.Unknown"),
@@ -844,7 +848,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   static async #onToggleMode() {
-    await this.#modify("setBarter", !this.trade.isBarter);
+    await this.#modify("setMode", this.trade.isBarter ? "direct" : "barter");
   }
 
   /* -------------------------------------------- */
