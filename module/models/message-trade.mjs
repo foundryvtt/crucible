@@ -124,6 +124,12 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   #checks;
 
+  /**
+   * Changes to the target merchant made by this working copy of the trade, saved in the same batch as its message.
+   * @type {object|undefined}
+   */
+  #targetUpdate;
+
   /* -------------------------------------------- */
 
   /**
@@ -728,21 +734,6 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Does a barter check reveal the target's preference for its skill? A critical success reveals a skill the target
-   * favors, and a critical failure one it disfavors.
-   * @param {StandardCheck} check                 A recorded barter check
-   * @returns {boolean}
-   */
-  isRevealingCheck(check) {
-    const target = game.actors.get(this.target);
-    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
-    if ( !preference ) return false;
-    return preference.dc < 0 ? check.isCriticalSuccess : check.isCriticalFailure;
-  }
-
-  /* -------------------------------------------- */
-
-  /**
    * Record a trader's barter check, at most one per trader and one per skill, against the DC this trade sets.
    * @param {StandardCheck} check                 An evaluated skill check made by a trader
    * @returns {Promise<void>}
@@ -764,7 +755,26 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       trade.#checks = [...trade.checks, recorded];
       trade.#commit({});
       trade.updateSource({currency: trade.#prepareSettlement()}); // Re-price at the new rates
+      if ( trade.revealsPreference(recorded) ) {
+        const {revealed} = game.actors.get(trade.target).system.trade;
+        trade.#targetUpdate = {_id: trade.target, "system.trade.revealed": [...revealed, skillId]};
+      }
     });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Does a barter check reveal the target's preference for its skill? A critical success reveals a skill the target
+   * favors, and a critical failure one it disfavors.
+   * @param {StandardCheck} check                 A recorded barter check
+   * @returns {boolean}
+   */
+  revealsPreference(check) {
+    const target = game.actors.get(this.target);
+    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
+    if ( !preference ) return false;
+    return preference.dc < 0 ? check.isCriticalSuccess : check.isCriticalFailure;
   }
 
   /* -------------------------------------------- */
@@ -772,11 +782,19 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Cancel the trade, so that nothing is exchanged.
+   * Cancel the trade, so that nothing is exchanged. A net loss of disposition from barter checks lasts in full.
    * @returns {Promise<void>}
    */
   async cancel() {
-    return this.#transact(trade => trade.updateSource({status: "cancelled"}));
+    return this.#transact(trade => {
+      trade.updateSource({status: "cancelled"});
+      const target = game.actors.get(trade.target);
+      const net = trade.currentDisposition - trade.disposition;
+      if ( !trade.isBarter || !target?.system.trade || (net >= 0) ) return;
+      const {min, max} = SYSTEM.TRADE.disposition;
+      trade.#targetUpdate = {_id: target.id, "system.trade.disposition": Math.clamp(target.system.trade.disposition + net,
+        min, max)};
+    });
   }
 
   /* -------------------------------------------- */
@@ -901,6 +919,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       for ( const [itemId, quantity] of Object.entries(purchased) ) {
         update[`system.trade.stock.purchased.${itemId}`] = quantity;
       }
+      if ( (actorId === this.target) && this.isBarter && actor.system.trade ) {
+        Object.assign(update, this.#prepareBarterUpdate(actor));
+      }
       if ( Object.keys(update).length > 1 ) actorUpdates.push(update);
       const updateItems = [];
       const deleteItems = [];
@@ -912,6 +933,26 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     }
     if ( actorUpdates.length ) operations.unshift({action: "update", documentName: "Actor", updates: actorUpdates});
     return operations;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the changes a barter trade makes to its target: its net swing in disposition, in full if a loss or scaled
+   * by retention if a gain, and the list value of its items in volume.
+   * @param {CrucibleActor} target                The target merchant
+   * @returns {object}                            Flattened actor update data
+   */
+  #prepareBarterUpdate(target) {
+    const {disposition, volume} = target.system.trade;
+    const {min, max} = SYSTEM.TRADE.disposition;
+    const net = this.currentDisposition - this.disposition;
+    const lasting = net < 0 ? net : Math.round(net * this.retention);
+    const value = this.items.reduce((total, line) => total + this.getItemValue(line, {rates: null}), 0);
+    return {
+      "system.trade.disposition": Math.clamp(disposition + lasting, min, max),
+      "system.trade.volume": volume + value
+    };
   }
 
   /* -------------------------------------------- */
@@ -982,7 +1023,10 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {Promise<void>}
    */
   async #save() {
-    await ChatMessage.implementation.updateDocuments([this.#prepareMessageUpdate()], {recursive: false});
+    const operations = [{action: "update", documentName: "ChatMessage", updates: [this.#prepareMessageUpdate()],
+      recursive: false}];
+    if ( this.#targetUpdate ) operations.unshift({action: "update", documentName: "Actor", updates: [this.#targetUpdate]});
+    await foundry.documents.modifyBatch(operations);
   }
 
   /* -------------------------------------------- */
@@ -1140,7 +1184,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   #prepareSwingResult(check) {
     const target = game.actors.get(this.target);
     const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
-    const known = preference && (game.user.isGM || this.isRevealingCheck(check));
+    const known = preference && (game.user.isGM || this.revealsPreference(check));
     const swing = this.getCheckSwing(check);
     return {
       display: true,

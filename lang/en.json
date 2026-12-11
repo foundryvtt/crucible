@@ -3090,6 +3090,7 @@
       "BarterMode": "Switch to Barter Trade",
       "Cancel": "Cancel Trade",
       "CancelConfirm": "Cancel this trade for every participant? Nothing will be exchanged.",
+      "CancelLoss": "{actor}'s disposition will be permanently reduced by {loss}.",
       "ConfigureTrader": "Configure Trader",
       "DirectMode": "Switch to Direct Trade",
       "EditCurrency": "Edit Currency Given",
@@ -3121,7 +3122,8 @@
       "Liked": "Liked",
       "Loathed": "Loathed",
       "Loved": "Loved",
-      "Unknown": "Unknown"
+      "Unknown": "Unknown",
+      "Unlearned": "Not yet learned by players"
     },
     "PRESETS": {
       "Alchemist": "Alchemist",
@@ -3143,7 +3145,7 @@
     },
     "RETENTION": {
       "Current": "This Trade",
-      "Hint": "The percentage of this trade's disposition change that becomes permanent.",
+      "Hint": "The percentage of this trade's disposition gain that becomes permanent. A loss is permanent in full.",
       "Lasting": "Permanent Change"
     },
     "STATUSES": {

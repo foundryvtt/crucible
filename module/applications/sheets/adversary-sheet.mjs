@@ -78,7 +78,7 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
    * @returns {object}
    */
   #prepareTrader() {
-    const {enabled, disposition, personality} = this.actor.system.trade;
+    const {enabled, disposition, personality, revealed} = this.actor.system.trade;
     const {disposition: {min, max}, preferences} = SYSTEM.TRADE;
     const {CrucibleTradeMessage} = crucible.api.models;
     const rates = CrucibleTradeMessage.getRates(disposition);
@@ -87,9 +87,10 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
       enabled,
       preset: CrucibleTradeMessage.getTradePreset(this.actor.system.trade.stock.preset)?.label,
       preferences: Object.values(preferences).reverse().map(preference => {
-        const skill = SYSTEM.SKILLS[skills.find(id => personality[id] === preference.id)];
+        const skillId = skills.find(id => personality[id] === preference.id);
+        const skill = SYSTEM.SKILLS[skillId];
         return {label: skill.label, img: skill.icon, preference: preference.label, icon: preference.icon,
-          cssClass: preference.id};
+          cssClass: preference.id, unlearned: !revealed.has(skillId)};
       }),
       label: _loc("TRADE.DISPOSITION.Meter", {disposition: disposition.signedString()}),
       pct: Math.round(((disposition - min) / (max - min)) * 100),

@@ -290,7 +290,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       pct: retentionPct,
       label: `${retentionPct}%`,
       current: formatSwing(current - start),
-      lasting: formatSwing(Math.round((current - start) * this.trade.retention))
+      lasting: formatSwing(current < start ? current - start : Math.round((current - start) * this.trade.retention))
     };
 
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
@@ -301,8 +301,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const canRoll = !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
     const skills = Object.keys(trade.personality).sort().map(id => {
       const check = checks.find(c => c.data.type === id);
-      const known = target.isOwner || trade.revealed.has(id) || (!!check && this.trade.isRevealingCheck(check));
-      const preference = known ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
+      const learned = trade.revealed.has(id) || (!!check && this.trade.revealsPreference(check));
+      const preference = (learned || target.isOwner) ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
       const rollable = canRoll && !check;
       let tooltip = null;
       if ( rollable ) tooltip = _loc("TRADE.ACTIONS.RollCheck", {actor: trader.name});
@@ -311,6 +311,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         id,
         rollable,
         tried: !!check,
+        unlearned: !learned && target.isOwner,
         tooltip,
         label: SYSTEM.SKILLS[id].label,
         img: SYSTEM.SKILLS[id].icon,
@@ -434,10 +435,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   _getHeaderControls() {
     const controls = super._getHeaderControls();
     if ( !game.user.isGM ) return controls;
-    controls.push(
-      {icon: "fa-solid fa-arrow-rotate-left", label: "TRADE.ACTIONS.Reset", action: "resetTrade"},
-      {icon: "fa-solid fa-ban", label: "TRADE.ACTIONS.Cancel", action: "cancelTrade"}
-    );
+    controls.push({icon: "fa-solid fa-arrow-rotate-left", label: "TRADE.ACTIONS.Reset", action: "resetTrade"});
     return controls;
   }
 
@@ -695,9 +693,16 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   static async #onCancelTrade() {
+    const {currentDisposition, disposition, target} = this.trade;
+    const loss = disposition - currentDisposition;
+    let content = `<p>${_loc("TRADE.ACTIONS.CancelConfirm")}</p>`;
+    if ( loss > 0 ) {
+      const warning = _loc("TRADE.ACTIONS.CancelLoss", {actor: game.actors.get(target)?.name, loss});
+      content += `<p class="notification warning">${warning}</p>`;
+    }
     const confirmed = await DialogV2.confirm({
       window: {title: _loc("TRADE.ACTIONS.Cancel"), icon: "fa-solid fa-ban"},
-      content: `<p>${_loc("TRADE.ACTIONS.CancelConfirm")}</p>`
+      content: `<div>${content}</div>` // Flow layout, so paragraph margins collapse rather than add to the form gap
     });
     if ( confirmed ) await this.#modify("cancel");
   }

@@ -119,6 +119,8 @@
                         aria-label="{{localize "TRADE.ACTIONS.Balance"}}" data-tooltip></button>
                 <button type="button" class="frame-brown icon fa-solid {{mode.icon}}" data-action="toggleMode"
                         aria-label="{{mode.label}}" data-tooltip {{disabled mode.disabled}}></button>
+                <button type="button" class="frame-brown icon fa-solid fa-ban" data-action="cancelTrade"
+                        aria-label="{{localize "TRADE.ACTIONS.Cancel"}}" data-tooltip></button>
                 {{/if}}
             </div>
             {{#if (and balance (not balance.underpaid))}}{{> balance}}{{/if}}
@@ -185,6 +187,8 @@
                     <img class="icon" src="{{img}}" alt="{{label}}">
                     <span>{{label}}</span>
                     <span class="attitude"><i class="fa-solid {{icon}}"></i> {{preference}}</span>
+                    {{#if unlearned}}<i class="unlearned fa-solid fa-eye-slash"
+                       data-tooltip="{{localize "TRADE.PERSONALITY.Unlearned"}}"></i>{{/if}}
                 </li>
                 {{/each}}
             </ol>

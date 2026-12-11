@@ -148,6 +148,8 @@
                     <img class="icon" src="{{img}}" alt="{{localize label}}">
                     <span>{{localize label}}</span>
                     <span class="attitude"><i class="fa-solid {{icon}}"></i> {{localize preference}}</span>
+                    {{#if unlearned}}<i class="unlearned fa-solid fa-eye-slash"
+                       data-tooltip="{{localize "TRADE.PERSONALITY.Unlearned"}}"></i>{{/if}}
                 </li>
                 {{/each}}
             </ol>
