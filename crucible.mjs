@@ -381,7 +381,8 @@ Hooks.once("init", async function() {
   CONFIG.queries.requestGroupCheck = dice.GroupCheck.handle.bind(dice.GroupCheck);
   CONFIG.queries.designateRestAction = models.CrucibleRestMessage.handleDesignation.bind(models.CrucibleRestMessage);
   CONFIG.queries.submitRestAction = models.CrucibleRestMessage.handleSubmission.bind(models.CrucibleRestMessage);
-  CONFIG.queries.modifyTrade = models.CrucibleTradeMessage.handleRequest.bind(models.CrucibleTradeMessage);
+  CONFIG.queries.modifyTrade = models.CrucibleTradeMessage.handleModifyTrade.bind(models.CrucibleTradeMessage);
+  CONFIG.queries.startTrade = models.CrucibleTradeMessage.handleStartTrade.bind(models.CrucibleTradeMessage);
   CONFIG.queries.requestCounterspell =({actorUuid, ...options}) => {
     return models.CrucibleCounterspellAction.prompt(actorUuid, options);
   };

@@ -170,6 +170,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       isBarter,
       loading: !!wares?.loading,
       isGM: game.user.isGM,
+      canCancel: trade.canCancel(),
       currencyField: CrucibleTradeWindow.#CURRENCY_FIELD,
       traders: traders.map(id => this.#prepareRecipient(id)).filter(Boolean),
       target: target ? this.#prepareRecipient(target.id) : null,

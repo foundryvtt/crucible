@@ -119,6 +119,8 @@
                         aria-label="{{localize "TRADE.ACTIONS.Balance"}}" data-tooltip></button>
                 <button type="button" class="frame-brown icon fa-solid {{mode.icon}}" data-action="toggleMode"
                         aria-label="{{mode.label}}" data-tooltip {{disabled mode.disabled}}></button>
+                {{/if}}
+                {{#if canCancel}}
                 <button type="button" class="frame-brown icon fa-solid fa-ban" data-action="cancelTrade"
                         aria-label="{{localize "TRADE.ACTIONS.Cancel"}}" data-tooltip></button>
                 {{/if}}

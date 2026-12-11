@@ -422,20 +422,6 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Would a request from a user to change an item line be allowed? Players change what their own actors give, and
-   * buy wares for their own actors in a barter trade.
-   * @param {{from: string, to: string}} line     The item line
-   * @param {User} [user]                         The user
-   * @returns {boolean}
-   */
-  canModifyLine({from, to}, user=game.user) {
-    if ( user.isGM || this.#isOwner(from, user) ) return true;
-    return this.isBarter && (from === this.target) && this.#isOwner(to, user);
-  }
-
-  /* -------------------------------------------- */
-
-  /**
    * Measure the value exchanged in the trade.
    * @returns {TradeBalance}
    */
@@ -645,17 +631,6 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     return actor;
   }
 
-  /* -------------------------------------------- */
-
-  /**
-   * Does a user own an actor?
-   * @param {string} actorId                      The world actor id
-   * @param {User} user                           The user
-   * @returns {boolean}
-   */
-  #isOwner(actorId, user) {
-    return !!game.actors.get(actorId)?.testUserPermission(user, "OWNER");
-  }
 
   /* -------------------------------------------- */
 
@@ -1050,7 +1025,33 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   }
 
   /* -------------------------------------------- */
-  /*  Requests                                    */
+  /*  Permissions and Requests                    */
+  /* -------------------------------------------- */
+
+  /**
+   * May a user cancel this trade? Players may cancel a direct trade in which they own a participant.
+   * @param {User} [user]                         The user
+   * @returns {boolean}
+   */
+  canCancel(user=game.user) {
+    if ( user.isGM ) return true;
+    return !this.isBarter && this.participants.some(id => this.#isOwner(id, user));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Would a request from a user to change an item line be allowed? Players change what their own actors give, and
+   * buy wares for their own actors in a barter trade.
+   * @param {{from: string, to: string}} line     The item line
+   * @param {User} [user]                         The user
+   * @returns {boolean}
+   */
+  canModifyLine({from, to}, user=game.user) {
+    if ( user.isGM || this.#isOwner(from, user) ) return true;
+    return this.isBarter && (from === this.target) && this.#isOwner(to, user);
+  }
+
   /* -------------------------------------------- */
 
   /**
@@ -1078,6 +1079,34 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * Does a user own an actor?
+   * @param {string} actorId                      The world actor id
+   * @param {User} user                           The user
+   * @returns {boolean}
+   */
+  #isOwner(actorId, user) {
+    return !!game.actors.get(actorId)?.testUserPermission(user, "OWNER");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * May a user start a trade with a target? Players may start one only from their assigned character with another
+   * member of the primary party.
+   * @param {CrucibleActor|null} target           The prospective target
+   * @param {User} [user]                         The user
+   * @returns {boolean}
+   */
+  static canStartTrade(target, user=game.user) {
+    if ( user.isGM ) return true;
+    const party = crucible.party?.system.actors;
+    const trader = user.character;
+    return !!party?.has(trader) && party.has(target) && (target !== trader);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Handle a request from another user, sent by {@link CrucibleTradeMessage#request}, to change a trade on their
    * behalf. The active Gamemaster asserts that the request is allowed for the requesting user, then performs it.
    * @param {object} params
@@ -1087,7 +1116,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @param {{user: User}} context                The query context, which identifies the requesting user
    * @returns {Promise<void>}
    */
-  static async handleRequest({messageId, method, args}, {user}) {
+  static async handleModifyTrade({messageId, method, args}, {user}) {
     const message = game.messages.get(messageId);
     if ( message?.type !== "trade" ) throw new Error(_loc("TRADE.ERRORS.Inactive"));
     const trade = message.system;
@@ -1098,6 +1127,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
         trade.#assertRequestAllowed(trade.canModifyLine(line, user));
         return trade.addItem(line);
       }
+      case "cancel":
+        trade.#assertRequestAllowed(trade.canCancel(user));
+        return trade.cancel();
       case "removeItem": {
         const [lineId] = args;
         const line = getLine(lineId);
@@ -1128,6 +1160,25 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       default:
         throw new Error(_loc("TRADE.ERRORS.Permission"));
     }
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Handle a request from a player, sent by {@link CrucibleTradeMessage.start}, to start a trade from their assigned
+   * character with another member of the primary party.
+   * @param {object} params
+   * @param {string} params.targetId              The world id of the target actor
+   * @param {{user: User}} context                The query context, which identifies the requesting user
+   * @returns {Promise<void>}
+   */
+  static async handleStartTrade({targetId}, {user}) {
+    const target = game.actors.get(targetId);
+    if ( !this.canStartTrade(target, user) ) throw new Error(_loc("TRADE.ERRORS.PartyOnly"));
+    return CrucibleTradeMessage.#SEMAPHORE.add(async () => {
+      if ( CrucibleTradeMessage.#findActive() ) throw new Error(_loc("TRADE.ERRORS.ActiveTrade"));
+      await CrucibleTradeMessage.#create({target, traders: [user.character.id]});
+    });
   }
 
   /* -------------------------------------------- */
@@ -1241,11 +1292,18 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @param {ContextMenuEntry[]} options
    */
   static addActorContextOptions(application, options) {
+    const getActor = li => game.actors.get(li.closest("[data-entry-id]").dataset.entryId);
     options.push({
       label: "TRADE.ACTIONS.Start",
       icon: "fa-solid fa-scale-balanced",
-      visible: game.user.isGM,
-      onClick: (_event, li) => this.start({target: game.actors.get(li.closest("[data-entry-id]").dataset.entryId)})
+      visible: li => this.canStartTrade(getActor(li)),
+      onClick: async (_event, li) => {
+        try {
+          await this.start({target: getActor(li)});
+        } catch(err) {
+          ui.notifications.warn(err.message);
+        }
+      }
     });
   }
 
@@ -1295,34 +1353,65 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Start a new trade brokered by the Gamemasters and open its window. Only one trade is active at a time.
-   * An untouched active trade takes the new target instead.
+   * An untouched active trade takes the new target instead, unless it is a trade between party members.
+   * A player's trade is created by the active Gamemaster and opens for its participants as it is created.
    * @param {object} [options]
    * @param {CrucibleActor} [options.target]      A world actor to trade with
-   * @returns {Promise<ChatMessage>}              The trade message, an existing one if a trade is in progress
+   * @returns {Promise<ChatMessage|null>}         The trade message, an existing one if a trade is in progress
    */
   static async start({target}={}) {
-    if ( !game.user.isGM ) throw new Error(_loc("TRADE.ERRORS.Permission"));
-    let message = game.messages.find(m => (m.type === "trade") && m.system.isActive);
+    if ( !game.user.isGM ) {
+      if ( !this.canStartTrade(target) ) throw new Error(_loc("TRADE.ERRORS.PartyOnly"));
+      const gm = game.users.activeGM;
+      if ( !gm ) throw new Error(_loc("TRADE.ERRORS.NoGM"));
+      await gm.query("startTrade", {targetId: target.id});
+      return CrucibleTradeMessage.#findActive();
+    }
+    let message = CrucibleTradeMessage.#findActive();
     if ( message ) {
       const trade = message.system;
-      if ( target && (target.id !== trade.target) ) {
-        if ( trade.isUntouched ) await trade.replaceTarget(target.id);
+      const current = game.actors.get(trade.target);
+      const isPartyTrade = !!current && !!crucible.party?.system.actors.has(current);
+      if ( target && (target !== current) ) {
+        if ( trade.isUntouched && !isPartyTrade ) await trade.replaceTarget(target.id);
         else ui.notifications.warn("TRADE.ERRORS.ActiveTrade", {localize: true});
       }
     }
-    else {
-      const targetId = target?.id ?? null;
-      await game.actors.get(targetId)?.generateStock();
-      const mode = this.#isMerchant(targetId) ? "barter" : "direct";
-      const trade = new this({target: targetId, mode, disposition: this.#getDisposition(targetId)});
-      message = await ChatMessage.implementation.create({
-        type: "trade",
-        system: trade.toObject(),
-        flavor: trade.#prepareFlavor(),
-        whisper: trade.#getWhisperRecipients()
-      });
-    }
+    else message = await CrucibleTradeMessage.#create({target});
     await crucible.api.applications.CrucibleTradeWindow.join(message);
     return message;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Create the message of a new trade.
+   * @param {object} options
+   * @param {CrucibleActor} [options.target]      A world actor to trade with
+   * @param {string[]} [options.traders]         The world ids of actors who start as traders
+   * @returns {Promise<ChatMessage>}
+   */
+  static async #create({target, traders=[]}) {
+    const targetId = target?.id ?? null;
+    await target?.generateStock();
+    const mode = CrucibleTradeMessage.#isMerchant(targetId) ? "barter" : "direct";
+    const disposition = CrucibleTradeMessage.#getDisposition(targetId);
+    const trade = new CrucibleTradeMessage({target: targetId, traders, mode, disposition});
+    return ChatMessage.implementation.create({
+      type: "trade",
+      system: trade.toObject(),
+      flavor: trade.#prepareFlavor(),
+      whisper: trade.#getWhisperRecipients()
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Find the active trade, if any.
+   * @returns {ChatMessage|undefined}
+   */
+  static #findActive() {
+    return game.messages.find(m => (m.type === "trade") && m.system.isActive);
   }
 }
