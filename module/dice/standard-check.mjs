@@ -26,6 +26,7 @@ import StandardCheckDialog from "./standard-check-dialog.mjs";
  * @property {string} type                    The type of check being performed
  * @property {number} totalBoons              The computed total number of boons applied to the roll
  * @property {number} totalBanes              The computed total number of banes applied to the roll
+ * @property {object} usage                   Context flags for the use of the check, which hooks may read and amend
  */
 
 /**
@@ -78,7 +79,8 @@ export default class StandardCheck extends Roll {
     type: "general",
     criticalSuccessThreshold: undefined,
     criticalFailureThreshold: undefined,
-    messageMode: undefined
+    messageMode: undefined,
+    usage: {}
   };
 
   /* -------------------------------------------- */

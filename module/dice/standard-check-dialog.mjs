@@ -16,10 +16,12 @@ export default class StandardCheckDialog extends DialogV2 {
    * @param {Record<string, GroupCheckSkillConfig>} [options.skills]  Multi-skill choices (player mode)
    * @param {boolean} [options.configurable=true]  Whether the dialog allows GM configuration (skills, DC, request)
    * @param {string} [options.checkName]          A name for the check, used as the title and chat flavor
+   * @param {object} [options.usage]              The caller's context flags for the check, before hooks amend them
    */
   constructor({request=false, requestedActors=[], roll, messageMode, skills, configurable=true, checkName,
-    ...options}={}) {
+    usage={}, ...options}={}) {
     super(options);
+    this.#usage = usage;
     this.request = request && game.user.isGM;
     this.configurable = configurable && game.user.isGM;
     this.isGroupCheck = roll instanceof crucible.api.dice.GroupCheck;
@@ -117,6 +119,12 @@ export default class StandardCheckDialog extends DialogV2 {
    * @type {Map<string, number|null>}
    */
   #selectedSkills = new Map();
+
+  /**
+   * The caller's context flags for the check, before any hook amended them, to rebuild the check for another skill.
+   * @type {object}
+   */
+  #usage;
 
   /**
    * A StandardCheck dice pool instance which organizes the data for this dialog
@@ -466,8 +474,9 @@ export default class StandardCheckDialog extends DialogV2 {
       const actor = this.roll.actor;
       if ( !actor ) return;
       const dc = this.#selectedSkills.get(skillId) ?? this.roll.data.dc;
-      this.roll = actor.getSkillCheck(skillId, {dc, boons: this.roll.data.totalBoons,
-        banes: this.roll.data.totalBanes});
+      const {boons, banes} = this.roll.data; // Carry only special ones, since hooks re-apply for the new skill
+      this.roll = actor.getSkillCheck(skillId, {dc, boons: boons.special?.number, banes: banes.special?.number,
+        usage: this.#usage});
       return this.render({window: {title: this.title}});
     }
 

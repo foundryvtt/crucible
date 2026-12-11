@@ -642,9 +642,10 @@ export default class CrucibleActor extends Actor {
    * @param {number} [options.boons]
    * @param {number|null} [options.dc]
    * @param {boolean} [options.passive]
+   * @param {object} [options.usage]       Context flags for the use of the check, copied into its roll data
    * @returns {PassiveCheck|StandardCheck}
    */
-  getSkillCheck(skillId, {banes=0, boons=0, dc=null, passive=false}={}) {
+  getSkillCheck(skillId, {banes=0, boons=0, dc=null, passive=false, usage={}}={}) {
     const skill = this.system.skills[skillId];
     if ( !skill ) throw new Error(`Invalid skill ID ${skillId}`);
     const {boons: systemBoons={}, banes: systemBanes={}} = this.system.rollBonuses;
@@ -660,7 +661,8 @@ export default class CrucibleActor extends Actor {
       ability: skill.abilityBonus,
       skill: skill.skillBonus,
       enchantment: skill.enchantmentBonus,
-      type: skillId
+      type: skillId,
+      usage: foundry.utils.deepClone(usage)
     };
     if ( boons ) rollData.boons.special = {label: "Special", number: boons};
     if ( banes ) rollData.banes.special = {label: "Special", number: banes};
@@ -737,6 +739,7 @@ export default class CrucibleActor extends Actor {
    * @param {number} [options.boons=0]      A number of special boons applied to the roll
    * @param {number} [options.dc]           A known target DC
    * @param {string} [options.messageMode]  The roll visibility mode to use, default is the current dropdown choice
+   * @param {object} [options.usage]        Context flags for the use of the check, e.g. {barter: {}}
    * @param {object|boolean} [options.dialog]  Present a configuration dialog with these options; pass true for the
    *                                        default dialog, or omit for none
    * @param {string} [options.dialog.title]               The dialog window title
@@ -745,7 +748,7 @@ export default class CrucibleActor extends Actor {
    * @param {boolean} [options.chatMessage=false]  Post the evaluated roll to chat
    * @returns {Promise<StandardCheck|null>} The evaluated roll, or null if a displayed dialog was cancelled
    */
-  async rollSkill(skillId, {banes=0, boons=0, dc, messageMode, dialog, chatMessage=false}={}) {
+  async rollSkill(skillId, {banes=0, boons=0, dc, messageMode, usage, dialog, chatMessage=false}={}) {
     if ( dialog === true ) dialog = {};
 
     // Resolve the initial skill and DC from a multi-skill choice set
@@ -754,14 +757,14 @@ export default class CrucibleActor extends Actor {
       skillId ??= Object.keys(skills)[0];
       dc ??= skills[skillId].dc;
     }
-    let check = this.getSkillCheck(skillId, {banes, boons, dc, passive: false});
+    let check = this.getSkillCheck(skillId, {banes, boons, dc, usage, passive: false});
     if ( messageMode ) check.data.messageMode = messageMode;
     let flavor = _loc("ACTION.SkillCheck", {skill: SYSTEM.SKILLS[skillId].label});
 
     // Optionally prompt the user with a configuration dialog
     if ( dialog ) {
       const {title, configurable=true} = dialog;
-      const dialogOptions = {flavor, messageMode, title, configurable};
+      const dialogOptions = {flavor, messageMode, title, configurable, usage};
       if ( skills && (Object.keys(skills).length > 1) ) dialogOptions.skills = skills;
       const response = await check.dialog(dialogOptions);
       if ( response === null ) return null;

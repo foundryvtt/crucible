@@ -699,11 +699,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * The change in disposition from one barter check: the margin by which it beats or misses its DC.
+   * A check flagged to protect failure loses nothing unless it fails critically.
    * @param {StandardCheck} check                 A recorded barter check
    * @returns {number}
    */
   getCheckSwing(check) {
-    return check.total - check.data.dc;
+    const swing = check.total - check.data.dc;
+    if ( (swing < 0) && !check.isCriticalFailure && check.data.usage.barter?.protectFailure ) return 0;
+    return swing;
   }
 
   /* -------------------------------------------- */
@@ -741,7 +744,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Does a barter check reveal the target's preference for its skill? A critical success reveals a skill the target
-   * favors, and a critical failure one it disfavors.
+   * favors, and a critical failure one it disfavors. A check flagged to reveal always does.
    * @param {StandardCheck} check                 A recorded barter check
    * @returns {boolean}
    */
@@ -749,6 +752,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const target = game.actors.get(this.target);
     const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
     if ( !preference ) return false;
+    if ( check.data.usage.barter?.reveal ) return true;
     return preference.dc < 0 ? check.isCriticalSuccess : check.isCriticalFailure;
   }
 

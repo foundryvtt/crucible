@@ -834,6 +834,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       if ( !tried.has(id) ) skills[id] = {dc: this.trade.getCheckDC(id)};
     }
     const check = await trader.rollSkill(target.dataset.skill, {
+      usage: {barter: {}},
       dialog: {title: _loc("TRADE.CheckTitle"), configurable: false, skills}
     });
     if ( check ) await this.#modify("recordCheck", check);
