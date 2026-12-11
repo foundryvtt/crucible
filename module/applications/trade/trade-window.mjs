@@ -301,7 +301,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const canRoll = !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
     const skills = Object.keys(trade.personality).sort().map(id => {
       const check = checks.find(c => c.data.type === id);
-      const known = target.isOwner || trade.revealed.has(id);
+      const known = target.isOwner || trade.revealed.has(id) || (!!check && this.trade.isRevealingCheck(check));
       const preference = known ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
       const rollable = canRoll && !check;
       let tooltip = null;

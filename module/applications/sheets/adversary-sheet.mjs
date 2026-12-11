@@ -79,11 +79,13 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
    */
   #prepareTrader() {
     const {enabled, disposition, personality} = this.actor.system.trade;
-    const {rates, disposition: {min, max}, preferences} = SYSTEM.TRADE;
+    const {disposition: {min, max}, preferences} = SYSTEM.TRADE;
+    const {CrucibleTradeMessage} = crucible.api.models;
+    const rates = CrucibleTradeMessage.getRates(disposition);
     const skills = Object.keys(personality);
     return {
       enabled,
-      preset: crucible.api.models.CrucibleTradeMessage.getTradePreset(this.actor.system.trade.stock.preset)?.label,
+      preset: CrucibleTradeMessage.getTradePreset(this.actor.system.trade.stock.preset)?.label,
       preferences: Object.values(preferences).reverse().map(preference => {
         const skill = SYSTEM.SKILLS[skills.find(id => personality[id] === preference.id)];
         return {label: skill.label, img: skill.icon, preference: preference.label, icon: preference.icon,
@@ -91,8 +93,8 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
       }),
       label: _loc("TRADE.DISPOSITION.Meter", {disposition: disposition.signedString()}),
       pct: Math.round(((disposition - min) / (max - min)) * 100),
-      buy: _loc("TRADE.RATES.Buy", {pct: Math.round((rates.buy * 100) + disposition)}),
-      sell: _loc("TRADE.RATES.Sell", {pct: Math.round((rates.sell * 100) - disposition)})
+      buy: _loc("TRADE.RATES.Buy", {pct: Math.round(rates.buy * 100)}),
+      sell: _loc("TRADE.RATES.Sell", {pct: Math.round(rates.sell * 100)})
     };
   }
 

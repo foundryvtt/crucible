@@ -182,7 +182,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   get rates() {
     if ( !this.isBarter ) return null;
-    return CrucibleTradeMessage.#getRates(this.currentDisposition);
+    return CrucibleTradeMessage.getRates(this.currentDisposition);
   }
 
   /**
@@ -219,7 +219,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   get retention() {
     const target = game.actors.get(this.target);
     if ( !this.isBarter || !target ) return 0;
-    const rates = CrucibleTradeMessage.#getRates(this.disposition);
+    const rates = CrucibleTradeMessage.getRates(this.disposition);
     const value = this.items.reduce((total, line) => total + this.getItemValue(line, {rates}), 0);
     const level = Math.max(target.system.advancement?.threatLevel ?? 0, 1);
     const purse = Math.max(target.system.currency, SYSTEM.TRADE.purseFloor * level);
@@ -320,18 +320,6 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   static #getDisposition(actorId) {
     return game.actors.get(actorId)?.system.trade?.disposition ?? 0;
-  }
-
-  /* -------------------------------------------- */
-
-  /**
-   * The rates at which a merchant sells and buys items at a disposition.
-   * @param {number} disposition                  The merchant's disposition
-   * @returns {{sell: number, buy: number}}
-   */
-  static #getRates(disposition) {
-    const {sell, buy} = SYSTEM.TRADE.rates;
-    return {sell: sell - (disposition / 100), buy: buy + (disposition / 100)};
   }
 
   /* -------------------------------------------- */
@@ -729,16 +717,27 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * The change in disposition from one barter check, set by the target's preference for its skill.
+   * The change in disposition from one barter check: the margin by which it beats or misses its DC.
    * @param {StandardCheck} check                 A recorded barter check
    * @returns {number}
    */
   getCheckSwing(check) {
+    return check.total - check.data.dc;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Does a barter check reveal the target's preference for its skill? A critical success reveals a skill the target
+   * favors, and a critical failure one it disfavors.
+   * @param {StandardCheck} check                 A recorded barter check
+   * @returns {boolean}
+   */
+  isRevealingCheck(check) {
     const target = game.actors.get(this.target);
     const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
-    if ( !preference ) return 0;
-    if ( check.isSuccess ) return preference.success + (check.isCriticalSuccess ? 1 : 0);
-    return preference.failure - (check.isCriticalFailure ? 1 : 0);
+    if ( !preference ) return false;
+    return preference.dc < 0 ? check.isCriticalSuccess : check.isCriticalFailure;
   }
 
   /* -------------------------------------------- */
@@ -1133,20 +1132,34 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Prepare the result row beneath a barter check: its swing to disposition and, for a Gamemaster, the target's
-   * preference for its skill.
+   * Prepare the result row beneath a barter check: its swing to disposition and the target's preference for its skill,
+   * shown to a Gamemaster or once the check reveals it.
    * @param {StandardCheck} check                 A recorded barter check
    * @returns {{display: boolean, label: string, total: string, typeLabel: string}}
    */
   #prepareSwingResult(check) {
     const target = game.actors.get(this.target);
     const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
+    const known = preference && (game.user.isGM || this.isRevealingCheck(check));
+    const swing = this.getCheckSwing(check);
     return {
       display: true,
       label: _loc("TRADE.DISPOSITION.Label"),
-      total: this.getCheckSwing(check).signedString(),
-      typeLabel: (preference && game.user.isGM) ? _loc(preference.label) : ""
+      total: swing ? swing.signedString() : "0",
+      typeLabel: known ? _loc(preference.label) : ""
     };
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * The rates at which a merchant sells and buys items at a disposition.
+   * @param {number} disposition                  The merchant's disposition
+   * @returns {{sell: number, buy: number}}
+   */
+  static getRates(disposition) {
+    const {sell, buy} = SYSTEM.TRADE.rates;
+    return {sell: sell - (disposition / 100), buy: buy + (disposition / 100)};
   }
 
   /* -------------------------------------------- */

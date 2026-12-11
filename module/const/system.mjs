@@ -237,12 +237,11 @@ export const TIME = Object.freeze({
  * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, purseFloor: number,
  *   restockSeconds: number, stockBreadth: {min: number, max: number},
  *   restockCurrency: {base: number, variance: number}, presets: Record<string, {label: string, rules?: Function}>,
- *   preferences: Record<string, {id: string, label: string, icon: string, dc: number, success: number,
- *   failure: number}>}}
+ *   preferences: Record<string, {id: string, label: string, icon: string, dc: number}>}}
  */
 export const TRADE = Object.freeze({
-  rates: Object.freeze({sell: 1, buy: 0.5}),
-  disposition: Object.freeze({min: -20, max: 20}),
+  rates: Object.freeze({sell: 1.25, buy: 0.75}),
+  disposition: Object.freeze({min: -25, max: 25}), // At best, a merchant trades at list price
   purseFloor: 500, // Per level; the least purse which a trade's value is measured against
   restockSeconds: 60 * 60 * 24 * 7,
   stockBreadth: Object.freeze({min: 0.55, max: 1.15}), // Factor of stock rule counts drawn at each restock
@@ -258,10 +257,10 @@ export const TRADE = Object.freeze({
     weaponsmith: {label: "TRADE.PRESETS.Weaponsmith", rules: TRADE_STOCK.weaponsmith}
   }),
   preferences: Object.freeze(defineEnum({
-    loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart", dc: -2, success: 4, failure: -1},
-    liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up", dc: -1, success: 3, failure: -2},
-    disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down", dc: 2, success: 2, failure: -3},
-    loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack", dc: 4, success: 1, failure: -4}
+    loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart", dc: -4},
+    liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up", dc: -2},
+    disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down", dc: 2},
+    loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack", dc: 4}
   }))
 });
 
