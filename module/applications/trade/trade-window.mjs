@@ -174,6 +174,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       currencyField: CrucibleTradeWindow.#CURRENCY_FIELD,
       traders: traders.map(id => this.#prepareRecipient(id)).filter(Boolean),
       target: target ? this.#prepareRecipient(target.id) : null,
+      fills: { // Sides which hold a drop region, either a drop hint or a recipient which accepts items
+        trader: !isBarter && ((traders.length > 0) || game.user.isGM),
+        target: !!target || (game.user.isGM && !isBarter)
+      },
       balance: this.#prepareBalance(),
       mode: this.#prepareMode(),
       summaries: isBarter ? traders.map(id => this.#prepareSummary(id)).filter(Boolean) : null,
