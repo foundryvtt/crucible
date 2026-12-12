@@ -30,12 +30,31 @@ system:
       description: >-
         <p>The @ref[item.name] shatters in a burst of flame, leaving in its
         place a fiery elemental. Elementals summoned by this gem remain for 6
-        Rounds (1 minute).</p><ul><li><p><strong>Shoddy - </strong>No elemental
-        is summoned</p></li><li><p><strong>Standard </strong>-
-        Mote</p></li><li><p><strong>Fine</strong> -
-        Sprite</p></li><li><p><strong>Superior</strong> -
-        Visitor</p></li><li><p><strong>Masterwork -
-        </strong>Wanderer</p></li></ul>
+        Rounds (1 minute).</p>
+
+        <ul>
+            <li>
+                <p><strong>Shoddy - </strong>No elemental is summoned</p>
+            </li>
+            <li>
+                <p><strong>Standard </strong>- Mote</p>
+            </li>
+            <li>
+                <p><strong>Fine</strong> - Sprite</p>
+            </li>
+            <li>
+                <p><strong>Superior</strong> - Visitor</p>
+            </li>
+            <li>
+                <p><strong>Masterwork - </strong>Wanderer</p>
+            </li>
+        </ul>
+
+        <h3 class="divider">Playtest Notes</h3>
+
+        <p>Mote and Wanderer tiers of elementals do not yet exist. Until they
+        do, Standard tier summons a Sprite and Masterwork tier summons a
+        Wanderer.</p>
       condition: ''
       cost:
         action: 2
@@ -56,8 +75,10 @@ system:
       summon: null
       effects: []
       tags:
-        - consume
         - harmless
+        - consume
+      persistRegion: false
+      regionBehavior: null
   uses:
     value: 1
     max: 1
@@ -75,12 +96,12 @@ flags:
   ember:
     crucibleOverride: true
 _stats:
-  coreVersion: '14.364'
+  coreVersion: '14.371'
   systemId: crucible
-  systemVersion: 0.10.0
+  systemVersion: 0.12.0
   createdTime: 1776980906656
-  modifiedTime: 1782155983356
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796832204138
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   exportSource: null
   compendiumSource: null
   duplicateSource: null

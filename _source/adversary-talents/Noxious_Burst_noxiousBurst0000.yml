@@ -78,7 +78,7 @@ system:
     - playstyle.melee
     - weapon.natural
     - damageType.poison
-    - target.fortitude
+    - target.willpower
     - target.morale
 effects: []
 sort: 0
@@ -87,12 +87,12 @@ ownership:
   ZXJsFnFZuf21WDAk: 3
 flags: {}
 _stats:
-  coreVersion: '14.369'
+  coreVersion: '14.371'
   systemId: crucible
-  systemVersion: 0.11.2
+  systemVersion: 0.12.0
   createdTime: 1793124969976
-  modifiedTime: 1793126603624
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796833028018
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: null
   duplicateSource: null
   exportSource: null
