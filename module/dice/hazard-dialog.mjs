@@ -188,7 +188,7 @@ export default class HazardDialog extends ActionUseDialog {
     const forcedTargets = this.action.usage.forcedTargets ?? [];
     const danger = Number(fd.danger) || 0;
     if ( this.actor.talentIds.has(SYSTEM.TALENT.ENVIRONMENT_TALENT_ID) ) {
-      this.actor.updateSource({"system.advancement.level": danger});
+      this.actor.updateSource({"system.advancement.level": danger === 0 ? -1 : danger});
     }
     this.action = crucible.api.models.CrucibleAction.createHazard({
       actor: this.actor,
