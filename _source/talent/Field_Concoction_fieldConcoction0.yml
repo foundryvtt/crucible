@@ -17,7 +17,7 @@ system:
     - action.noncombat
     - skill.alchemy
   nodes:
-    - tou4d
+    - tou4b
   spellcraft: ''
   iconicSpells: 0
   training: alchemy

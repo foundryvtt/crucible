@@ -1,0 +1,38 @@
+name: Huckster
+type: talent
+_id: huckster00000000
+img: icons/consumables/potions/potion-bottle-corked-labeled-green.webp
+system:
+  description: >-
+    <p>Every tonic you sell cures what ails, and every blade once belonged to a
+    hero. Merchants rarely believe all of it, but they believe enough.</p><p>When
+    you make a @Rule[skill.deception] check to barter with a merchant, you gain
+    @Rule[dice.boon]{1 Boon}. A failed check lowers the merchant's disposition
+    only if it is a critical failure, and the check always reveals how the
+    merchant regards deception.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+    - skill.deception
+    - trade.barter
+  nodes:
+    - int4c
+  iconicSpells: 0
+  training: deception
+effects: []
+folder: fldDeception0000
+ownership:
+  default: 0
+flags: {}
+_stats:
+  systemId: crucible
+  systemVersion: 0.12.0
+  coreVersion: '14.369'
+  createdTime: 1797033600000
+  modifiedTime: 1797033600000
+  lastModifiedBy: null
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+sort: 800000
+_key: '!items!huckster00000000'

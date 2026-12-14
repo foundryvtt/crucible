@@ -198,6 +198,9 @@ export const KEYWORDS = defineEnum({
   "action.rest": {group: "time", label: "TALENT.KEYWORDS.Rest"},
   initiative: {group: "time", label: "TALENT.KEYWORDS.Initiative"},
 
+  // Bartering: improves the checks or outcomes of bartering with a merchant
+  "trade.barter": {group: "soc", label: "TRADE.Bartering"},
+
   // Skills: makes a character better at using that skill, not merely advancing its training
   ...Object.values(SKILLS).reduce((obj, {id, group, label}) => {
     obj[`skill.${id}`] = {group, label};

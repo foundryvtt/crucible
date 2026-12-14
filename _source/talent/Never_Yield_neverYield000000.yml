@@ -12,7 +12,7 @@ system:
     - playstyle.defensive
     - resource.action
   nodes:
-    - tou4c
+    - tou4d
   iconicSpells: 0
 effects: []
 flags: {}

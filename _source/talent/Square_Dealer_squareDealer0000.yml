@@ -1,0 +1,37 @@
+name: Square Dealer
+type: talent
+_id: squareDealer0000
+img: icons/skills/social/diplomacy-handshake-yellow.webp
+system:
+  description: >-
+    <p>Merchants know you as someone who deals fairly, and they bargain with you
+    in kind.</p><p>When you make a @Rule[skill.diplomacy] check to barter with a
+    merchant, you gain @Rule[dice.boon]{1 Boon}. A failed check lowers the
+    merchant's disposition only if it is a critical failure, and the check
+    always reveals how the merchant regards diplomacy.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+    - skill.diplomacy
+    - trade.barter
+  nodes:
+    - wis4b
+  iconicSpells: 0
+  training: diplomacy
+effects: []
+folder: fldDiplomacy0000
+ownership:
+  default: 0
+flags: {}
+_stats:
+  systemId: crucible
+  systemVersion: 0.12.0
+  coreVersion: '14.369'
+  createdTime: 1797033600000
+  modifiedTime: 1797033600000
+  lastModifiedBy: null
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+sort: 800000
+_key: '!items!squareDealer0000'

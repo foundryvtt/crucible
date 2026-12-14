@@ -1,0 +1,38 @@
+name: Hard Bargainer
+type: talent
+_id: hardBargainer000
+img: icons/skills/social/trading-injustice-scale-gray.webp
+system:
+  description: >-
+    <p>You make it plain that losing your business would cost a merchant more
+    than any discount you ask for.</p><p>When you make a
+    @Rule[skill.intimidation] check to barter with a merchant, you gain
+    @Rule[dice.boon]{1 Boon}. A failed check lowers the merchant's disposition
+    only if it is a critical failure, and the check always reveals how the
+    merchant regards intimidation.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+    - skill.intimidation
+    - trade.barter
+  nodes:
+    - tou4b
+  iconicSpells: 0
+  training: intimidation
+effects: []
+folder: fldIntimidation0
+ownership:
+  default: 0
+flags: {}
+_stats:
+  systemId: crucible
+  systemVersion: 0.12.0
+  coreVersion: '14.369'
+  createdTime: 1797033600000
+  modifiedTime: 1797033600000
+  lastModifiedBy: null
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+sort: 800000
+_key: '!items!hardBargainer000'

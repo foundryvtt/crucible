@@ -1,0 +1,37 @@
+name: Barker
+type: talent
+_id: barker0000000000
+img: icons/tools/instruments/bell-brass.webp
+system:
+  description: >-
+    <p>You can draw a crowd to any stall, and a merchant who sees the gathering
+    is glad to keep you talking.</p><p>When you make a @Rule[skill.performance]
+    check to barter with a merchant, you gain @Rule[dice.boon]{1 Boon}. A failed
+    check lowers the merchant's disposition only if it is a critical failure,
+    and the check always reveals how the merchant regards performance.</p>
+  actions: []
+  keywords:
+    - playstyle.utility
+    - skill.performance
+    - trade.barter
+  nodes:
+    - pre4c
+  iconicSpells: 0
+  training: performance
+effects: []
+folder: fldPerformance00
+ownership:
+  default: 0
+flags: {}
+_stats:
+  systemId: crucible
+  systemVersion: 0.12.0
+  coreVersion: '14.369'
+  createdTime: 1797033600000
+  modifiedTime: 1797033600000
+  lastModifiedBy: null
+  compendiumSource: null
+  duplicateSource: null
+  exportSource: null
+sort: 800000
+_key: '!items!barker0000000000'

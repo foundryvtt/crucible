@@ -12,7 +12,7 @@ system:
     - playstyle.defensive
     - defense.willpower
   nodes:
-    - tou4b
+    - tou4c
   iconicSpells: 0
 effects: []
 flags: {}
