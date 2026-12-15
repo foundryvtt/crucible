@@ -2813,6 +2813,7 @@
       "GroupEquipment": "Equipment Preparation",
       "GroupPreparation": "Actor Data Preparation",
       "GroupSpellcraft": "Spellcraft Preparation",
+      "GroupTrade": "Trading",
       "Register": "Register Hook Function"
     },
     "KEYWORDS": {

@@ -36,6 +36,12 @@ import {getExpectedWealth} from "../const/trade.mjs";
  */
 
 /**
+ * The trade's copy of its target's personality, keyed by social skill and empty unless the target is a merchant.
+ * Copied when the target joins, its revelations are written back to the target when the trade ends.
+ * @typedef {Record<string, {preference: string, revealed: boolean}>} CrucibleTradePersonality
+ */
+
+/**
  * An item exchanged in a trade, given by one actor to another on the opposite side.
  * @typedef TradeItemLine
  * @property {string} _id             The line id
@@ -136,6 +142,10 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       })),
       confirmations: new fields.TypedObjectField(new fields.ForeignDocumentField(BaseUser,
         {idOnly: true, nullable: false})),
+      personality: new fields.TypedObjectField(new fields.SchemaField({
+        preference: new fields.StringField({required: true, choices: SYSTEM.TRADE.preferences}),
+        revealed: new fields.BooleanField()
+      }), {validateKey: k => k in SYSTEM.TRADE.personality}),
       summary: new fields.ArrayField(new fields.SchemaField({
         name: new fields.StringField({required: true, blank: false}),
         items: new fields.ArrayField(new fields.SchemaField({
@@ -398,6 +408,17 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
+   * Copy the personality of a prospective target, empty for an actor which is not a merchant.
+   * @param {string|null} actorId                 The world actor id
+   * @returns {CrucibleTradePersonality}
+   */
+  static #getPersonality(actorId) {
+    return foundry.utils.deepClone(game.actors.get(actorId)?.system.trade?.personality ?? {});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Is an actor a merchant willing to trade, so that trades with it are barter trades?
    * @param {string|null} actorId                 The world actor id
    * @returns {boolean}
@@ -424,9 +445,14 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     if ( side === "target" ) {
       const isBarter = CrucibleTradeMessage.#isMerchant(actorId) || (this.traders.size > 1);
       const disposition = CrucibleTradeMessage.#getDisposition(actorId);
-      this.#commit({target: actorId, mode: isBarter ? "barter" : "direct", disposition});
+      const personality = _replace(CrucibleTradeMessage.#getPersonality(actorId));
+      this.#commit({target: actorId, mode: isBarter ? "barter" : "direct", disposition, personality});
+      for ( const id of this.participants ) this.#joinActor(id);
     }
-    else this.#commit({traders: [...this._source.traders, actorId]});
+    else {
+      this.#commit({traders: [...this._source.traders, actorId]});
+      if ( this.target ) this.#joinActor(actorId);
+    }
   }
 
   /* -------------------------------------------- */
@@ -437,14 +463,51 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   #detachActor(actorId) {
     if ( !this.getSide(actorId) ) return;
+    const isTarget = actorId === this._source.target;
+    if ( isTarget ) for ( const id of this.participants ) this.#leaveActor(id);
+    else if ( this.target ) this.#leaveActor(actorId);
     const involves = line => (line.from === actorId) || (line.to === actorId);
     this.#commit({
       traders: this._source.traders.filter(id => id !== actorId),
-      target: this._source.target === actorId ? null : this._source.target,
+      target: isTarget ? null : this._source.target,
       items: this._source.items.filter(line => !involves(line)),
       currency: this._source.currency.filter(line => !involves(line))
     });
+    if ( isTarget ) this.updateSource({personality: _replace({})});
     if ( this.isBarter ) this.updateSource({currency: this.#prepareSettlement()});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Let an actor's talents change the trade's copy of its target's personality as the actor joins it.
+   * @param {string} actorId                      The world actor id
+   */
+  #joinActor(actorId) {
+    this.#callTradeHooks(actorId, "joinTrade");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Let an actor's talents change the trade's copy of its target's personality as the actor leaves it.
+   * @param {string} actorId                      The world actor id
+   */
+  #leaveActor(actorId) {
+    this.#callTradeHooks(actorId, "leaveTrade");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Call an actor's trade hooks on a working copy of the trade's personality, then save the copy.
+   * @param {string} actorId                      The world actor id
+   * @param {"joinTrade"|"leaveTrade"} hook       The actor hook
+   */
+  #callTradeHooks(actorId, hook) {
+    const personality = this.toObject().personality;
+    game.actors.get(actorId)?.callActorHooks(hook, this, personality);
+    this.updateSource({personality: _replace(personality)});
   }
 
   /* -------------------------------------------- */
@@ -741,8 +804,8 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    */
   getCheckDC(skillId) {
     const target = game.actors.get(this.target);
-    const preference = target?.system.trade?.personality[skillId];
-    if ( !preference ) throw new Error(`Invalid barter check skill ${skillId}`);
+    const preference = this.personality[skillId]?.preference;
+    if ( !target || !preference ) throw new Error(`Invalid barter check skill ${skillId}`);
     return target.system.skills[skillId].passive + SYSTEM.TRADE.preferences[preference].dc;
   }
 
@@ -785,8 +848,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
       trade.#commit({});
       trade.updateSource({currency: trade.#prepareSettlement()}); // Re-price at the new rates
       if ( trade.revealsPreference(recorded) ) {
-        const {revealed} = game.actors.get(trade.target).system.trade;
-        trade.#targetUpdate = {_id: trade.target, "system.trade.revealed": [...revealed, skillId]};
+        trade.updateSource({personality: {[skillId]: {revealed: true}}});
       }
     });
   }
@@ -800,8 +862,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {boolean}
    */
   revealsPreference(check) {
-    const target = game.actors.get(this.target);
-    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
+    const preference = SYSTEM.TRADE.preferences[this.personality[check.data.type]?.preference];
     if ( !preference ) return false;
     if ( check.data.usage.barter?.reveal ) return true;
     return preference.dc < 0 ? check.isCriticalSuccess : check.isCriticalFailure;
@@ -812,19 +873,23 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Cancel the trade, so that nothing is exchanged. A net loss of disposition from barter checks lasts in full.
+   * Cancel the trade, so that nothing is exchanged. A net loss of disposition from barter checks lasts in full, and
+   * preferences learned during the trade stay learned.
    * @returns {Promise<void>}
    */
   async cancel() {
     return this.#transact(trade => {
       trade.updateSource({status: "cancelled"});
       const target = game.actors.get(trade.target);
+      if ( !trade.isBarter || !target?.system.trade ) return;
+      const update = {_id: target.id, ...trade.#prepareRevealedUpdate(target)};
       const {initial, current} = trade.state.disposition;
       const net = current - initial;
-      if ( !trade.isBarter || !target?.system.trade || (net >= 0) ) return;
-      const {min, max} = SYSTEM.TRADE.disposition;
-      trade.#targetUpdate = {_id: target.id, "system.trade.disposition": Math.clamp(target.system.trade.disposition + net,
-        min, max)};
+      if ( net < 0 ) {
+        const {min, max} = SYSTEM.TRADE.disposition;
+        update["system.trade.disposition"] = Math.clamp(target.system.trade.disposition + net, min, max);
+      }
+      trade.#targetUpdate = update;
     });
   }
 
@@ -970,7 +1035,7 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
 
   /**
    * Prepare the changes a barter trade makes to its target: its net swing in disposition, in full if a loss or scaled
-   * by retention if a gain, and the list value of its items in volume.
+   * by retention if a gain, the list value of its items in volume, and the preferences its traders knew.
    * @param {CrucibleActor} target                The target merchant
    * @returns {object}                            Flattened actor update data
    */
@@ -980,8 +1045,26 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const {disposition: {retained}, value: {total}} = this.state;
     return {
       "system.trade.disposition": Math.clamp(disposition + retained, min, max),
-      "system.trade.volume": volume + total
+      "system.trade.volume": volume + total,
+      ...this.#prepareRevealedUpdate(target)
     };
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the changes which reveal to the target's future trades each preference revealed during this trade.
+   * @param {CrucibleActor} target                The target merchant
+   * @returns {object}                            Flattened actor update data
+   */
+  #prepareRevealedUpdate(target) {
+    const update = {};
+    for ( const [skillId, {revealed}] of Object.entries(this.personality) ) {
+      if ( revealed && (skillId in target.system.trade.personality) ) {
+        update[`system.trade.personality.${skillId}.revealed`] = true;
+      }
+    }
+    return update;
   }
 
   /* -------------------------------------------- */
@@ -1287,9 +1370,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
    * @returns {{display: boolean, label: string, total: string, typeLabel: string}}
    */
   #prepareSwingResult(check) {
-    const target = game.actors.get(this.target);
-    const preference = SYSTEM.TRADE.preferences[target?.system.trade?.personality[check.data.type]];
-    const known = preference && (game.user.isGM || this.revealsPreference(check));
+    const {preference: id, revealed} = this.personality[check.data.type] ?? {};
+    const preference = SYSTEM.TRADE.preferences[id];
+    const known = preference && (game.user.isGM || revealed);
     const swing = this.getCheckSwing(check);
     return {
       display: true,
@@ -1449,7 +1532,9 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
     const targetId = target?.id ?? null;
     const mode = CrucibleTradeMessage.#isMerchant(targetId) ? "barter" : "direct";
     const disposition = CrucibleTradeMessage.#getDisposition(targetId);
-    const trade = new CrucibleTradeMessage({target: targetId, traders, mode, disposition});
+    const personality = CrucibleTradeMessage.#getPersonality(targetId);
+    const trade = new CrucibleTradeMessage({target: targetId, traders, mode, disposition, personality});
+    if ( targetId ) for ( const id of trade.participants ) trade.#joinActor(id);
     return ChatMessage.implementation.create({
       type: "trade",
       system: trade.toObject(),

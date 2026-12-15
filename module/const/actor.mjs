@@ -621,6 +621,18 @@ export const HOOKS = Object.freeze({
     group: "TALENT.HOOKS.GroupCombat",
     argNames: ["turnEndConfig", "turnContext"],
     argLabels: ["item: CrucibleItem", "turnEndConfig: object", "turnContext: object"]
+  },
+
+  // Trading
+  joinTrade: {
+    group: "TALENT.HOOKS.GroupTrade",
+    argNames: ["trade", "personality"],
+    argLabels: ["item: CrucibleItem", "trade: CrucibleTradeMessage", "personality: CrucibleTradePersonality"]
+  },
+  leaveTrade: {
+    group: "TALENT.HOOKS.GroupTrade",
+    argNames: ["trade", "personality"],
+    argLabels: ["item: CrucibleItem", "trade: CrucibleTradeMessage", "personality: CrucibleTradePersonality"]
   }
 });
 

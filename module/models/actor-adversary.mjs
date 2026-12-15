@@ -53,20 +53,22 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
     });
 
     // Trading
-    const personality = {diplomacy: "loved", performance: "liked", deception: "disliked", intimidation: "loathed"};
-    for ( const [skill, initial] of Object.entries(personality) ) {
-      personality[skill] = new fields.StringField({required: true, choices: SYSTEM.TRADE.preferences, initial});
+    const personality = {};
+    for ( const [skill, initial] of Object.entries(SYSTEM.TRADE.personality) ) {
+      personality[skill] = new fields.SchemaField({
+        preference: new fields.StringField({required: true, choices: SYSTEM.TRADE.preferences, initial}),
+        revealed: new fields.BooleanField()
+      });
     }
     schema.trade = new fields.SchemaField({
       enabled: new fields.BooleanField(),
       disposition: new fields.NumberField({...requiredInteger, ...SYSTEM.TRADE.disposition, initial: 0}),
       personality: new fields.SchemaField(personality, {validate: value => {
-        const preferences = Object.values(value ?? {});
+        const preferences = Object.values(value ?? {}).map(p => p.preference);
         if ( new Set(preferences).size !== preferences.length ) {
           throw new Error("Each approach must have a different preference.");
         }
       }}),
-      revealed: new fields.SetField(new fields.StringField({choices: Object.keys(personality)})),
       volume: new CrucibleCurrencyField(),
       stock: new fields.SchemaField({
         preset: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
@@ -384,8 +386,8 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
     legend.textContent = _loc("TRADE.PERSONALITY.Label");
     personality.append(legend);
     for ( const [skill, field] of Object.entries(fields.personality.fields) ) {
-      personality.append(field.toFormGroup({label: _loc(SYSTEM.SKILLS[skill].label)},
-        {name: `personality.${skill}`, value: source.personality[skill], localize: true}));
+      personality.append(field.fields.preference.toFormGroup({label: _loc(SYSTEM.SKILLS[skill].label)},
+        {name: `personality.${skill}.preference`, value: source.personality[skill].preference, localize: true}));
     }
     content.append(personality);
     const data = await foundry.applications.api.DialogV2.input({

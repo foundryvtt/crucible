@@ -235,7 +235,8 @@ export const TIME = Object.freeze({
  * selling cheaper and buying dearer as its opinion of the party improves.
  * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
  *   stockBreadth: {min: number, max: number}, coinShare: number,
- *   preferences: Record<string, {id: string, label: string, icon: string, dc: number}>}}
+ *   preferences: Record<string, {id: string, label: string, icon: string, dc: number}>,
+ *   personality: Record<string, string>}}
  */
 export const TRADE = Object.freeze({
   rates: Object.freeze({sell: 1.25, buy: 0.75}),
@@ -248,7 +249,13 @@ export const TRADE = Object.freeze({
     liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up", dc: -2},
     disliked: {label: "TRADE.PERSONALITY.Disliked", icon: "fa-thumbs-down", dc: 2},
     loathed: {label: "TRADE.PERSONALITY.Loathed", icon: "fa-heart-crack", dc: 4}
-  }))
+  })),
+  personality: Object.freeze({
+    diplomacy: "loved",
+    performance: "liked",
+    deception: "disliked",
+    intimidation: "loathed"
+  })
 });
 
 /* -------------------------------------------- */

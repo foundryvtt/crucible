@@ -299,15 +299,14 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     };
 
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
-    const trade = target.system.trade;
-    if ( !trade ) return {skills: [], rates, disposition, retention};
+    const personality = this.trade.personality;
     const trader = game.actors.get(this.selectedTrader);
     const checks = this.trade.checks;
     const canRoll = !!trader?.isOwner && !checks.some(c => c.data.actorId === trader.id);
-    const skills = Object.keys(trade.personality).sort().map(id => {
+    const skills = Object.keys(personality).sort().map(id => {
       const check = checks.find(c => c.data.type === id);
-      const learned = trade.revealed.has(id) || (!!check && this.trade.revealsPreference(check));
-      const preference = (learned || target.isOwner) ? SYSTEM.TRADE.preferences[trade.personality[id]] : null;
+      const learned = personality[id].revealed;
+      const preference = (learned || target.isOwner) ? SYSTEM.TRADE.preferences[personality[id].preference] : null;
       const rollable = canRoll && !check;
       let tooltip = null;
       if ( rollable ) tooltip = _loc("TRADE.ACTIONS.RollCheck", {actor: trader.name});
@@ -828,10 +827,9 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   static async #onRollCheck(event, target) {
     const trader = game.actors.get(this.selectedTrader);
     if ( !trader?.isOwner ) return;
-    const merchant = game.actors.get(this.trade.target);
     const tried = new Set(this.trade.checks.map(c => c.data.type));
     const skills = {};
-    for ( const id of Object.keys(merchant.system.trade.personality).sort() ) {
+    for ( const id of Object.keys(this.trade.personality).sort() ) {
       if ( !tried.has(id) ) skills[id] = {dc: this.trade.getCheckDC(id)};
     }
     const check = await trader.rollSkill(target.dataset.skill, {
