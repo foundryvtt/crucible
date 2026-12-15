@@ -375,6 +375,137 @@ pages:
       duplicateSource: null
       exportSource: null
     _key: '!journal.pages!exploration00000.skillChecks00000'
+  - sort: 200000
+    name: Bartering
+    type: text
+    _id: bartering0000000
+    system: {}
+    title:
+      show: true
+      level: 1
+    image: {}
+    text:
+      format: 1
+      content: >-
+        <p>Characters exchange goods with one another and with the merchants
+        they meet in a shared trade window. Every character in a trade adds the
+        goods they offer, and the exchange happens only once everyone involved
+        has confirmed it. Only physical items which are not equipped can be
+        traded.</p><h2 class="divider">Direct Trades</h2><p>A <strong>Direct
+        Trade</strong> is a simple exchange between two characters, such as
+        companions sharing out treasure or passing equipment to whoever needs
+        it most. Nobody sets the price of the goods, and the two sides need not
+        be of equal value: a character may give an item away freely, or ask for
+        coin in return.</p><h2 class="divider">Merchants</h2><p>Any adversary
+        can be a merchant. A merchant has a stock of wares to sell, coin with
+        which to buy, a <strong>Disposition</strong> toward the party, and a
+        personality which favors some approaches to bargaining over others.
+        Trading with a merchant is a <strong>Barter Trade</strong>, which the
+        whole party can join at once, each character buying and selling for
+        themselves.</p><p>A merchant's wares suit its trade and its level: a
+        village peddler sells humble goods of modest quality, while a merchant
+        of renown offers finer and rarer items and carries more coin. A
+        merchant restocks its wares about once a week, and the Gamemaster may
+        also give a merchant particular items to sell alongside its usual
+        stock.</p><h3 class="divider">Prices</h3><p>A merchant sells its wares above their
+        list price and buys goods below it. Disposition ranges from -25 to +25,
+        and each point of Disposition moves both prices one percent in the
+        party's favor, so a neutral merchant sells at 125% and buys at 75%,
+        while the friendliest merchant trades at list price.</p><section
+        class="formula"><p class="value">Selling Price</p><p
+        class="equals">=</p><p class="equation">List Price x (125% -
+        Disposition%)</p></section><section class="formula"><p
+        class="value">Buying Price</p><p class="equals">=</p><p
+        class="equation">List Price x (75% + Disposition%)</p></section><p>Each
+        character in a barter trade pays for their own purchases. When a
+        character cannot afford what they buy, their companions with coin to
+        spare make up the difference.</p><h2 class="divider">Barter
+        Checks</h2><p>Before the exchange is made, the party can haggle to
+        improve the merchant's Disposition. Each character in the trade may
+        make one <strong>Barter Check</strong> using a social skill, and each
+        skill can be used only once in a trade. The difficulty of the check is
+        the merchant's passive score in the chosen skill, adjusted by how the
+        merchant feels about that approach.</p><section class="formula"><p
+        class="value">Barter Check Difficulty</p><p class="equals">=</p><p
+        class="equation">Merchant's Passive Skill + Preference
+        Modifier</p></section><table><thead><tr><th><p>Preference</p></th><th><p>Modifier</p></th></tr></thead><tbody><tr><td><p>Loved</p></td><td><p>-4</p></td></tr><tr><td><p>Liked</p></td><td><p>-2</p></td></tr><tr><td><p>Disliked</p></td><td><p>+2</p></td></tr><tr><td><p>Loathed</p></td><td><p>+4</p></td></tr></tbody></table><p>The
+        merchant's Disposition changes by the difference between the check
+        total and its difficulty, rising on a success and falling on a
+        failure. A check which exactly meets its difficulty fails, but changes
+        nothing. The change applies at once to the prices of the current
+        trade.</p><p>A loved approach is the surest way to win the merchant
+        over, while a loathed approach risks the most. Because the size of the
+        change depends on how far the check lands from its difficulty, an easy
+        approach both succeeds more often and gains more when it
+        does.</p><h3 class="divider">Bartering Approaches</h3><p>Each merchant has a different
+        preference for each of the four social skills, and each skill
+        represents a distinct approach to the
+        bargain.</p><dl><dt><p>@Rule[skill.diplomacy]</p></dt><dd><p>Forthright
+        dealing. You win the merchant's trust through honesty, courtesy, and a
+        reputation for fair terms.</p><p><em>"I won't insult you with a low
+        offer. Here is what this is worth to me, and why."</em></p></dd></dl><dl><dt><p>@Rule[skill.performance]</p></dt><dd><p>Showmanship.
+        You put on the song and dance of the marketplace, extolling the virtues
+        of your own goods and finding every flaw in
+        theirs.</p><p><em>"Feel the balance of this blade! And this one of
+        yours, is that a nick in the edge?"</em></p></dd></dl><dl><dt><p>@Rule[skill.deception]</p></dt><dd><p>Bending
+        the truth. You quietly misrepresent what your goods are worth, what
+        theirs are worth, or how many other buyers are waiting for your
+        coin.</p><p><em>"The smith across the square offered me twice this,
+        but I'd rather buy from you."</em></p></dd></dl><dl><dt><p>@Rule[skill.intimidation]</p></dt><dd><p>Pressure.
+        You make the merchant fear the deal that slips away, or promise that
+        how they treat you now will shape every trade to
+        come.</p><p><em>"Take it or leave it. We won't pass through here again
+        if this is how you treat your friends."</em></p></dd></dl><h3 class="divider">Learning
+        Preferences</h3><p>Players do not know a merchant's preferences at
+        first. A Barter Check reveals whether its approach succeeded and how
+        much it moved the merchant, but only a critical result reveals the
+        merchant's feelings for certain. A Critical Success reveals that the
+        merchant favors the approach, if it is loved or liked, and a Critical
+        Failure reveals that the merchant disfavors it, if it is disliked or
+        loathed. Some talents make preferences easier to learn. Once learned, a
+        preference is known to everyone in the trade and remains known in every
+        later trade with that merchant.</p><h2 class="divider">Lasting
+        Disposition</h2><p>When a barter trade ends, its change in Disposition
+        may last beyond it. A loss is always kept in full, even if the trade is
+        abandoned without any exchange. A gain is kept only in proportion to
+        the business the party brings the merchant: the value of the goods
+        exchanged, at the merchant's starting prices, measured against the
+        merchant's <strong>Purse</strong>.</p><section class="formula"><p
+        class="value">Lasting Gain</p><p class="equals">=</p><p
+        class="equation">Disposition Gained x (Value Exchanged / Purse), at
+        most the full gain</p></section><p>A merchant's Purse is the coin it
+        carries, but never less than a third of the expected wealth for its
+        level. A party which trades goods worth as much as the merchant's
+        Purse keeps all of its goodwill.</p><section class="gameplay"><p>The
+        party visits a cloth merchant with a neutral Disposition who loathes
+        being lied to and has a passive Deception of 14. Eliorwen bluffs about
+        a rival's prices with a Deception check against a difficulty of 14 + 4
+        = 18. She rolls 21, raising the merchant's Disposition by 3, so the
+        merchant now sells at 122% and buys at 78%.</p><p>The merchant's Purse
+        is 400g, and the party buys and sells goods worth 200g at its starting
+        prices. When the trade completes, the merchant keeps half of the
+        party's gain, rounded to +2 Disposition for their next
+        visit.</p></section>
+    video:
+      controls: true
+      volume: 0.5
+    src: null
+    category: null
+    ownership:
+      default: -1
+      WRGzDgYAt3ZuX6TU: 3
+    flags: {}
+    _stats:
+      coreVersion: '14.369'
+      systemId: crucible
+      systemVersion: 0.12.0
+      createdTime: null
+      modifiedTime: null
+      lastModifiedBy: null
+      compendiumSource: null
+      duplicateSource: null
+      exportSource: null
+    _key: '!journal.pages!exploration00000.bartering0000000'
 folder: MMeWpMmsLOblp07U
 categories: []
 sort: 850000

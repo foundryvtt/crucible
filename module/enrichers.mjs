@@ -191,16 +191,20 @@ function enrichDND5ESkill([match, terms]) {
  */
 function parseAwardTerms(terms) {
   const pattern = new RegExp(/^(.+?)(\D+)$/);
+  const units = {};
+  for ( const [k, {abbreviation}] of Object.entries(crucible.CONFIG.currency) ) {
+    units[k] = units[abbreviation.toLowerCase()] = k;
+  }
   const currency = {};
   const invalid = [];
   let each = false;
   for ( const part of terms.split(" ") ) {
     if ( !part ) continue;
-    let [, amount, label] = part.match(pattern) ?? [];
-    label = label?.toLowerCase();
+    const [, amount, unit] = part.match(pattern) ?? [];
+    const key = units[unit?.toLowerCase()];
     if ( part === "each" ) each = true;
     else if ( !Roll.validate(amount) ) invalid.push(part);
-    else if ( label in crucible.CONFIG.currency ) currency[label] = amount;
+    else if ( key ) currency[key] = amount;
     else invalid.push(part);
   }
 

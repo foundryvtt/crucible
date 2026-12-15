@@ -179,7 +179,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         trader: !isBarter && ((traders.length > 0) || game.user.isGM),
         target: !!target || (game.user.isGM && !isBarter)
       },
-      balance: this.#prepareBalance(),
+      balance: isBarter ? this.#prepareBalance() : null, // A direct trade need not be balanced
       mode: this.#prepareMode(),
       summaries: isBarter ? traders.map(id => this.#prepareSummary(id)).filter(Boolean) : null,
       checks: isBarter ? await trade.renderChecks() : "",
@@ -220,10 +220,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /**
    * Prepare one item line of the ledger.
    * @param {TradeItemLine} line          The item line
-   * @param {boolean} showGiver           Label the line with its giving actor
+   * @param {boolean} showRecipient       Label the line with its receiving actor
    * @returns {object}
    */
-  #prepareLine(line, showGiver) {
+  #prepareLine(line, showRecipient) {
     const item = this.trade.getItem(line.from, line.item);
     const stack = item?.system.quantity ?? 1;
     const editable = this.trade.canModifyLine(line);
@@ -237,7 +237,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       editable,
       quantityField: editable && (stack > 1) ? new foundry.data.fields.NumberField({integer: true, min: 0, max: stack})
         : null,
-      giver: showGiver ? game.actors.get(line.from)?.name : null,
+      recipient: showRecipient ? game.actors.get(line.to)?.name : null,
       value: this.trade.getItemValue(line, {rates: this.trade.state.rates.current})
     };
   }
@@ -339,7 +339,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const actor = game.actors.get(actorId);
     if ( !actor ) return null;
     const isTarget = trade.getSide(actorId) === "target";
-    const showGivers = isTarget && (trade.traders.size > 1);
+    const showRecipients = isTarget && (trade.traders.size > 1);
     const confirmedBy = game.users.get(trade.confirmations[actorId]);
     let confirmTooltip = _loc("COMMON.Confirm");
     if ( confirmedBy ) {
@@ -354,10 +354,10 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       confirmTooltip,
       signatory: trade.signatories.has(actorId),
       given: trade.currency.reduce((total, l) => total + (l.from === actorId ? l.amount : 0), 0),
-      droppable: isTarget || !trade.isBarter,
+      droppable: !(trade.isBarter && isTarget), // A merchant's offer is filled by purchases from its wares
       removable: !trade.isBarter && game.user.isGM,
       dropHint: _loc("TRADE.DropItems", {actor: actor.name}),
-      items: trade.items.filter(l => l.to === actorId).map(l => this.#prepareLine(l, showGivers))
+      items: trade.items.filter(l => l.from === actorId).map(l => this.#prepareLine(l, showRecipients))
     };
   }
 
@@ -568,26 +568,24 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
   /* -------------------------------------------- */
 
   /**
-   * Offer an item from its owning actor, inferring the recipient from the giver and the drop location.
+   * Offer an item from its owning actor, inferring the recipient from the giver.
    * @param {CrucibleItem} item           The offered item
    * @param {object} [options]
-   * @param {HTMLElement} [options.element]     The element the item was dropped onto
    * @param {number} [options.quantity]         A quantity to offer, otherwise the whole remaining stack
    * @param {CrucibleActor} [options.giver]       The giving actor, if not the item's parent as for generated stock
    * @returns {Promise<void>}
    */
-  async #offerItem(item, {element, quantity, giver=item?.parent}={}) {
+  async #offerItem(item, {quantity, giver=item?.parent}={}) {
     const trade = this.trade;
     if ( !giver || (game.actors.get(giver.id) !== giver) || !trade.getSide(giver.id) ) {
       ui.notifications.warn(_loc("TRADE.ERRORS.ItemUnavailable", {item: item?.name, actor: giver?.name}));
       return;
     }
 
-    // A trader can only give to the target; the target gives to the trader dropped onto, else the selected trader
+    // A trader can only give to the target; the target gives to its only trader, else the selected trader
     let recipient = trade.target;
     if ( giver.id === trade.target ) {
-      const dropped = element?.closest("[data-recipient]")?.dataset.recipient;
-      recipient = trade.traders.has(dropped) ? dropped : this.selectedTrader;
+      recipient = trade.traders.size === 1 ? trade.traders.first() : this.selectedTrader;
       if ( !recipient ) {
         ui.notifications.warn("TRADE.ERRORS.SelectTrader", {localize: true});
         return;
@@ -620,7 +618,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       if ( (actor.type === "adversary") && !this.trade.target ) side = "target";
       return this.#modify("addActors", [actor.id], side);
     }
-    if ( data.type === "Item" ) return this.#offerItem(await fromUuid(data.uuid), {element: event.target});
+    if ( data.type === "Item" ) return this.#offerItem(await fromUuid(data.uuid));
   }
 
   /* -------------------------------------------- */

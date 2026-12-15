@@ -1,8 +1,8 @@
 {{#*inline "header"}}
 <header class="line-item actor-header" data-actor-id="{{id}}">
-    <img class="icon" src="{{img}}" alt="{{name}}" {{#if (and canView (not recipient))}}data-action="viewActor"{{/if}}>
+    <img class="icon" src="{{img}}" alt="{{name}}" {{#if (and canView (or (not recipient) (not @root.isBarter)))}}data-action="viewActor"{{/if}}>
     <div class="title">
-        <h4 {{#if (and canView (not recipient))}}data-action="viewActor"{{/if}}>{{name}}</h4>
+        <h4 {{#if (and canView (or (not recipient) (not @root.isBarter)))}}data-action="viewActor"{{/if}}>{{name}}</h4>
         {{#if recipient}}
         <button type="button" class="currency-given" data-action="editCurrency" {{disabled (not isOwner)}}
                 aria-label="{{localize "TRADE.ACTIONS.EditCurrency"}}" data-tooltip>
@@ -49,7 +49,7 @@
             <img class="icon" src="{{img}}" alt="{{name}}">
             <div class="title">
                 <h4>{{name}}</h4>
-                {{#if giver}}<span class="hint">{{giver}}</span>{{/if}}
+                {{#if recipient}}<span class="hint">{{recipient}}</span>{{/if}}
             </div>
             {{#if quantityField}}
             {{formInput quantityField name=(concat "items." id ".quantity") value=quantity type="number"}}

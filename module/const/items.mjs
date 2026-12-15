@@ -120,8 +120,8 @@ export const ENCHANTMENT_TIERS = defineEnum({
 
 /**
  * The value in copper of a magical enchantment, indexed by its total affix tier, independent of the item it enchants.
- * Through tier 3 the value is 1.5x the cost of a glyph of that tier, which costs 60 gp and triples per tier.
- * Each tier beyond 3 adds 1100 gp, and that increment grows by 80 gp per further tier.
+ * Through tier 3 the value is 1.5x the cost of a glyph of that tier, which costs 60g and triples per tier.
+ * Each tier beyond 3 adds 1100g, and that increment grows by 80g per further tier.
  * @type {readonly number[]}
  */
 export const ENCHANTMENT_VALUES = Object.freeze(Array.from({length: 7}, (_, tier) => {

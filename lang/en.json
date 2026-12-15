@@ -1780,19 +1780,19 @@
   },
   "CURRENCY_DENOMINATIONS": {
     "CP": {
-      "abbreviation": "CP",
+      "abbreviation": "c",
       "label": "Copper"
     },
     "GP": {
-      "abbreviation": "GP",
+      "abbreviation": "g",
       "label": "Gold"
     },
     "PP": {
-      "abbreviation": "PP",
+      "abbreviation": "p",
       "label": "Platinum"
     },
     "SP": {
-      "abbreviation": "SP",
+      "abbreviation": "s",
       "label": "Silver"
     }
   },
@@ -3102,6 +3102,7 @@
       "Restock": "Restock Now",
       "RollCheck": "Make a barter check as {actor}",
       "Start": "Start Trade",
+      "TradeWith": "Trade with {actor}",
       "Unconfirm": "Withdraw Confirmation"
     },
     "BALANCE": {
@@ -3161,7 +3162,7 @@
     "CheckTried": "Tried by {actor}",
     "ConfirmedBy": "Confirmed by {user}",
     "CurrencyTransfer": "Currency {actor} gives to:",
-    "DropItems": "Drag items here to give them to {actor}.",
+    "DropItems": "Drag items here to offer them from {actor}.",
     "DropTarget": "Drag an actor here to set the trade target.",
     "DropTraders": "Drag actors here to add traders.",
     "Funds": "Available Currency",

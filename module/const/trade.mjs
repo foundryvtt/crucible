@@ -35,7 +35,7 @@ export const MERCHANT_PRESETS = Object.freeze({
 
 /**
  * The expected wealth in copper of a character at the start of a level, per the Wealth Progression rules.
- * A threat level below 1 scales the starting wealth of 25 gp, and levels beyond 18 count as 18.
+ * A threat level below 1 scales the starting wealth of 25g, and levels beyond 18 count as 18.
  * @param {number} threatLevel      The level, or a fractional threat level below 1
  * @returns {number}
  */

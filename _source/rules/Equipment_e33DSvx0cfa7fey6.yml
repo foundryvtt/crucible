@@ -359,11 +359,11 @@ pages:
         imbue than the last, so an enchantment of six tiers is worth dozens of
         times more than an enchantment of one.</p><section
         class="gameplay"><p>Suppose a <strong>Standard</strong> quality,
-        unenchanted longsword has a base cost of 5 gp. The same sword crafted at
-        <strong>Fine</strong> quality is worth 27 x 5 = 135 gp.</p><p>If this sword is enchanted with both a tier
-        1 prefix and a tier 1 suffix, its value rises to 405 gp. The physical
-        item is worth 135 gp, the first affix adds 90 gp, and the second affix
-        adds a further 180 gp. Its Rarity rises from 2 to 4.</p></section>
+        unenchanted longsword has a base cost of 5g. The same sword crafted at
+        <strong>Fine</strong> quality is worth 27 x 5 = 135g.</p><p>If this sword is enchanted with both a tier
+        1 prefix and a tier 1 suffix, its value rises to 405g. The physical
+        item is worth 135g, the first affix adds 90g, and the second affix
+        adds a further 180g. Its Rarity rises from 2 to 4.</p></section>
     video:
       controls: true
       volume: 0.5
@@ -869,17 +869,17 @@ pages:
         steadily as the party advances, so later milestones are far more
         lucrative than early ones.</p><section class="formula"><p
         class="value">Wealth Gained</p><p class="equals">=</p><p
-        class="equation">10 gp x Milestone Number</p></section><p>Gamemasters
+        class="equation">10g x Milestone Number</p></section><p>Gamemasters
         need not tally each reward against this figure. A single adventure might
         yield a dragon's hoard or nothing at all, so long as the party's
         fortunes keep roughly to this pace over many sessions of
         play.</p><p>Each level requires more milestones than the last, and the
         treasure gathered toward each milestone is greater than the one before,
         so a character's wealth grows quickly as they advance. A new character
-        begins play with 25 gp of starting equipment. Adding the treasure of
+        begins play with 25g of starting equipment. Adding the treasure of
         every milestone achieved since then gives that character's expected
         wealth:</p><section class="formula"><p class="value">Expected
-        Wealth</p><p class="equals">=</p><p class="equation">25 gp + 5 gp x
+        Wealth</p><p class="equals">=</p><p class="equation">25g + 5g x
         Milestones x (Milestones + 1)</p></section><h2 class="divider">Spending
         Wealth</h2><p>We assume that most characters invest about 80% of their
         wealth in permanent equipment, typically a suit of armor, two weapons,
@@ -892,14 +892,14 @@ pages:
         The same pattern repeats at Superior quality and finally at Masterwork
         quality, where the forging of the item itself becomes the greatest
         expense.</p><section class="gameplay"><p>A character who begins play at
-        level 7 has an expected wealth of about 2,785 gp. About 2,200 gp of that
+        level 7 has an expected wealth of about 2,785g. About 2,200g of that
         is enough to provide Fine armor, weapons, and accessories with two
         affixes each, and the remainder can be spent on consumables and
         supplies.</p></section><h2 class="divider">Expected Wealth by
         Level</h2><p>The following table lists the expected wealth of a
         character at the start of each level, along with an example of the
         equipment a typical character acquires during that level.</p><table><thead><tr><th><p>Level</p></th><th><p>Wealth
-        (gp)</p></th><th><p>Example Equipment
+        (Gold)</p></th><th><p>Example Equipment
         Milestone</p></th></tr></thead><tbody><tr><td><p>1</p></td><td><p>25</p></td><td><p>Standard
         quality starting
         equipment</p></td></tr><tr><td><p>2</p></td><td><p>55</p></td><td><p>Savings

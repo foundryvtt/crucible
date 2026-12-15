@@ -162,7 +162,7 @@ export const CREATURE_CATEGORIES = defineEnum({
 });
 
 /**
- * The starting equipment budget in copper pieces (25 gp).
+ * The starting equipment budget in copper (25g).
  * @type {number}
  */
 export const STARTING_EQUIPMENT_BUDGET = 25 * 100;
@@ -170,7 +170,7 @@ export const STARTING_EQUIPMENT_BUDGET = 25 * 100;
 /**
  * @typedef CrucibleCurrencyDenomination
  * @property {string} label                 A localized name which follows a count, like "Gold" in "6 Gold"
- * @property {string} abbreviation          A short abbreviation for the denomination
+ * @property {string} abbreviation          A short unit which directly follows a count, like "g" in "6g"
  * @property {number} multiplier            A numerical multiplier that quantifies the value of this denomination
  *                                          relative to base currency units
  * @property {string} [icon]                An optional image icon for the denomination.
