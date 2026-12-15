@@ -2,6 +2,7 @@ import AttackRoll from "../dice/attack-roll.mjs";
 import CrucibleAction from "../models/action.mjs";
 import CrucibleSpellAction from "../models/spell-action.mjs";
 import {SYSTEM} from "../const/system.mjs";
+import {getExpectedWealth} from "../const/trade.mjs";
 import {TEMPLATES} from "../chat.mjs";
 import {getEquipmentIndex, migrateEquipmentItem} from "../migrations.mjs";
 const {DialogV2} = foundry.applications.api;
@@ -3199,7 +3200,7 @@ export default class CrucibleActor extends Actor {
     const twister = new foundry.dice.MersenneTwister(seed + 1); // Independent of the item generation sequence
     const random = () => twister.random();
     const {min, max} = SYSTEM.TRADE.stockBreadth;
-    const breadth = min + ((max - min) * random()); // First draw, shared with #restock
+    const breadth = min + ((max - min) * random());
     const {rules, preset} = this.system.trade.stock;
     let stockRules = rules;
     if ( !rules.length ) {
@@ -3258,17 +3259,18 @@ export default class CrucibleActor extends Actor {
   /* -------------------------------------------- */
 
   /**
-   * Replace a merchant's stock with a newly generated one and reset its coin, which falls as its stock broadens.
+   * Replace a merchant's stock with a newly generated one and reset its coin to the rest of its expected net worth,
+   * so a richer stock leaves less coin.
    * @returns {Promise<void>}
    */
   async #restock() {
     const seed = Math.floor(Math.random() * (2 ** 31));
-    const {base, variance} = SYSTEM.TRADE.restockCurrency;
-    const breadth = new foundry.dice.MersenneTwister(seed + 1).random(); // The first draw of #getStockRules
-    const factor = 1 + (variance * (1 - (2 * breadth)));
     const sources = await this.#loadStock(seed);
+    const wealth = getExpectedWealth(this.system.advancement.threatLevel);
+    const value = sources.reduce((total, data) => total + (new Item.implementation(data, {parent: this}).system.price
+      * data.system.quantity), 0);
     await this.update({system: {
-      currency: Math.round(base * this.system.advancement.threatLevel * factor),
+      currency: Math.round(Math.max(wealth - value, SYSTEM.TRADE.coinShare * wealth)),
       trade: {stock: {
         seed,
         untilTime: game.time.worldTime + SYSTEM.TRADE.restockSeconds,
@@ -3290,11 +3292,11 @@ export default class CrucibleActor extends Actor {
     const twister = new foundry.dice.MersenneTwister(seed);
     const random = () => twister.random();
     const sources = [];
-    for ( const {count, price, identifiers=[], itemTypes=[], craft, quality, broken, enchanted, stackable,
+    for ( const {count, price, identifiers=[], itemTypes=[], craft, quality, rarity, broken, enchanted, stackable,
       baseUuid} of rules ) {
       const config = {price, identifiers: [...identifiers], itemTypes: [...itemTypes],
         craft: craft instanceof Set ? [...craft] : craft,
-        quality: quality instanceof Set ? [...quality] : quality, broken: broken ?? undefined,
+        quality: quality instanceof Set ? [...quality] : quality, rarity, broken: broken ?? undefined,
         enchanted: enchanted ?? undefined, stackable: stackable ?? undefined, baseUuid: baseUuid ?? undefined,
         random};
       const items = await Item.implementation.randomizeMany(config, count);

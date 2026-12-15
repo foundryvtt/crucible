@@ -28,6 +28,7 @@ import * as chat from "./module/chat.mjs";
 import CrucibleTooltipManager from "./module/tooltip-manager.mjs";
 import CrucibleTalentNode from "./module/const/talent-node.mjs";
 import {statusEffects} from "./module/const/statuses.mjs";
+import {MERCHANT_PRESETS} from "./module/const/trade.mjs";
 import * as methods from "./module/methods.mjs";
 
 /** @import {CrucibleFootfallSound} from "./module/const/footfalls.mjs"; */
@@ -130,12 +131,16 @@ Hooks.once("init", async function() {
     languages: foundry.utils.deepClone(SYSTEM.ACTOR.LANGUAGES),
 
     /**
-     * Stock presets which a merchant may use, keyed by id. An archetype or actor may name a preset which is not
-     * configured, for example one provided by a module which is no longer active, and such a merchant has no preset.
-     * Stock rules are an array, or a function of the merchant and a seeded random source which returns an array.
-     * @type {Record<string, {label: string, rules?: object[]|function(CrucibleActor, function(): number): object[]}>}
+     * Configuration of trade and the economy. Its stock presets are those which a merchant may use, keyed by id. An
+     * archetype or actor may name a preset which is not configured, for example one provided by a module which is no
+     * longer active, and such a merchant has no preset. Stock rules are an array, or a function of the merchant and a
+     * seeded random source which returns an array.
+     * @type {{presets: Record<string, {label: string,
+     *   rules?: object[]|function(CrucibleActor, function(): number): object[]}>}}
      */
-    tradePresets: foundry.utils.deepClone(SYSTEM.TRADE.presets),
+    trade: {
+      presets: foundry.utils.deepClone(MERCHANT_PRESETS)
+    },
 
     /**
      * Visually scale tokens smaller the farther they are away from the 'camera' (viewed level).
@@ -727,7 +732,7 @@ function preLocalizeConfig() {
   localizeConfigObject(crucible.CONFIG.knowledge);
   localizeConfigObject(crucible.CONFIG.languageCategories);
   localizeConfigObject(crucible.CONFIG.languages);
-  localizeConfigObject(crucible.CONFIG.tradePresets);
+  localizeConfigObject(crucible.CONFIG.trade.presets);
 }
 
 /* -------------------------------------------- */

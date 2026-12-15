@@ -12,7 +12,6 @@ import * as WEAPON from "./weapon.mjs";
 import * as ACCESSORY from "./accessory.mjs";
 import * as ACTOR from "./actor.mjs";
 import * as TALENT from "./talents.mjs";
-import * as TRADE_STOCK from "./trade.mjs";
 import {defineEnum} from "./enum.mjs";
 import {derivedConditions, statusEffects} from "./statuses.mjs";
 
@@ -234,28 +233,16 @@ export const TIME = Object.freeze({
 /**
  * Configuration of trading with merchants. A merchant's rates move one percentage point per point of disposition,
  * selling cheaper and buying dearer as its opinion of the party improves.
- * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, purseFloor: number,
- *   restockSeconds: number, stockBreadth: {min: number, max: number},
- *   restockCurrency: {base: number, variance: number}, presets: Record<string, {label: string, rules?: Function}>,
+ * @type {{rates: {sell: number, buy: number}, disposition: {min: number, max: number}, restockSeconds: number,
+ *   stockBreadth: {min: number, max: number}, coinShare: number,
  *   preferences: Record<string, {id: string, label: string, icon: string, dc: number}>}}
  */
 export const TRADE = Object.freeze({
   rates: Object.freeze({sell: 1.25, buy: 0.75}),
   disposition: Object.freeze({min: -25, max: 25}), // At best, a merchant trades at list price
-  purseFloor: 500, // Per level; the least purse which a trade's value is measured against
   restockSeconds: 60 * 60 * 24 * 7,
-  stockBreadth: Object.freeze({min: 0.55, max: 1.15}), // Factor of stock rule counts drawn at each restock
-  restockCurrency: Object.freeze({base: 2500, variance: 0.25}), // Per level; the broadest stock carries the least
-  presets: Object.freeze({
-    alchemist: {label: "TRADE.PRESETS.Alchemist", rules: TRADE_STOCK.alchemist},
-    arcanist: {label: "TRADE.PRESETS.Arcanist", rules: TRADE_STOCK.arcanist},
-    armorer: {label: "TRADE.PRESETS.Armorer", rules: TRADE_STOCK.armorer},
-    bowyer: {label: "TRADE.PRESETS.Bowyer", rules: TRADE_STOCK.bowyer},
-    general: {label: "TRADE.PRESETS.General", rules: TRADE_STOCK.general},
-    jeweler: {label: "TRADE.PRESETS.Jeweler", rules: TRADE_STOCK.jeweler},
-    tailor: {label: "TRADE.PRESETS.Tailor", rules: TRADE_STOCK.tailor},
-    weaponsmith: {label: "TRADE.PRESETS.Weaponsmith", rules: TRADE_STOCK.weaponsmith}
-  }),
+  stockBreadth: Object.freeze({min: 0.7, max: 1.1}), // Factor of stock rule counts drawn at each restock
+  coinShare: 0.33, // Least share of expected wealth a merchant holds in coin; the rest of its worth is its stock
   preferences: Object.freeze(defineEnum({
     loved: {label: "TRADE.PERSONALITY.Loved", icon: "fa-heart", dc: -4},
     liked: {label: "TRADE.PERSONALITY.Liked", icon: "fa-thumbs-up", dc: -2},

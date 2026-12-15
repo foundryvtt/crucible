@@ -206,7 +206,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {{underpaid: boolean, label: string, amount: number}|null}
    */
   #prepareBalance() {
-    const {balance} = this.trade.getBalance();
+    const {balance} = this.trade.state.balance;
     if ( !balance ) return null;
     const underpaid = balance < 0;
     const target = game.actors.get(this.trade.target)?.name ?? _loc("TRADE.Target");
@@ -237,7 +237,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       quantityField: editable && (stack > 1) ? new foundry.data.fields.NumberField({integer: true, min: 0, max: stack})
         : null,
       giver: showGiver ? game.actors.get(line.from)?.name : null,
-      value: this.trade.getItemValue(line)
+      value: this.trade.getItemValue(line, {rates: this.trade.state.rates.current})
     };
   }
 
@@ -264,7 +264,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {object}
    */
   #preparePersonality(target) {
-    const {sell, buy} = this.trade.rates;
+    const {rates: {current: {sell, buy}}, disposition: {initial: start, current, retention: share, retained}} =
+      this.trade.state;
     const rates = target.isOwner ? {
       buy: _loc("TRADE.RATES.Buy", {pct: Math.round(buy * 100)}),
       sell: _loc("TRADE.RATES.Sell", {pct: Math.round(sell * 100)})
@@ -274,8 +275,6 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     const {min, max} = SYSTEM.TRADE.disposition;
     const toPct = value => Math.round(((value - min) / (max - min)) * 100);
     const formatDisposition = value => (value ? value.signedString() : _loc("TRADE.DISPOSITION.Neutral"));
-    const start = this.trade.disposition;
-    const current = this.trade.currentDisposition;
     const disposition = {
       pct: toPct(current),
       startPct: toPct(start),
@@ -288,14 +287,14 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     };
 
     // The share of the change which lasts beyond the trade
-    const retentionPct = Math.round(this.trade.retention * 100);
+    const retentionPct = Math.round(share * 100);
     const rolled = this.trade.checks.length > 0;
     const formatSwing = value => (value ? value.signedString() : (rolled ? "0" : ""));
     const retention = {
       pct: retentionPct,
       label: `${retentionPct}%`,
       current: formatSwing(current - start),
-      lasting: formatSwing(current < start ? current - start : Math.round((current - start) * this.trade.retention))
+      lasting: formatSwing(retained)
     };
 
     // Preferred approaches, in a fixed order which reveals nothing about preferences unknown to the user
@@ -410,7 +409,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
         img: item.img,
         available,
         showStack: available > 1,
-        price: Math.round(item.system.price * trade.rates.sell),
+        price: Math.round(item.system.price * trade.state.rates.current.sell),
         cssClass: available > 0 ? "" : "unavailable"
       });
     }
@@ -500,6 +499,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
     requestAnimationFrame(() => setTimeout(async () => {
       await target.generateStock();
       this.#stockSeed = seed;
+      this.trade.clearState(); // A restock changes the target's coin
       this.render();
     }));
   }
@@ -698,8 +698,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   static async #onCancelTrade() {
-    const {currentDisposition, disposition, target} = this.trade;
-    const loss = disposition - currentDisposition;
+    const {target, state: {disposition: {initial, current}}} = this.trade;
+    const loss = initial - current;
     let content = `<p>${_loc("TRADE.ACTIONS.CancelConfirm")}</p>`;
     if ( loss > 0 ) {
       const warning = _loc("TRADE.ACTIONS.CancelLoss", {actor: game.actors.get(target)?.name, loss});
