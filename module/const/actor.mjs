@@ -169,7 +169,7 @@ export const STARTING_EQUIPMENT_BUDGET = 25 * 100;
 
 /**
  * @typedef CrucibleCurrencyDenomination
- * @property {string} label                 A human-readable and localized label for the denomination
+ * @property {string} label                 A localized name which follows a count, like "Gold" in "6 Gold"
  * @property {string} abbreviation          A short abbreviation for the denomination
  * @property {number} multiplier            A numerical multiplier that quantifies the value of this denomination
  *                                          relative to base currency units

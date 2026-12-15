@@ -1781,19 +1781,19 @@
   "CURRENCY_DENOMINATIONS": {
     "CP": {
       "abbreviation": "CP",
-      "label": "Copper Pieces"
+      "label": "Copper"
     },
     "GP": {
       "abbreviation": "GP",
-      "label": "Gold Pieces"
+      "label": "Gold"
     },
     "PP": {
       "abbreviation": "PP",
-      "label": "Platinum Pieces"
+      "label": "Platinum"
     },
     "SP": {
       "abbreviation": "SP",
-      "label": "Silver Pieces"
+      "label": "Silver"
     }
   },
   "DAMAGE": {
