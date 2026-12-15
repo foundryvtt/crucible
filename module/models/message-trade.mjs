@@ -489,14 +489,13 @@ export default class CrucibleTradeMessage extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Resolve an item an actor gives in the trade: an item it owns, or one of the wares it offers as a merchant.
+   * Resolve one of the wares an actor offers in the trade, which is undefined if it is no longer tradeable.
    * @param {string} actorId                      The id of the giving actor
    * @param {string} itemId                       The item id
    * @returns {CrucibleItem|undefined}
    */
   getItem(actorId, itemId) {
-    const actor = game.actors.get(actorId);
-    return actor?.items.get(itemId) ?? actor?.tradeWares.get(itemId);
+    return game.actors.get(actorId)?.tradeWares.get(itemId);
   }
 
   /* -------------------------------------------- */

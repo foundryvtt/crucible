@@ -180,8 +180,7 @@ export default class CrucibleTooltipManager extends foundry.helpers.interaction.
   static async #displayTradeWareTooltip(event) {
     const element = event.target;
     const {actorId, itemId} = element.dataset;
-    const actor = game.actors.get(actorId);
-    const item = actor?.items.get(itemId) ?? actor?.tradeWares.get(itemId);
+    const item = game.actors.get(actorId)?.tradeWares.get(itemId);
     if ( typeof item?.renderCard !== "function" ) return;
     event.stopImmediatePropagation();
 

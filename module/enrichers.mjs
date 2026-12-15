@@ -1309,7 +1309,7 @@ async function composeScrollItem(anchor) {
   itemData._stats ??= {};
   itemData._stats.compendiumSource = baseUuid;
   delete itemData._id;
-  return new Item.implementation(itemData);
+  return new Item.implementation(itemData, {preview: true});
 }
 
 /* -------------------------------------------- */

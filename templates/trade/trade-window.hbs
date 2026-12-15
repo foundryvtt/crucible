@@ -144,11 +144,10 @@
                 <summary><h2 class="divider">{{group.label}} <i class="fa-solid fa-chevron-down"></i></h2></summary>
                 <ol class="items-list">
                     {{#each group.items}}
-                    <li class="line-item {{cssClass}}" data-item-id="{{id}}" data-crucible-tooltip="tradeWare" data-tooltip-direction="LEFT" data-actor-id="{{@root.wares.id}}"
-                        {{#if (and available @root.wares.canPurchase)}}data-action="purchase"{{/if}}>
-                        <img class="icon" src="{{img}}" alt="{{name}}">
+                    <li class="line-item {{cssClass}}" data-item-id="{{id}}" data-crucible-tooltip="tradeWare" data-tooltip-direction="LEFT" data-actor-id="{{@root.wares.id}}">
+                        <img class="icon" src="{{img}}" alt="{{name}}" data-action="viewWare">
                         <div class="title">
-                            <h4>{{#if showStack}}<span class="stack">({{available}}) </span>{{/if}}{{name}}</h4>
+                            <h4 {{#if (and available @root.wares.canPurchase)}}data-action="purchase"{{/if}}>{{#if showStack}}<span class="stack">({{available}}) </span>{{/if}}{{name}}</h4>
                         </div>
                         {{formInput @root.currencyField value=price readonly=true}}
                     </li>

@@ -3239,7 +3239,7 @@ export default class CrucibleActor extends Actor {
   #prepareTradeWares() {
     const wares = new foundry.utils.Collection();
     for ( const item of this.items ) {
-      if ( item.isTradeable ) wares.set(item.id, item);
+      if ( item.isTradeable ) wares.set(item.id, new Item.implementation(item.toObject(), {preview: true}));
     }
     const trade = this.system.trade;
     if ( !trade?.enabled || !this.#tradeStock?.sources ) return wares;
@@ -3250,8 +3250,7 @@ export default class CrucibleActor extends Actor {
     for ( const data of this.#tradeStock.sources ) {
       const quantity = data.system.quantity - (purchased[data._id] ?? 0);
       if ( quantity <= 0 ) continue;
-      const item = new Item.implementation({...data, system: {...data.system, quantity}}, {parent: this});
-      wares.set(data._id, item);
+      wares.set(data._id, new Item.implementation({...data, system: {...data.system, quantity}}, {preview: true}));
     }
     return wares;
   }

@@ -55,7 +55,8 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       rollCheck: CrucibleTradeWindow.#onRollCheck,
       selectTrader: CrucibleTradeWindow.#onSelectTrader,
       toggleMode: CrucibleTradeWindow.#onToggleMode,
-      viewActor: CrucibleTradeWindow.#onViewActor
+      viewActor: CrucibleTradeWindow.#onViewActor,
+      viewWare: CrucibleTradeWindow.#onViewWare
     }
   };
 
@@ -770,7 +771,7 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
    * @returns {Promise<void>}
    */
   static async #onPurchase(event, target) {
-    const item = this.trade.getItem(this.trade.target, target.dataset.itemId);
+    const item = this.trade.getItem(this.trade.target, target.closest("[data-item-id]").dataset.itemId);
     await this.#offerItem(item, {quantity: 1, giver: game.actors.get(this.trade.target)});
   }
 
@@ -915,5 +916,19 @@ export default class CrucibleTradeWindow extends HandlebarsApplicationMixin(Appl
       await this.render();
     }
     await actor.sheet.render({force: true});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Open the read-only sheet of a ware.
+   * @this {CrucibleTradeWindow}
+   * @param {PointerEvent} event
+   * @param {HTMLElement} target
+   * @returns {Promise<void>}
+   */
+  static async #onViewWare(event, target) {
+    const item = this.trade.getItem(this.trade.target, target.closest("[data-item-id]").dataset.itemId);
+    await item?.sheet.render({force: true});
   }
 }

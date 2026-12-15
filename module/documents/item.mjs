@@ -123,6 +123,33 @@ export default class CrucibleItem extends foundry.documents.Item {
   }
 
   /* -------------------------------------------- */
+  /*  Data Initialization                         */
+  /* -------------------------------------------- */
+
+  /**
+   * @inheritDoc
+   * @param {object} [options]
+   * @param {boolean} [options.preview=false]     Construct an ephemeral preview, such as a trade ware or random loot
+   */
+  _configure({preview=false, ...options}={}) {
+    super._configure(options);
+
+    /**
+     * Is this an ephemeral preview of an item which every user may observe but none may edit?
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "isPreview", {value: preview, writable: false});
+  }
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
+  _initializeSource(data, options={}) {
+    if ( options.preview ) data = {...data, ownership: {default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER}};
+    return super._initializeSource(data, options);
+  }
+
+  /* -------------------------------------------- */
   /*  Validation                                  */
   /* -------------------------------------------- */
 
@@ -300,7 +327,7 @@ export default class CrucibleItem extends foundry.documents.Item {
 
     // Construct and validate the composed item
     try {
-      return new this(itemData);
+      return new this(itemData, {preview: true});
     } catch(err) {
       const reason = err.cause?.message || err.message;
       ui.notifications.error(game.i18n.format("ITEM.WARNINGS.LootDropError", {name: itemData.name, reason}));
@@ -1080,7 +1107,7 @@ export default class CrucibleItem extends foundry.documents.Item {
       if ( itemData.system.category === "scroll" ) {
         foundry.utils.mergeObject(itemData, CrucibleItem.#randomizeScroll(baseItem, random));
       }
-      return new this(itemData);
+      return new this(itemData, {preview: true});
     }
 
     // Step 2: Restrict to quality + broken + affixTiers combinations permitted by the constraints
@@ -1181,7 +1208,7 @@ export default class CrucibleItem extends foundry.documents.Item {
       name: ae.name, system: ae.system
     })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id, {broken: chosen.broken});
     if ( composed ) itemData.name = composed;
-    return new this(itemData);
+    return new this(itemData, {preview: true});
   }
 
   /* -------------------------------------------- */
