@@ -145,7 +145,7 @@ pages:
         additional bonus to the base damage of the weapon and contribute towards
         its Rarity score.</p><table><thead><tr><th><p>Quality
         Tier</p></th><th><p>Damage Bonus</p></th><th><p>Rarity
-        Modifier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>-2</p></td><td><p>-1</p></td></tr><tr><td><p>Standard</p></td><td><p>0</p></td><td><p>0</p></td></tr><tr><td><p>Fine</p></td><td><p>+1</p></td><td><p>+1</p></td></tr><tr><td><p>Superior</p></td><td><p>+2</p></td><td><p>+2</p></td></tr><tr><td><p>Masterwork</p></td><td><p>+3</p></td><td><p>+4</p></td></tr></tbody></table><p>The
+        Modifier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>-2</p></td><td><p>-1</p></td></tr><tr><td><p>Standard</p></td><td><p>0</p></td><td><p>0</p></td></tr><tr><td><p>Fine</p></td><td><p>+1</p></td><td><p>+2</p></td></tr><tr><td><p>Superior</p></td><td><p>+2</p></td><td><p>+4</p></td></tr><tr><td><p>Masterwork</p></td><td><p>+3</p></td><td><p>+8</p></td></tr></tbody></table><p>The
         quality tier of a weapon is established at its time of initial creation
         and can never be increased after that point.</p><h4>Broken
         Weapons</h4><p>During the course of use, or over the passage of time,
@@ -288,9 +288,12 @@ pages:
         alone.</p><h4>Rarity</h4><p>Item rarity quantifies the uniqueness of the
         item relative to its most common form. An item's Rarity is the sum of
         the rarity modifiers of its quality tier and of any special properties
-        it possesses. Affixes do not change an item's Rarity; the value of an
-        enchantment is counted separately, as described under Item Value
-        Scaling.</p><dl><dt><p>Investment</p></dt><dd
+        it possesses, plus one for every tier of each affix it bears. An item
+        whose enchantment is fixed rather than built from affixes counts a
+        Minor enchantment as 2 tiers, a Major enchantment as 4, and a Legendary
+        enchantment as 6.</p><section class="gameplay"><p>A Masterwork blade,
+        the work of a lifetime, can have a Rarity up to 14: 8 from its base
+        quality and 6 from its affixes.</p></section><dl><dt><p>Investment</p></dt><dd
         data-rule="item.investment"><p>Some items, particularly accessories,
         require the bearer to <strong>invest</strong> in them before their
         magical affixes become active. An item which requires Investment must be
@@ -337,13 +340,19 @@ pages:
         Item Value</p><p class="equals">=</p><p class="equation">Physical Item
         Value + Magical Enchantment Value</p></section><h4>Physical Item
         Value</h4><p>The base cost of an item is the value of its Standard
-        quality, unenchanted form. The value of the physical item scales with
-        its Rarity, which is drawn from its quality tier and special properties
-        alone and does not include its affixes.</p><section class="formula"><p
+        quality, unenchanted form. The physical value of an item depends on its
+        quality tier, and affixes do not change it. Higher quality items are
+        made from better materials by more skilled crafters, so value climbs
+        quickly
+        with each tier, and a Masterwork item is worth hundreds of times its
+        base cost. A Shoddy item is worth half its base cost.</p><section class="formula"><p
         class="value">Physical Item Value</p><p class="equals">=</p><p
-        class="equation">((1 + Rarity)^3) x Base Cost</p></section><p>An item
-        with a negative Rarity, such as a Shoddy item, is instead worth its base
-        cost divided by (1 - Rarity).</p><h4>Magical Enchantment
+        class="equation">Quality Multiplier x Base Cost</p></section><section
+        class="formula"><p class="value">Quality Multiplier</p><p
+        class="equals">=</p><p class="equation">(1 + Quality Rarity
+        Modifier)^3</p></section><table><thead><tr><th><p>Quality
+        Tier</p></th><th><p>Quality
+        Multiplier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>1/2</p></td></tr><tr><td><p>Standard</p></td><td><p>1</p></td></tr><tr><td><p>Fine</p></td><td><p>27</p></td></tr><tr><td><p>Superior</p></td><td><p>125</p></td></tr><tr><td><p>Masterwork</p></td><td><p>729</p></td></tr></tbody></table><h4>Magical Enchantment
         Value</h4><p>The value of an item's enchantment depends only on the
         combined tiers of its @UUID[.Affixes000000000]{Affixes}, and not on the
         type of item or its quality. Each additional tier is more costly to
@@ -351,11 +360,10 @@ pages:
         times more than an enchantment of one.</p><section
         class="gameplay"><p>Suppose a <strong>Standard</strong> quality,
         unenchanted longsword has a base cost of 5 gp. The same sword crafted at
-        <strong>Fine</strong> quality has a Rarity of 2, so the physical item is
-        worth 27 x 5 = 135 gp.</p><p>If this sword is enchanted with both a tier
+        <strong>Fine</strong> quality is worth 27 x 5 = 135 gp.</p><p>If this sword is enchanted with both a tier
         1 prefix and a tier 1 suffix, its value rises to 405 gp. The physical
         item is worth 135 gp, the first affix adds 90 gp, and the second affix
-        adds a further 180 gp.</p></section>
+        adds a further 180 gp. Its Rarity rises from 2 to 4.</p></section>
     video:
       controls: true
       volume: 0.5
@@ -524,7 +532,7 @@ pages:
         and can never be increased after that
         point.</p><table><thead><tr><th><p>Quality Tier</p></th><th><p>Bonus
         Armor</p></th><th><p>Rarity
-        Modifier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>-2</p></td><td><p>-1</p></td></tr><tr><td><p>Standard</p></td><td><p>0</p></td><td><p>0</p></td></tr><tr><td><p>Fine</p></td><td><p>+1</p></td><td><p>+1</p></td></tr><tr><td><p>Superior</p></td><td><p>+2</p></td><td><p>+2</p></td></tr><tr><td><p>Masterwork</p></td><td><p>+3</p></td><td><p>+4</p></td></tr></tbody></table><h2
+        Modifier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>-2</p></td><td><p>-1</p></td></tr><tr><td><p>Standard</p></td><td><p>0</p></td><td><p>0</p></td></tr><tr><td><p>Fine</p></td><td><p>+1</p></td><td><p>+2</p></td></tr><tr><td><p>Superior</p></td><td><p>+2</p></td><td><p>+4</p></td></tr><tr><td><p>Masterwork</p></td><td><p>+3</p></td><td><p>+8</p></td></tr></tbody></table><h2
         class="divider">Enchantment Tier</h2><p><strong>Enchantment</strong> of
         Armor describes its level of magical imbuement. Enchantment provides
         further increases to Bonus Dodge defense and increases item rarity.
@@ -844,23 +852,22 @@ pages:
         land, or a family heirloom, does not count toward a character's
         wealth.</p><p>The guidance on this page describes how wealth tends to
         accumulate over the course of an adventuring career. A Gamemaster can
-        use it to gauge how generously treasure has been awarded, to outfit
-        characters who begin play above level 1, or to tell whether a party has
-        fallen behind or pulled ahead of its peers.</p><p>When this page refers
-        to <strong>Expected Wealth</strong>, it means an average taken across
-        many characters and campaigns. Some parties save carefully, others spend
-        freely, and some lose a fortune to theft or misadventure. No character
+        use it to gauge whether treasure has been awarded too generously or too
+        sparingly, or to outfit characters who begin play above level
+        1.</p><p>When this page refers to <strong>Expected Wealth</strong>, it
+        means an average taken across many characters and campaigns. Some
+        parties save carefully while others spend freely, and a fortune can be
+        lost to theft or misadventure. No character
         is guaranteed to hold their expected wealth at any particular
         level.</p><h2 class="divider">Treasure and Milestones</h2><p>Adventurers
         gain wealth by earning or discovering treasure, whether coin and
         valuables, arms and armor, payment for their services, or the gifts of
         grateful patrons. The treasure a party gathers tends to grow along with
-        the dangers it faces, so we measure its pace against
-        @UUID[Compendium.crucible.rules.JournalEntry.gszlBVQ5fGh3y0I6.JournalEntryPage.9p9MYP9Y0MEWEpSv]{Milestone}
-        progression. On average, the adventures leading to each milestone yield
-        treasure worth about 10 gp for every milestone the party has achieved,
-        roughly 10 gp in pursuit of the 1st milestone, 100 gp in pursuit of the
-        10th, and 500 gp in pursuit of the 50th.</p><section class="formula"><p
+        the dangers it faces, so it is measured by
+        @UUID[Compendium.crucible.rules.JournalEntry.gszlBVQ5fGh3y0I6.JournalEntryPage.9p9MYP9Y0MEWEpSv]{Milestones}.
+        On average, the treasure found on the way to each milestone grows
+        steadily as the party advances, so later milestones are far more
+        lucrative than early ones.</p><section class="formula"><p
         class="value">Wealth Gained</p><p class="equals">=</p><p
         class="equation">10 gp x Milestone Number</p></section><p>Gamemasters
         need not tally each reward against this figure. A single adventure might

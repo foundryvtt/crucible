@@ -21,7 +21,7 @@ import {defineEnum} from "./enum.mjs";
  * @property {string} id            The enchantment tier id
  * @property {string} label         A localized label for the enchantment tier
  * @property {number} bonus         The numeric bonus for this enchantment tier
- * @property {number} rarity        The rarity modifier for this enchantment tier
+ * @property {number} affixTiers    The equivalent total affix tier which prices a fixed enchantment of this tier
  */
 
 /**
@@ -55,21 +55,21 @@ export const QUALITY_TIERS = defineEnum({
   fine: {
     label: "ITEM.QualityFine",
     bonus: 1,
-    rarity: 1,
+    rarity: 2,
     capacity: 2,
     duration: 4
   },
   superior: {
     label: "ITEM.QualitySuperior",
     bonus: 2,
-    rarity: 2,
+    rarity: 4,
     capacity: 4,
     duration: 12
   },
   masterwork: {
     label: "ITEM.QualityMasterwork",
     bonus: 3,
-    rarity: 4,
+    rarity: 8,
     capacity: 6,
     duration: 24
   }
@@ -99,24 +99,38 @@ export const ENCHANTMENT_TIERS = defineEnum({
   mundane: {
     label: "ITEM.EnchantmentMundane",
     bonus: 0,
-    rarity: 0
+    affixTiers: 0
   },
   minor: {
     label: "ITEM.EnchantmentMinor",
     bonus: 1,
-    rarity: 2
+    affixTiers: 2
   },
   major: {
     label: "ITEM.EnchantmentMajor",
     bonus: 2,
-    rarity: 4
+    affixTiers: 4
   },
   legendary: {
     label: "ITEM.EnchantmentLegendary",
     bonus: 3,
-    rarity: 6
+    affixTiers: 6
   }
 });
+
+/**
+ * The value in copper of a magical enchantment, indexed by its total affix tier, independent of the item it enchants.
+ * Through tier 3 the value is 1.5x the cost of a glyph of that tier, which costs 60 gp and triples per tier.
+ * Each tier beyond 3 adds 1100 gp, and that increment grows by 80 gp per further tier.
+ * @type {readonly number[]}
+ */
+export const ENCHANTMENT_VALUES = Object.freeze(Array.from({length: 7}, (_, tier) => {
+  if ( tier === 0 ) return 0;
+  const glyphCost = 6000 * Math.pow(3, Math.min(tier, 3) - 1);
+  const extraTiers = Math.max(tier - 3, 0);
+  const extraValue = (110000 * extraTiers) + (8000 * extraTiers * (extraTiers - 1) / 2);
+  return (1.5 * glyphCost) + extraValue;
+}));
 
 /**
  * Standard physical item properties

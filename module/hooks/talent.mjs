@@ -1376,14 +1376,10 @@ HOOKS.livingWeapon0000 = {
 
 HOOKS.martialartist000 = {
   prepareWeapons(_item, weapons) {
-    const fine = SYSTEM.ITEM.QUALITY_TIERS.fine;
     for ( const w of [weapons.mainhand, weapons.offhand] ) {
-      if ( w?.category !== "unarmed" ) continue;
-      const quality = w.system.config.quality;
-      if ( quality.bonus >= fine.bonus ) continue; // Already Fine or better from another source
-      w.system.damage.weapon += (fine.bonus - quality.bonus);
-      w.system.rarity += (fine.rarity - quality.rarity);
-      w.system.config.quality = fine;
+      if ( (w?.category !== "unarmed") || this.items.has(w.id) ) continue;
+      w.system.damage.weapon += SYSTEM.ITEM.QUALITY_TIERS.fine.bonus;
+      w.system.actionBonuses.enchantment += 1; // Potency I
     }
   }
 };

@@ -828,12 +828,13 @@ export default class CrucibleItem extends foundry.documents.Item {
       return new this(itemData);
     }
 
-    // Step 2: Find every quality + broken + affixTiers combination permitted by the constraints, by resulting rarity
+    // Step 2: Restrict to quality + broken + affixTiers combinations permitted by the constraints
     const QT = crucible.CONST.ITEM.QUALITY_TIERS;
     const allowedQualities = [allowedQuality ?? []].flat();
     const qualityTiers = allowedQualities.length ? allowedQualities.map(q => QT[q]) : Object.values(QT);
     const brokenStates = typeof forcedBroken === "boolean" ? [forcedBroken] : [false, true];
     const affixable = baseItem.system.constructor.AFFIXABLE && !baseItem.system.properties.has("unique");
+    const fixedTiers = affixable ? 0 : baseItem.system.config.enchantment.affixTiers;
     const combinations = new Map();
     for ( const qt of qualityTiers ) {
       if ( !qt ) continue;
@@ -841,22 +842,19 @@ export default class CrucibleItem extends foundry.documents.Item {
         for ( let affixTiers = 0; affixTiers <= (affixable ? qt.capacity : 0); affixTiers++ ) {
           if ( (forcedEnchanted === true) && !affixTiers ) continue;
           if ( (forcedEnchanted === false) && affixTiers ) break;
-          const rarity = qt.rarity + affixTiers - (broken ? 2 : 0);
-          if ( !combinations.has(rarity) ) combinations.set(rarity, []);
-          combinations.get(rarity).push({quality: qt, broken, affixTiers});
+          const rarity = qt.rarity - (broken ? 2 : 0);
+          const p = baseItem.system.constructor.computePrice(basePrice, rarity, affixTiers + fixedTiers);
+          if ( (p < price.min) || (p > price.max) ) continue;
+          if ( !combinations.has(p) ) combinations.set(p, []);
+          combinations.get(p).push({quality: qt, broken, affixTiers});
         }
       }
     }
 
-    // Step 3: Choose a reachable rarity which produces a price within range, then a combination achieving it
-    const validRarities = [];
-    for ( const r of combinations.keys() ) {
-      const p = baseItem.system.constructor.computePrice(basePrice, r);
-      if ( (p >= price.min) && (p <= price.max) ) validRarities.push(r);
-    }
-    if ( !validRarities.length ) return null;
-    validRarities.sort((a, b) => a - b);
-    const viable = combinations.get(validRarities[Math.floor(random() * validRarities.length)]);
+    // Step 3: Choose a price within range uniformly, then a combination that achieves it
+    if ( !combinations.size ) return null;
+    const prices = Array.from(combinations.keys()).sort((a, b) => a - b);
+    const viable = combinations.get(prices[Math.floor(random() * prices.length)]);
     const chosen = viable[Math.floor(random() * viable.length)];
 
     // Step 4: Select random affixes to fill the needed tier budget

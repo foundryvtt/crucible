@@ -760,10 +760,16 @@ pages:
         its Rarity is reduced by 2 for as long as it remains Broken.</p><p>Any
         character may attempt a repair. Doing so requires an appropriate
         workbench and a check of the same Trade Skill which would be used to
-        create the item, against a difficulty set by the Rarity that item will
-        have once repaired:</p><section class="formula"><p class="value">Repair
-        Difficulty</p><p class="equals">=</p><p class="equation">12 + (2 x
-        Rarity)</p></section><p>The result of that check determines what becomes
+        create the item, against a difficulty set by its quality tier.
+        Repairing an item does not affect its enchantment, so its affixes do
+        not add to the difficulty.</p><table><thead><tr><th><p>Quality
+        Tier</p></th><th><p>Repair
+        Difficulty</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>DC
+        10</p></td></tr><tr><td><p>Standard</p></td><td><p>DC
+        12</p></td></tr><tr><td><p>Fine</p></td><td><p>DC
+        16</p></td></tr><tr><td><p>Superior</p></td><td><p>DC
+        20</p></td></tr><tr><td><p>Masterwork</p></td><td><p>DC
+        28</p></td></tr></tbody></table><p>The result of that check determines what becomes
         of the
         item:</p><table><thead><tr><th><p>Result</p></th><th><p>Outcome</p></th></tr></thead><tbody><tr><td><p><strong>Critical
         Success</strong></p></td><td><p>The item is repaired and keeps its
@@ -778,11 +784,11 @@ pages:
         <strong>Shoddy</strong> quality has no lower tier to lose. A Failure
         leaves such an item Broken and otherwise unchanged, and the repair may
         be attempted again.</p><section class="gameplay"><p>A Broken Masterwork
-        longsword bearing three tiers of affixes will have a Rarity of 8 once
-        repaired, and so asks a Smithing check against <strong>DC 28</strong>. A
-        Broken Standard shortbow, at Rarity 0, asks a Fletching check against
-        <strong>DC 12</strong>. The finer the item, the more it demands of the
-        hand which mends it.</p></section><h2 class="divider">Expert
+        longsword bearing three tiers of affixes requires a Smithing check
+        against <strong>DC 28</strong>, the same as an unenchanted one. A Broken
+        Standard shortbow requires a Fletching check against <strong>DC
+        12</strong>. The finer the quality of an item, the more care and
+        materials are required to mend it.</p></section><h2 class="divider">Expert
         Repair</h2><p>Certain Talents grant <strong>Expert Repair</strong>
         within a single trade. A character who has it may attempt repairs of
         that trade without a workbench, though such attempts are
