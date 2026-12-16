@@ -9,7 +9,12 @@ system:
     quick to recover from even the most harrowing of trials.</p><p><strong>Small
     and Nimble.</strong> Your slight frame slips easily out of sight and out of
     grasp. You gain @Rule[dice.boon]{+1 Boon} when you use the @Action[default
-    escape], @Action[default hide], or <strong>Sneak</strong> actions.</p>
+    escape], @Action[Compendium.crucible.talent.Item.hide000000000000 hide]
+    (granted by the
+    @UUID[Compendium.crucible.talent.Item.hide000000000000]{Hide} talent), or
+    @Action[Compendium.crucible.talent.Item.sneak00000000000 sneak] (granted by
+    the@UUID[Compendium.crucible.talent.Item.sneak00000000000]{Sneak} talent)
+    actions.</p>
   actions:
     - id: stoutHeart
       name: Stout Heart
@@ -55,12 +60,12 @@ ownership:
 _id: halflingLineage0
 sort: 600000
 _stats:
-  coreVersion: '14.368'
+  coreVersion: '14.371'
   systemId: crucible
-  systemVersion: 0.11.0
+  systemVersion: 0.12.0
   createdTime: 1790438395519
-  modifiedTime: 1790438422577
-  lastModifiedBy: WRGzDgYAt3ZuX6TU
+  modifiedTime: 1796834823162
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: null
   duplicateSource: null
   exportSource: null

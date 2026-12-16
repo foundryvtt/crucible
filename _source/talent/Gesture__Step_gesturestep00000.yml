@@ -9,7 +9,7 @@ system:
     feet</strong> in a straight line with width equal to your
     @Rule[movement.size]. It deals <strong>2 Base Damage</strong> to targets
     along that line which fail to resist the spell. This gesture does not
-    require any free hands to cast and has a base cost of <strong>3
+    require any free hands to cast and has a base cost of <strong>1
     Action</strong> and <strong>1 Focus</strong>.</p>
   actions: []
   spellcraft: step
@@ -26,11 +26,11 @@ flags:
   core: {}
 _stats:
   systemId: crucible
-  systemVersion: 0.10.2
-  coreVersion: '14.367'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1772307160134
-  modifiedTime: 1789498020037
-  lastModifiedBy: ZXJsFnFZuf21WDAk
+  modifiedTime: 1796830958583
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: Compendium.crucible.talent.gesturestep00000
   duplicateSource: null
   exportSource: null
