@@ -6,8 +6,8 @@ system:
   description: >-
     <p>You have honed your body into a dangerous weapon. Your bare fists are
     treated as weapons of <strong>Fine</strong> quality possessing a tier 1
-    Potency suffix, adding +1 <strong>Enchantment Bonus</strong> as well as 
-    a +1 to base damage.</p>
+    Potency suffix, adding +1 <strong>Enchantment Bonus</strong> as well as  a
+    +1 to base damage.</p>
   actions: []
   keywords:
     - playstyle.melee
