@@ -9,7 +9,7 @@ system:
     - spell.physical
     - damageType.psychic
   nodes:
-    - tou4a
+    - tou4c
   description: >-
     <p>Your raw physicality provides an anchor from which you gain the leverage
     to bend the wills of your enemies. Your usage of the <strong>Rune of

@@ -16,7 +16,7 @@ system:
     - armor.medium
     - armor.heavy
   nodes:
-    - tou4b
+    - tou4a
   iconicSpells: 0
   training: armor
 effects: []

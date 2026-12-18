@@ -20,7 +20,7 @@ system:
     - action.noncombat
     - skill.cooking
   nodes:
-    - tou4d
+    - tou4b
   spellcraft: ''
   iconicSpells: 0
   training: cooking

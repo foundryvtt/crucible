@@ -1433,11 +1433,10 @@ HOOKS.imbueAffix = {
       itemField.toFormGroup({}, {name: "itemUuid"}),
       affixField.toFormGroup({}, {name: "affixUuid"})
     );
-    const data = await foundry.applications.api.DialogV2.prompt({
+    const data = await foundry.applications.api.DialogV2.input({
       window: {title: _loc("ACTIONS.ImbueAffix.Title"), icon: "fa-solid fa-wand-magic-sparkles"},
       content,
-      ok: {label: this.name,
-        callback: (event, button) => new foundry.applications.ux.FormDataExtended(button.form).object},
+      ok: {label: this.name},
       rejectClose: false
     });
     if ( !data?.itemUuid || !data?.affixUuid ) throw new Error(_loc("ACTIONS.ImbueAffix.Required"));

@@ -41,7 +41,6 @@ export default class HTMLCrucibleCurrencyElement extends foundry.applications.el
         img.src = v.icon;
         img.alt = v.label;
         img.setAttribute("aria-label", v.label);
-        img.toggleAttribute("data-tooltip", true);
         l.appendChild(img);
       }
       else l.innerText = v.abbreviation;
@@ -71,6 +70,7 @@ export default class HTMLCrucibleCurrencyElement extends foundry.applications.el
     const isReadonly = this.hasAttribute("readonly");
     const denomination = this.getAttribute("denomination");
     const amounts = crucible.api.documents.CrucibleActor.allocateCurrency(this._value, denomination);
+    this.dataset.tooltipText = HTMLCrucibleCurrencyElement.#describeAmounts(amounts);
     for ( const [k, v] of Object.entries(amounts) ) {
       const input = this.#inputs[k];
       const span = this.#spans[k];
@@ -162,12 +162,30 @@ export default class HTMLCrucibleCurrencyElement extends foundry.applications.el
   /* -------------------------------------------- */
 
   /**
+   * Describe allocated currency amounts in words, such as "9 Platinum, 6 Gold, 4 Silver".
+   * @param {Record<string, number>} amounts      Amounts by denomination, ordered from most valuable
+   * @returns {string}
+   */
+  static #describeAmounts(amounts) {
+    const parts = [];
+    for ( const [k, v] of Object.entries(amounts) ) {
+      if ( v ) parts.push(`${v} ${crucible.CONFIG.currency[k].label}`);
+    }
+    if ( !parts.length ) {
+      const base = Object.values(crucible.CONFIG.currency).find(d => d.multiplier === 1);
+      parts.push(`0 ${base.label}`);
+    }
+    return game.i18n.getListFormatter({type: "unit"}).format(parts);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Create a HTMLCrucibleCurrencyElement using provided configuration data.
    * @param {FormInputConfig<string> & FilePickerInputConfig} config
    */
   static create(config) {
     const picker = document.createElement(this.tagName);
-    picker.name = config.name;
     picker.setAttribute("value", config.value || "0");
     foundry.applications.fields.setInputAttributes(picker, config);
     return picker;

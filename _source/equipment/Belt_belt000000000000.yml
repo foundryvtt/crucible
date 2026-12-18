@@ -4,6 +4,7 @@ img: icons/equipment/waist/belt-buckle-square-red.webp
 system:
   identifier: belt
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 0
   price: 80

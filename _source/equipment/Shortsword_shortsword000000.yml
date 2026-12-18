@@ -8,6 +8,7 @@ flags:
     crucibleOverride: true
 system:
   category: balanced1
+  craft: smithing
   quantity: 1
   weight: 3
   price: 240

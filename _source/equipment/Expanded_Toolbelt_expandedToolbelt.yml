@@ -4,6 +4,7 @@ img: icons/containers/ammunition/bullets-belt.webp
 system:
   identifier: expandedToolbelt
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 3
   price: 100
@@ -12,7 +13,8 @@ system:
   enchantment: mundane
   equipped: false
   invested: false
-  properties: []
+  properties:
+    - unique
   description:
     public: >-
       <p>An expanded toolbelt in the form of a utility belt, a bandolier, or an

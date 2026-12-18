@@ -19,6 +19,7 @@ export default class CrucibleGroupActorSheet extends api.HandlebarsApplicationMi
       awardMilestone: {handler: CrucibleGroupActorSheet.#onAwardMilestone, buttons: [0, 2]},
       memberRemove: CrucibleGroupActorSheet.#onMemberRemove,
       memberSheet: CrucibleGroupActorSheet.#onMemberSheet,
+      memberTrade: CrucibleGroupActorSheet.#onMemberTrade,
       cyclePace: CrucibleGroupActorSheet.#onCyclePace,
       recover: CrucibleGroupActorSheet.#onRecover,
       rest: CrucibleGroupActorSheet.#onRest,
@@ -158,6 +159,7 @@ export default class CrucibleGroupActorSheet extends api.HandlebarsApplicationMi
         editQuantity,
         hasQuantity: !editQuantity && (member.quantity > 1),
         hasResources: false,
+        canTrade: !!a && crucible.api.models.CrucibleTradeMessage.canStartTrade(a),
         tags: a?.getTags() || {}
       };
       if ( member.actor ) {
@@ -304,6 +306,23 @@ export default class CrucibleGroupActorSheet extends api.HandlebarsApplicationMi
     const actorId = li.dataset.actorId;
     const actor = game.actors.get(actorId);
     actor?.sheet?.render({force: true});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Start a trade with a group member actor.
+   * @this {CrucibleGroupActorSheet}
+   * @type {ApplicationClickAction}
+   */
+  static async #onMemberTrade(event, target) {
+    const actor = game.actors.get(target.closest("li.member").dataset.actorId);
+    if ( !actor ) return;
+    try {
+      await crucible.api.models.CrucibleTradeMessage.start({target: actor});
+    } catch(err) {
+      ui.notifications.warn(err.message);
+    }
   }
 
   /* -------------------------------------------- */

@@ -4,6 +4,7 @@ img: icons/consumables/potions/bottle-bulb-corked-glowing-red.webp
 system:
   identifier: healingElixir
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 400

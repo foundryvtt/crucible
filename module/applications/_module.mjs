@@ -42,6 +42,9 @@ export {default as CrucibleJournalSheet} from "./sheets/journal.mjs";
 // Sidebar Apps
 export {default as CrucibleCombatTracker} from "./sidebar/combat-tracker.mjs";
 
+// Trade Apps
+export {default as CrucibleTradeWindow} from "./trade/trade-window.mjs";
+
 // Canvas Apps
 export {default as CrucibleTokenHUD} from "./hud/token-hud.mjs";
 

@@ -20,6 +20,29 @@
  */
 
 /**
+ * @typedef CrucibleItemRandomizeOptions
+ * Constraints on a randomized item; each omitted constraint leaves that aspect of the item unconstrained.
+ * @property {{min?: number, max?: number}} [price]     Price range in currency
+ * @property {string} [baseUuid]                        UUID of a specific base item to enchant
+ * @property {string[]} [identifiers]                   Identifiers of eligible base items
+ * @property {string|string[]} [itemTypes]              Item type or "type.category" filter(s)
+ * @property {string|string[]} [craft]                  Trade Skill(s) which made the base item, "" for none
+ * @property {string|string[]} [quality]                Quality tier, or tiers, which the item may have
+ * @property {{min?: number, max?: number}} [rarity]    Overall rarity range, exceeded only by unreachable bases
+ * @property {boolean} [broken]                         Force the item to be broken or not
+ * @property {boolean} [enchanted]                      Force the item to bear affixes or not
+ * @property {boolean} [stackable]                      Require a stackable item, priced as a whole stack
+ * @property {number} [maxRetries=10]                   Maximum retry attempts
+ * @property {function(): number} [random]              A source of random numbers in [0, 1)
+ */
+
+/**
+ * @typedef {Pick<CrucibleItemRandomizeOptions, "quality"|"broken"|"enchanted"|"random">
+ *   & {price: {min: number, max: number}, rarity: {min: number, max: number}}} CrucibleItemRandomizeConstraints
+ * Randomization constraints resolved for each draw, with price and rarity ranges bounded at both ends.
+ */
+
+/**
  * An Item subclass which handles system specific logic for the Item document type.
  */
 export default class CrucibleItem extends foundry.documents.Item {
@@ -74,6 +97,14 @@ export default class CrucibleItem extends foundry.documents.Item {
     return this.system.activeEffectsSuppressed || false;
   }
 
+  /**
+   * Can this item be offered in a trade?
+   * @type {boolean}
+   */
+  get isTradeable() {
+    return (this.system instanceof crucible.api.models.CruciblePhysicalItem) && !this.system.equipped;
+  }
+
   /* -------------------------------------------- */
 
   /**
@@ -89,6 +120,33 @@ export default class CrucibleItem extends foundry.documents.Item {
       obj.system[field] = source[field];
       return obj;
     }, {_id: this.id, system: {}});
+  }
+
+  /* -------------------------------------------- */
+  /*  Data Initialization                         */
+  /* -------------------------------------------- */
+
+  /**
+   * @inheritDoc
+   * @param {object} [options]
+   * @param {boolean} [options.preview=false]     Construct an ephemeral preview, such as a trade ware or random loot
+   */
+  _configure({preview=false, ...options}={}) {
+    super._configure(options);
+
+    /**
+     * Is this an ephemeral preview of an item which every user may observe but none may edit?
+     * @type {boolean}
+     */
+    Object.defineProperty(this, "isPreview", {value: preview, writable: false});
+  }
+
+  /* -------------------------------------------- */
+
+  /** @inheritDoc */
+  _initializeSource(data, options={}) {
+    if ( options.preview ) data = {...data, ownership: {default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER}};
+    return super._initializeSource(data, options);
   }
 
   /* -------------------------------------------- */
@@ -260,7 +318,7 @@ export default class CrucibleItem extends foundry.documents.Item {
     const {quality: baseQuality, properties} = baseItem.system;
     const unmarked = properties.has("natural") || (itemData.system.quality === baseQuality);
     itemData.name = name || crucible.api.models.CruciblePhysicalItem.composeItemName(baseItem.name, affixEffects,
-      unmarked ? "" : itemData.system.quality) || baseItem.name;
+      unmarked ? "" : itemData.system.quality, {broken}) || baseItem.name;
 
     // Flag compendium source
     itemData._stats ??= {};
@@ -269,7 +327,7 @@ export default class CrucibleItem extends foundry.documents.Item {
 
     // Construct and validate the composed item
     try {
-      return new this(itemData);
+      return new this(itemData, {preview: true});
     } catch(err) {
       const reason = err.cause?.message || err.message;
       ui.notifications.error(game.i18n.format("ITEM.WARNINGS.LootDropError", {name: itemData.name, reason}));
@@ -376,12 +434,12 @@ export default class CrucibleItem extends foundry.documents.Item {
       }
     }
 
-    // Procedurally rename for a quality tier change, unless the update also explicitly renames the item
-    const newQuality = data.system?.quality;
-    if ( newQuality && (newQuality !== this.system.quality) ) {
+    // Procedurally rename for a quality tier or broken state change, unless the update also explicitly renames the item
+    const {quality=this.system.quality, broken=this.system.broken} = data.system ?? {};
+    if ( (quality !== this.system.quality) || (broken !== this.system.broken) ) {
       const isRenamed = ("name" in data) && (data.name !== this.name);
       if ( !isRenamed && (await this.hasProceduralName()) ) {
-        data.name = await this.getProceduralName({quality: newQuality});
+        data.name = await this.getProceduralName({quality, broken});
       }
     }
   }
@@ -508,6 +566,29 @@ export default class CrucibleItem extends foundry.documents.Item {
   /* -------------------------------------------- */
 
   /**
+   * Build a @Loot enricher string representing this item's base, affixes, quality, and name.
+   * @returns {Promise<string>} The enricher string
+   */
+  async toLootEnricher() {
+    const baseUuid = this._stats?.compendiumSource;
+    const baseItem = await fromUuid(baseUuid);
+    if ( !baseItem ) throw new Error("Item has no compendium source for enricher reconstruction.");
+    const existingAffixes = baseItem.effects.filter(e => e.type === "affix").map(e => e.system.identifier);
+    const tokens = [];
+    for ( const effect of (this.effects ?? []) ) {
+      if ( (effect.type !== "affix") || existingAffixes.includes(effect.system.identifier) ) continue;
+      const id = effect.system.identifier;
+      const tier = effect.system.tier.value;
+      tokens.push(tier === 1 ? id : `${id}=${tier}`);
+    }
+    tokens.push(`quality=${this.system.quality}`);
+    if ( this.system.broken ) tokens.push("broken=true");
+    return `@Loot[${baseUuid} ${tokens.join(" ")}]{${this.name}}`;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Display changes to the Item as scrolling combat text.
    * @param {object} changed
    * @private
@@ -530,6 +611,23 @@ export default class CrucibleItem extends foundry.documents.Item {
         });
       }
     }
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Format a currency value as a human-readable string with denomination abbreviations.
+   * @param {number} value    The total currency value in base units
+   * @returns {string}
+   */
+  static formatCurrency(value) {
+    const allocated = crucible.api.documents.CrucibleActor.allocateCurrency(value);
+    const parts = [];
+    for ( const [key, amount] of Object.entries(allocated) ) {
+      if ( !amount ) continue;
+      parts.push(`${amount}${game.i18n.localize(crucible.CONFIG.currency[key].abbreviation)}`);
+    }
+    return parts.join(" ") || "0";
   }
 
   /* -------------------------------------------- */
@@ -655,217 +753,7 @@ export default class CrucibleItem extends foundry.documents.Item {
   }
 
   /* -------------------------------------------- */
-  /*  Randomization                               */
-  /* -------------------------------------------- */
-
-  /**
-   * Generate a randomized loot item within a given price budget.
-   * @param {object} options
-   * @param {{min: number, max: number}} options.price   Required price range in currency
-   * @param {string} [options.baseUuid]                  Optional UUID of a specific base item to enchant
-   * @param {string|string[]} [options.itemTypes]         Optional item type or "type.category" filter(s)
-   * @param {string} [options.quality]                   Optional forced quality tier
-   * @param {number} [options.maxRetries=10]             Maximum retry attempts
-   * @returns {Promise<CrucibleItem>}
-   */
-  static async randomize({price, baseUuid, itemTypes, quality, maxRetries=10}={}) {
-    if ( !Number.isNumeric(price?.min) || !Number.isNumeric(price?.max) ) {
-      throw new Error("A price range {min, max} is required.");
-    }
-    const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
-
-    // Load all equipment items and all affixes from configured packs
-    const allEquipment = [];
-    for ( const packId of crucible.CONFIG.packs.equipment ) {
-      const pack = game.packs.get(packId);
-      if ( pack ) allEquipment.push(...await pack.getDocuments());
-    }
-    const allAffixes = [];
-    for ( const packId of crucible.CONFIG.packs.affix ) {
-      const pack = game.packs.get(packId);
-      if ( pack ) allAffixes.push(...await pack.getDocuments());
-    }
-
-    // Filter base item candidates
-    let candidates;
-    if ( baseUuid ) {
-      const item = await fromUuid(baseUuid);
-      if ( !item ) throw new Error(`Base item "${baseUuid}" not found.`);
-      candidates = [item];
-    } else {
-      const AffixModel = CONFIG.ActiveEffect.dataModels.affix;
-      const allowedTypes = [itemTypes ?? []].flat();
-      candidates = allEquipment.filter(item => {
-        if ( !(item.system instanceof crucible.api.models.CruciblePhysicalItem) ) return false;
-        if ( !allowedTypes.length && !affixableTypes.has(item.type) ) return false;
-        if ( !AffixModel.allowsItemType(allowedTypes, item.type, item.system.category) ) return false;
-        if ( item.system.price > price.max ) return false;
-        return true;
-      });
-    }
-    if ( !candidates.length ) throw new Error("No eligible base items found for the given constraints.");
-
-    // Attempt randomization with retries
-    for ( let attempt = 0; attempt < maxRetries; attempt++ ) {
-      try {
-        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality});
-        if ( result ) return result;
-      } catch(err) {
-        if ( attempt === (maxRetries - 1) ) throw err;
-      }
-    }
-    throw new Error(`Failed to generate a valid randomized item within ${maxRetries} attempts.`);
-  }
-
-  /* -------------------------------------------- */
-
-  /**
-   * A single attempt at randomizing an item.
-   * @param {CrucibleItem[]} candidates                 Eligible base items
-   * @param {ActiveEffect[]} allAffixes                 All affix documents from the compendium
-   * @param {object} context                            Shared context
-   * @param {{min: number; max: number}} context.price  Required price range in currency
-   * @param {string} [context.quality]                  Optional forced quality tier
-   * @returns {CrucibleItem|null}
-   */
-  static #randomizeAttempt(candidates, allAffixes, {price, quality: forcedQuality}) {
-
-    // Step 1: Select a random base item
-    const baseItem = candidates[Math.floor(Math.random() * candidates.length)];
-    const basePrice = baseItem.system._source.price;
-
-    // Step 2: Determine which rarity values produce a price within range
-    const validRarities = [];
-    for ( let r = -3; r <= 10; r++ ) {
-      const p = baseItem.system.constructor.computePrice(basePrice, r);
-      if ( (p >= price.min) && (p <= price.max) ) validRarities.push(r);
-    }
-    if ( !validRarities.length ) return null;
-    const targetRarity = validRarities[Math.floor(Math.random() * validRarities.length)];
-
-    // Step 3: Find a quality + broken + affixTiers combination that achieves target rarity
-    const QT = crucible.CONST.ITEM.QUALITY_TIERS;
-    const qualityTiers = forcedQuality ? [QT[forcedQuality]] : Object.values(QT);
-    const viable = [];
-    for ( const qt of qualityTiers ) {
-      if ( !qt ) continue;
-      for ( const broken of [false, true] ) {
-        const needed = targetRarity - qt.rarity - (broken ? -2 : 0);
-        if ( (needed < 0) || (needed > qt.capacity) ) continue;
-
-        // Verify prefix/suffix split is achievable
-        const half = qt.capacity / 2;
-        if ( needed > (half * 2) ) continue;
-        viable.push({quality: qt, broken, affixTiers: needed});
-      }
-    }
-    if ( !viable.length ) return null;
-    const chosen = viable[Math.floor(Math.random() * viable.length)];
-
-    // Step 4: Select random affixes to fill the needed tier budget
-    const eligibleAffixes = allAffixes.filter(a => {
-      if ( a.type !== "affix" ) return false;
-      if ( a.system.identifier in baseItem.system.affixes ) return false;
-      return a.system.allowsItem(baseItem);
-    });
-    const prefixPool = eligibleAffixes.filter(a => a.system.affixType === "prefix");
-    const suffixPool = eligibleAffixes.filter(a => a.system.affixType === "suffix");
-
-    const affixEffects = [];
-    if ( chosen.affixTiers > 0 ) {
-      const half = chosen.quality.capacity / 2;
-
-      // Randomly split budget between prefix and suffix within capacity
-      const maxPrefix = Math.min(chosen.affixTiers, half);
-      const minPrefix = Math.max(0, chosen.affixTiers - half);
-      const prefixBudget = minPrefix + Math.floor(Math.random() * (maxPrefix - minPrefix + 1));
-      const suffixBudget = chosen.affixTiers - prefixBudget;
-
-      // Draw affixes for each budget
-      const drawAffixes = (pool, budget) => {
-        const drawn = [];
-        const used = new Set();
-        let remaining = budget;
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        for ( const affix of shuffled ) {
-          if ( remaining <= 0 ) break;
-          if ( used.has(affix.system.identifier) ) continue;
-          const tier = Math.min(remaining, affix.system.tier.max);
-          if ( tier < affix.system.tier.min ) continue;
-          const data = affix.toObject();
-          data.system.tier.value = tier;
-          drawn.push(data);
-          used.add(affix.system.identifier);
-          remaining -= tier;
-        }
-        return remaining === 0 ? drawn : null;
-      };
-
-      const prefixResult = drawAffixes(prefixPool, prefixBudget);
-      const suffixResult = drawAffixes(suffixPool, suffixBudget);
-      if ( !prefixResult || !suffixResult ) return null;
-      affixEffects.push(...prefixResult, ...suffixResult);
-    }
-
-    // Step 5: Compose the item
-    const itemData = baseItem.toObject();
-    itemData.system.quality = chosen.quality.id;
-    itemData.system.broken = chosen.broken;
-    itemData.effects = [...(itemData.effects || []), ...affixEffects];
-
-    // Compose item name
-    const composed = baseItem.system.constructor.composeItemName(baseItem.name, affixEffects.map(ae => ({
-      name: ae.name, system: ae.system
-    })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id);
-    if ( composed ) itemData.name = composed;
-
-    // Flag compendium source
-    itemData._stats ??= {};
-    itemData._stats.compendiumSource = baseItem.uuid;
-    delete itemData._id;
-    return new this(itemData);
-  }
-
-  /* -------------------------------------------- */
-
-  /**
-   * Format a currency value as a human-readable string with denomination abbreviations.
-   * @param {number} value    The total currency value in base units
-   * @returns {string}
-   */
-  static formatCurrency(value) {
-    const allocated = crucible.api.documents.CrucibleActor.allocateCurrency(value);
-    const parts = [];
-    for ( const [key, amount] of Object.entries(allocated) ) {
-      if ( !amount ) continue;
-      parts.push(`${amount}${game.i18n.localize(crucible.CONFIG.currency[key].abbreviation)}`);
-    }
-    return parts.join(" ") || "0";
-  }
-
-  /* -------------------------------------------- */
-
-  /**
-   * Build an @Loot enricher string representing this item's base, affixes, quality, and name.
-   * @returns {Promise<string>} The enricher string
-   */
-  async toLootEnricher() {
-    const baseUuid = this._stats?.compendiumSource;
-    const baseItem = await fromUuid(baseUuid);
-    if ( !baseItem ) throw new Error("Item has no compendium source for enricher reconstruction.");
-    const existingAffixes = baseItem.effects.filter(e => e.type === "affix").map(e => e.system.identifier);
-    const tokens = [];
-    for ( const effect of (this.effects ?? []) ) {
-      if ( (effect.type !== "affix") || existingAffixes.includes(effect.system.identifier) ) continue;
-      const id = effect.system.identifier;
-      const tier = effect.system.tier.value;
-      tokens.push(tier === 1 ? id : `${id}=${tier}`);
-    }
-    tokens.push(`quality=${this.system.quality}`);
-    if ( this.system.broken ) tokens.push("broken=true");
-    return `@Loot[${baseUuid} ${tokens.join(" ")}]{${this.name}}`;
-  }
-
+  /*  Procedural Naming                           */
   /* -------------------------------------------- */
 
   /**
@@ -875,15 +763,16 @@ export default class CrucibleItem extends foundry.documents.Item {
    * @param {string} [options.baseName]                 A base item name overriding the resolved base item
    * @param {CrucibleActiveEffect[]} [options.affixes]  Affix effects overriding the item's own affixes
    * @param {string} [options.quality]                  A quality tier id overriding the item's current quality
+   * @param {boolean} [options.broken]                  A broken state overriding the item's current state
    * @returns {Promise<string>}    The procedural name, or the current name if one cannot be composed
    */
-  async getProceduralName({baseName, affixes, quality=this.system.quality}={}) {
+  async getProceduralName({baseName, affixes, quality=this.system.quality, broken=this.system.broken}={}) {
     if ( !(this.system instanceof crucible.api.models.CruciblePhysicalItem) ) return this.name;
     baseName ??= await this.#getBaseItemName();
     if ( !baseName ) return this.name;
     affixes ??= this.effects.filter(e => e.type === "affix");
     if ( this.system.properties.has("natural") ) quality = ""; // Natural weapons and armor never display quality
-    return this.system.constructor.composeItemName(baseName, affixes, quality);
+    return this.system.constructor.composeItemName(baseName, affixes, quality, {broken});
   }
 
   /* -------------------------------------------- */
@@ -901,7 +790,9 @@ export default class CrucibleItem extends foundry.documents.Item {
     const cls = this.system.constructor;
     const natural = this.system.properties.has("natural");
     for ( const quality of Object.keys(crucible.CONST.ITEM.QUALITY_TIERS) ) {
-      if ( this.name === cls.composeItemName(baseName, affixes, natural ? "" : quality) ) return true;
+      for ( const broken of [false, true] ) {
+        if ( this.name === cls.composeItemName(baseName, affixes, natural ? "" : quality, {broken}) ) return true;
+      }
     }
     return false;
   }
@@ -937,6 +828,22 @@ export default class CrucibleItem extends foundry.documents.Item {
       }
     }
     return null;
+  }
+
+  /* -------------------------------------------- */
+  /*  Randomization                               */
+  /* -------------------------------------------- */
+
+  /**
+   * Generate a randomized loot item within given constraints.
+   * @param {CrucibleItemRandomizeOptions} [options]
+   * @returns {Promise<CrucibleItem>}
+   */
+  static async randomize({price, baseUuid, identifiers, itemTypes, craft, quality, rarity, broken, enchanted,
+    stackable, maxRetries=10, random=Math.random}={}) {
+    const sources = await CrucibleItem.#loadRandomizeSources();
+    return CrucibleItem.#randomize(sources, {price, baseUuid, identifiers, itemTypes, craft, quality, rarity, broken,
+      enchanted, stackable, maxRetries, random});
   }
 
   /* -------------------------------------------- */
@@ -1034,6 +941,298 @@ export default class CrucibleItem extends foundry.documents.Item {
         quality: data.quality || null
       }}}
     });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate several randomized loot items from the same options, loading the equipment and affix packs only once.
+   * Items which cannot be generated within the constraints are omitted.
+   * @param {CrucibleItemRandomizeOptions} config       Constraints shared by every generated item
+   * @param {number} quantity                           The number of items to generate
+   * @returns {Promise<CrucibleItem[]>}
+   */
+  static async randomizeMany(config, quantity) {
+    const sources = await CrucibleItem.#loadRandomizeSources();
+    const items = [];
+    for ( let i = 0; i < quantity; i++ ) {
+      try {
+        items.push(await CrucibleItem.#randomize(sources, config));
+      } catch(err) {
+        console.warn(`Crucible | ${err.message}`);
+      }
+    }
+    return items;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Does a fixed item, which randomization draws as is, satisfy the randomization constraints unaltered?
+   * @param {CrucibleItem} item                         The fixed item
+   * @param {Omit<CrucibleItemRandomizeConstraints, "random">} constraints  Constraints on the drawn item
+   * @returns {boolean}
+   */
+  static #allowsFixedItem(item, {price, quality, rarity, broken, enchanted}) {
+    const allowedQualities = [quality ?? []].flat();
+    if ( allowedQualities.length && !allowedQualities.includes(item.system.quality) ) return false;
+    if ( (item.system.rarity < rarity.min) || (item.system.rarity > rarity.max) ) return false;
+    if ( (typeof broken === "boolean") && (broken !== item.system.broken) ) return false;
+    const hasAffixes = item.effects.some(e => e.type === "affix");
+    if ( (typeof enchanted === "boolean") && (enchanted !== hasAffixes) ) return false;
+    return (item.system.price >= price.min) && (item.system.price <= price.max);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Can randomization roll an item's quality and affixes, rather than drawing it as is?
+   * Any preset quality, enchantment, or affix makes it a fixed item, such as a Ring of Reinforcement.
+   * @param {CrucibleItem} item                         A candidate equipment item
+   * @returns {boolean}
+   */
+  static #canRandomize(item) {
+    const {quality, enchantment="mundane"} = item.system;
+    if ( (quality !== "standard") || (enchantment !== "mundane") ) return false;
+    return !item.effects.some(e => e.type === "affix");
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Load every equipment item and affix from the configured packs, ordered by id so that seeded generation repeats.
+   * @returns {Promise<{equipment: CrucibleItem[], affixes: ActiveEffect[]}>}
+   */
+  static async #loadRandomizeSources() {
+    const load = async packIds => {
+      const documents = [];
+      for ( const packId of packIds ) {
+        const pack = game.packs.get(packId);
+        if ( pack ) documents.push(...await pack.getDocuments());
+      }
+      return documents.sort((a, b) => a.id.localeCompare(b.id));
+    };
+    return {equipment: await load(crucible.CONFIG.packs.equipment), affixes: await load(crucible.CONFIG.packs.affix)};
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate a randomized loot item from loaded equipment and affixes.
+   * @param {{equipment: CrucibleItem[], affixes: ActiveEffect[]}} sources   Loaded equipment and affixes
+   * @param {CrucibleItemRandomizeOptions} options      Constraints on the generated item
+   * @returns {Promise<CrucibleItem>}
+   */
+  static async #randomize(sources, options) {
+    const {equipment: allEquipment, affixes: allAffixes} = sources;
+    const {baseUuid, identifiers=[], itemTypes, craft, quality, broken, enchanted, stackable, maxRetries=10,
+      random=Math.random} = options;
+    const rarity = {min: options.rarity?.min ?? -Infinity, max: options.rarity?.max ?? Infinity};
+    const affixableTypes = crucible.CONST.ITEM.AFFIXABLE_ITEM_TYPES;
+
+    // A stackable draw prices its whole stack, so any unit within the range may be stacked up to it
+    const stackPrice = {min: options.price?.min ?? 0, max: options.price?.max ?? Infinity};
+    const isStack = (stackable === true) && Number.isFinite(stackPrice.max);
+    const price = isStack ? {min: 0, max: stackPrice.max} : stackPrice;
+
+    // Filter base item candidates
+    let candidates;
+    if ( baseUuid ) {
+      const item = await fromUuid(baseUuid);
+      if ( !item ) throw new Error(`Base item "${baseUuid}" not found.`);
+      candidates = [item];
+    } else {
+      const AffixModel = CONFIG.ActiveEffect.dataModels.affix;
+      const allowedTypes = [itemTypes ?? []].flat();
+      const allowedCrafts = [craft ?? []].flat();
+      candidates = allEquipment.filter(item => {
+        if ( !(item.system instanceof crucible.api.models.CruciblePhysicalItem) ) return false;
+        if ( identifiers.length && !identifiers.includes(item.system.identifier) ) return false;
+        if ( !(allowedTypes.length || identifiers.length) && !affixableTypes.has(item.type) ) return false;
+        if ( !AffixModel.allowsItemType(allowedTypes, item.type, item.system.category) ) return false;
+        if ( allowedCrafts.length && !allowedCrafts.includes(item.system.craft) ) return false;
+        if ( (typeof stackable === "boolean") && (stackable !== item.system.properties.has("stackable")) ) {
+          return false;
+        }
+        if ( !item.system._source.price ) return false; // Not for sale
+        if ( item.system.price > price.max ) return false;
+        if ( !CrucibleItem.#canRandomize(item) ) {
+          return CrucibleItem.#allowsFixedItem(item, {price, quality, rarity, broken, enchanted});
+        }
+        return true;
+      });
+    }
+    if ( !candidates.length ) throw new Error("No eligible base items found for the given constraints.");
+
+    // Attempt randomization with retries
+    for ( let attempt = 0; attempt < maxRetries; attempt++ ) {
+      try {
+        const result = CrucibleItem.#randomizeAttempt(candidates, allAffixes, {price, quality, rarity, broken,
+          enchanted, random});
+        if ( !result ) continue;
+        if ( isStack ) {
+          const value = stackPrice.min + (random() * (stackPrice.max - stackPrice.min));
+          result.updateSource({system: {quantity: Math.max(Math.floor(value / result.system.price), 1)}});
+        }
+        return result;
+      } catch(err) {
+        if ( attempt === (maxRetries - 1) ) throw err;
+      }
+    }
+    throw new Error(`Failed to generate a valid randomized item within ${maxRetries} attempts.`);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * A single attempt at randomizing an item.
+   * @param {CrucibleItem[]} candidates                 Eligible base items
+   * @param {ActiveEffect[]} allAffixes                 All affix documents from the compendium
+   * @param {CrucibleItemRandomizeConstraints} constraints  Constraints on the generated item
+   * @returns {CrucibleItem|null}
+   */
+  static #randomizeAttempt(candidates, allAffixes, {price, quality: allowedQuality, rarity: allowedRarity,
+    broken: forcedBroken, enchanted: forcedEnchanted, random}) {
+
+    // Step 1: Select a random base item, drawing a fixed item as is
+    const baseItem = candidates[Math.floor(random() * candidates.length)];
+    const basePrice = baseItem.system._source.price;
+    const itemData = baseItem.toObject();
+    itemData._stats ??= {};
+    itemData._stats.compendiumSource = baseItem.uuid;
+    delete itemData._id;
+
+    // If the base item cannot be randomized, it can be returned directly.
+    if ( !CrucibleItem.#canRandomize(baseItem) ) {
+      if ( itemData.system.category === "scroll" ) {
+        foundry.utils.mergeObject(itemData, CrucibleItem.#randomizeScroll(baseItem, random));
+      }
+      return new this(itemData, {preview: true});
+    }
+
+    // Step 2: Restrict to quality + broken + affixTiers combinations permitted by the constraints
+    const QT = crucible.CONST.ITEM.QUALITY_TIERS;
+    const allowedQualities = [allowedQuality ?? []].flat();
+    const qualityTiers = allowedQualities.length ? allowedQualities.map(q => QT[q]) : Object.values(QT);
+    const brokenStates = typeof forcedBroken === "boolean" ? [forcedBroken] : [false, true];
+    const affixable = baseItem.system.constructor.AFFIXABLE && !baseItem.system.properties.has("unique");
+    const fixedTiers = affixable ? 0 : baseItem.system.config.enchantment.affixTiers;
+    let eligible = [];
+    for ( const qt of qualityTiers ) {
+      if ( !qt ) continue;
+      for ( const broken of brokenStates ) {
+        for ( let affixTiers = 0; affixTiers <= (affixable ? qt.capacity : 0); affixTiers++ ) {
+          if ( (forcedEnchanted === true) && !affixTiers ) continue;
+          if ( (forcedEnchanted === false) && affixTiers ) break;
+          const physical = qt.rarity - (broken ? 2 : 0);
+          const rarity = physical + affixTiers + fixedTiers;
+          if ( rarity < allowedRarity.min ) continue;
+          const p = baseItem.system.constructor.computePrice(basePrice, physical, affixTiers + fixedTiers);
+          if ( (p < price.min) || (p > price.max) ) continue;
+          eligible.push({quality: qt, broken, affixTiers, rarity, price: p});
+        }
+      }
+    }
+
+    // A base which cannot reach the rarity range takes its least rarity above it
+    if ( !eligible.length ) return null;
+    const inRange = eligible.filter(c => c.rarity <= allowedRarity.max);
+    if ( inRange.length ) eligible = inRange;
+    else {
+      const least = Math.min(...eligible.map(c => c.rarity));
+      eligible = eligible.filter(c => c.rarity === least);
+    }
+    const combinations = new Map();
+    for ( const c of eligible ) {
+      if ( !combinations.has(c.price) ) combinations.set(c.price, []);
+      combinations.get(c.price).push(c);
+    }
+
+    // Step 3: Choose a price within range uniformly, then a combination that achieves it
+    const prices = Array.from(combinations.keys()).sort((a, b) => a - b);
+    const viable = combinations.get(prices[Math.floor(random() * prices.length)]);
+    const chosen = viable[Math.floor(random() * viable.length)];
+
+    // Step 4: Select random affixes to fill the needed tier budget
+    const eligibleAffixes = allAffixes.filter(a => {
+      if ( a.type !== "affix" ) return false;
+      if ( a.system.identifier in baseItem.system.affixes ) return false;
+      return a.system.allowsItem(baseItem);
+    });
+    const prefixPool = eligibleAffixes.filter(a => a.system.affixType === "prefix");
+    const suffixPool = eligibleAffixes.filter(a => a.system.affixType === "suffix");
+
+    const affixEffects = [];
+    if ( chosen.affixTiers > 0 ) {
+      const half = chosen.quality.capacity / 2;
+
+      // Randomly split budget between prefix and suffix within capacity
+      const maxPrefix = Math.min(chosen.affixTiers, half);
+      const minPrefix = Math.max(0, chosen.affixTiers - half);
+      const prefixBudget = minPrefix + Math.floor(random() * (maxPrefix - minPrefix + 1));
+      const suffixBudget = chosen.affixTiers - prefixBudget;
+
+      // Draw affixes for each budget
+      const drawAffixes = (pool, budget) => {
+        const drawn = [];
+        const used = new Set();
+        let remaining = budget;
+        const shuffled = [...pool].sort(() => random() - 0.5);
+        for ( const affix of shuffled ) {
+          if ( remaining <= 0 ) break;
+          if ( used.has(affix.system.identifier) ) continue;
+          const tier = Math.min(remaining, affix.system.tier.max);
+          if ( tier < affix.system.tier.min ) continue;
+          const data = affix.toObject();
+          data.system.tier.value = tier;
+          drawn.push(data);
+          used.add(affix.system.identifier);
+          remaining -= tier;
+        }
+        return remaining === 0 ? drawn : null;
+      };
+
+      const prefixResult = drawAffixes(prefixPool, prefixBudget);
+      const suffixResult = drawAffixes(suffixPool, suffixBudget);
+      if ( !prefixResult || !suffixResult ) return null;
+      affixEffects.push(...prefixResult, ...suffixResult);
+    }
+
+    // Step 5: Compose the item
+    itemData.system.quality = chosen.quality.id;
+    itemData.system.broken = chosen.broken;
+    itemData.effects = [...(itemData.effects || []), ...affixEffects];
+
+    // Compose item name
+    const composed = baseItem.system.constructor.composeItemName(baseItem.name, affixEffects.map(ae => ({
+      name: ae.name, system: ae.system
+    })), baseItem.system.properties.has("natural") ? "" : chosen.quality.id, {broken: chosen.broken});
+    if ( composed ) itemData.name = composed;
+    return new this(itemData, {preview: true});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Inscribe a drawn spell scroll with distinct random spellcraft components, as many as its quality allows.
+   * Each inscribable component is equally likely.
+   * @param {CrucibleItem} scroll                       The drawn spell scroll
+   * @param {function(): number} random                 A source of random numbers in [0, 1)
+   * @returns {object}                                  Item data which inscribes the scroll
+   */
+  static #randomizeScroll(scroll, random) {
+    const model = scroll.system.constructor;
+    const pool = [];
+    for ( const [key, field] of Object.entries(model.schema.fields.scroll.fields) ) {
+      for ( const id of Object.keys(field.element.choices) ) pool.push([key, id]);
+    }
+    const components = {runes: [], gestures: [], inflections: []};
+    const budget = model.getScrollBudget(scroll.system.quality);
+    for ( let i = 0; (i < budget) && pool.length; i++ ) {
+      const [key, id] = pool.splice(Math.floor(random() * pool.length), 1)[0];
+      components[key].push(id);
+    }
+    return model.getInscription(components);
   }
 
   /* -------------------------------------------- */

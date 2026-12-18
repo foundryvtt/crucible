@@ -4,6 +4,7 @@ img: icons/weapons/polearms/spear-flared-worn.webp
 system:
   identifier: javelin
   category: simple1
+  craft: smithing
   quantity: 1
   weight: 2
   price: 160

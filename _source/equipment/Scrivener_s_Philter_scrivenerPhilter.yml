@@ -5,6 +5,7 @@ img: icons/consumables/potions/bottle-pear-corked-labeled-ornamental-purple.webp
 system:
   identifier: scrivenersPhilter
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 800

@@ -4,6 +4,7 @@ type: consumable
 system:
   identifier: rations
   category: other
+  craft: cooking
   quality: standard
   price: 1
   quantity: 1

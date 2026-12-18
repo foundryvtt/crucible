@@ -4,6 +4,7 @@ type: loot
 system:
   identifier: ingredientCookingOil
   category: ingredient
+  craft: cooking
   enchantment: mundane
   quality: standard
   price: 4

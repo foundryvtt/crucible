@@ -4,6 +4,7 @@ img: icons/sundries/scrolls/scroll-bound-tan-leather.webp
 system:
   identifier: spellScroll
   category: scroll
+  craft: glyphweaving
   quantity: 1
   weight: 1
   price: 50

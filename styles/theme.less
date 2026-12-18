@@ -615,7 +615,7 @@
     max-width: unset;
   }
   &.locked-tooltip {
-    border-color: var(--color-warm-2);
+    box-shadow: 0 0 2rem var(--color-border-highlight); // The frame image hides the core locked border color
   }
   &.incomplete {
     h4 {
@@ -632,6 +632,11 @@
   .tooltip-title.divider {
     margin: 0 0 0.5rem;
     font-size: var(--font-size-16);
+  }
+
+  // A card's own name always shows in full
+  > .line-item > .action-header > .title > h4 {
+    white-space: normal;
   }
 
   .group-check {

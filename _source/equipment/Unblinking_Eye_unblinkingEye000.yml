@@ -4,6 +4,7 @@ img: icons/commodities/biological/eye-purple.webp
 system:
   identifier: talismanVoid1
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 720

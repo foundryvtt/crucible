@@ -6,6 +6,7 @@ flags:
   core: {}
 system:
   category: heavy
+  craft: smithing
   quantity: 1
   weight: 60
   price: 7200

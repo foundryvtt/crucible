@@ -5,6 +5,7 @@ img: icons/magic/water/orb-water-bubbles.webp
 system:
   identifier: geyserStone
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 0
   price: 150

@@ -4,6 +4,7 @@ img: icons/tools/fishing/hook-multi-steel-grey.webp
 system:
   identifier: chainHook
   category: balanced1
+  craft: smithing
   quantity: 1
   weight: 4
   price: 320

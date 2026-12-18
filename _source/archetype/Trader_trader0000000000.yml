@@ -4,7 +4,8 @@ img: icons/skills/trades/academics-merchant-scribe.webp
 system:
   description: >-
     <p>Your expertise is in traveling the world and facilitating the exchange of
-    goods.</p>
+    goods. Merchants, peddlers, and caravan factors live by their wits, and would
+    sooner talk their way out of a fight than win one.</p>
   abilities:
     wisdom: 2
     presence: 4
@@ -13,27 +14,48 @@ system:
     toughness: 1
     dexterity: 1
   talents:
-    - item: Compendium.crucible.talent.Item.mnemonicrealizat
-      level: null
-    - item: Compendium.crucible.talent.Item.preparedness0000
-      level: null
     - item: Compendium.crucible.talent.Item.diversionist0000
-      level: null
+      level: 0
     - item: Compendium.crucible.talent.Item.provocateur00000
-      level: null
+      level: 0
+    - item: Compendium.crucible.talent.Item.subtleextricatio
+      level: 1
+    - item: Compendium.crucible.talent.Item.preparedness0000
+      level: 1
+    - item: Compendium.crucible.talent.Item.versatileTransla
+      level: 2
+    - item: Compendium.crucible.talent.Item.mnemonicrealizat
+      level: 2
+    - item: Compendium.crucible.talent.Item.mentalfortress00
+      level: 3
+    - item: Compendium.crucible.talent.Item.squareDealer0000
+      level: 4
+    - item: Compendium.crucible.talent.Item.huckster00000000
+      level: 4
+    - item: Compendium.crucible.talent.Item.hardBargainer000
+      level: 5
+    - item: Compendium.crucible.talent.Item.barker0000000000
+      level: 5
   training:
-    society: 3
     diplomacy: 3
-    deception: 2
-    awareness: 2
-    light: 2
-    jewelcraft: 0
-    tailoring: 2
-    medicine: 1
-    fletching: 0
+    deception: 3
+    intimidation: 2
+    performance: 2
+    society: 2
+    awareness: 1
+    light: 1
   identifier: trader
   spells: []
-  equipment: []
+  equipment:
+    - item: Compendium.crucible.equipment.Item.dagger0000000000
+      quantity: 1
+      equipped: true
+      autoScale: true
+    - item: Compendium.crucible.equipment.Item.dressClothing000
+      quantity: 1
+      equipped: true
+      autoScale: true
+  tradePreset: general
 effects: []
 folder: 6Up7ddrphLept3RW
 ownership:

@@ -48,6 +48,8 @@ export default class CrucibleArchetypeItemSheet extends CrucibleBackgroundItemSh
       })),
 
       training: this.#prepareTraining(context),
+      tradePresets: crucible.api.models.CrucibleTradeMessage.getTradePresetOptions(
+        context.source.system.tradePreset),
 
       // TODO: Make use of each spell's `level` in UI
       spells: await this._prepareSpells()

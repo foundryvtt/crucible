@@ -249,6 +249,20 @@ HOOKS.bard000000000000 = {
 
 /* -------------------------------------------- */
 
+HOOKS.barker0000000000 = {
+  prepareSkillCheck(item, _skill, rollData) {
+    HOOKS.barker0000000000._barter(item, rollData, "performance");
+  },
+  _barter(item, rollData, skillId) {
+    const barter = rollData.usage.barter;
+    if ( !barter || (rollData.type !== skillId) ) return;
+    rollData.boons[item.id] = {label: item.name, number: 1};
+    Object.assign(barter, {reveal: true, protectFailure: true});
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.bastion000000000 = {
   prepareMovement(_item, movement) {
     if ( !this.statuses.has("guarded") ) return;
@@ -1068,6 +1082,14 @@ HOOKS.wrestler00000000 = {
 
 /* -------------------------------------------- */
 
+HOOKS.hardBargainer000 = {
+  prepareSkillCheck(item, _skill, rollData) {
+    HOOKS.barker0000000000._barter(item, rollData, "intimidation");
+  }
+};
+
+/* -------------------------------------------- */
+
 HOOKS.healer0000000000 = {
   prepareAttack(item, action, _target, rollData) {
     if ( !action.tags.has("spell") ) return;
@@ -1095,6 +1117,14 @@ HOOKS.hide000000000000 = {
 HOOKS.holdfast00000000 = {
   prepareMovement(item, movement) {
     if ( this.equipment.weapons.shield ) movement.engagementBonus += 1;
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.huckster00000000 = {
+  prepareSkillCheck(item, _skill, rollData) {
+    HOOKS.barker0000000000._barter(item, rollData, "deception");
   }
 };
 
@@ -1346,14 +1376,10 @@ HOOKS.livingWeapon0000 = {
 
 HOOKS.martialartist000 = {
   prepareWeapons(_item, weapons) {
-    const fine = SYSTEM.ITEM.QUALITY_TIERS.fine;
     for ( const w of [weapons.mainhand, weapons.offhand] ) {
-      if ( w?.category !== "unarmed" ) continue;
-      const quality = w.system.config.quality;
-      if ( quality.bonus >= fine.bonus ) continue; // Already Fine or better from another source
-      w.system.damage.weapon += (fine.bonus - quality.bonus);
-      w.system.rarity += (fine.rarity - quality.rarity);
-      w.system.config.quality = fine;
+      if ( (w?.category !== "unarmed") || this.items.has(w.id) ) continue;
+      w.system.damage.weapon += SYSTEM.ITEM.QUALITY_TIERS.fine.bonus;
+      w.system.actionBonuses.enchantment += 1; // Potency I
     }
   }
 };
@@ -2140,6 +2166,14 @@ HOOKS.spiritbreaker000 = {
       }
       if ( breakEvent && (moraleDamage >= morale.value) ) breakEvent.effects.push(SYSTEM.EFFECTS.stunned(this));
     }
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.squareDealer0000 = {
+  prepareSkillCheck(item, _skill, rollData) {
+    HOOKS.barker0000000000._barter(item, rollData, "diplomacy");
   }
 };
 

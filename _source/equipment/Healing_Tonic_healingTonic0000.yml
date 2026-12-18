@@ -4,6 +4,7 @@ img: icons/consumables/potions/potion-tube-corked-red.webp
 system:
   identifier: healingTonic
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 0
   price: 600

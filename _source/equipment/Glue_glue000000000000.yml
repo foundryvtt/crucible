@@ -4,6 +4,7 @@ type: loot
 system:
   identifier: ingredientGlue
   category: ingredient
+  craft: alchemy
   enchantment: mundane
   quality: standard
   price: 3

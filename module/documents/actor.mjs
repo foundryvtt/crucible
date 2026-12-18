@@ -2,6 +2,7 @@ import AttackRoll from "../dice/attack-roll.mjs";
 import CrucibleAction from "../models/action.mjs";
 import CrucibleSpellAction from "../models/spell-action.mjs";
 import {SYSTEM} from "../const/system.mjs";
+import {getExpectedWealth} from "../const/trade.mjs";
 import {TEMPLATES} from "../chat.mjs";
 import {getEquipmentIndex, migrateEquipmentItem} from "../migrations.mjs";
 const {DialogV2} = foundry.applications.api;
@@ -246,6 +247,23 @@ export default class CrucibleActor extends Actor {
   }
 
   /**
+   * The items this Actor can give in a trade: its tradeable items, and a merchant's generated stock not yet purchased.
+   * Generated stock is included once this session has generated it with {@link CrucibleActor#generateStock}.
+   * @type {Collection<string, CrucibleItem>}
+   */
+  get tradeWares() {
+    return this.#tradeWares ??= this.#prepareTradeWares();
+  }
+
+  #tradeWares = null;
+
+  /**
+   * A merchant's generated stock for this session, keyed by the seed and rules it derives from.
+   * @type {{key: string, promise: Promise<object[]>, sources: object[]|null}|null}
+   */
+  #tradeStock = null;
+
+  /**
    * The tracked action history for this Actor.
    * The array is ordered with most-recent first.
    * @returns {CrucibleActionHistoryEntry[]}
@@ -311,6 +329,7 @@ export default class CrucibleActor extends Actor {
   prepareDerivedData() {
     super.prepareDerivedData();
     this._updateCachedResources(false);
+    if ( #tradeWares in this ) this.#tradeWares = null; // Absent while the base constructor prepares a synthetic actor
   }
 
   /* -------------------------------------------- */
@@ -624,9 +643,10 @@ export default class CrucibleActor extends Actor {
    * @param {number} [options.boons]
    * @param {number|null} [options.dc]
    * @param {boolean} [options.passive]
+   * @param {object} [options.usage]       Context flags for the use of the check, copied into its roll data
    * @returns {PassiveCheck|StandardCheck}
    */
-  getSkillCheck(skillId, {banes=0, boons=0, dc=null, passive=false}={}) {
+  getSkillCheck(skillId, {banes=0, boons=0, dc=null, passive=false, usage={}}={}) {
     const skill = this.system.skills[skillId];
     if ( !skill ) throw new Error(`Invalid skill ID ${skillId}`);
     const {boons: systemBoons={}, banes: systemBanes={}} = this.system.rollBonuses;
@@ -642,7 +662,8 @@ export default class CrucibleActor extends Actor {
       ability: skill.abilityBonus,
       skill: skill.skillBonus,
       enchantment: skill.enchantmentBonus,
-      type: skillId
+      type: skillId,
+      usage: foundry.utils.deepClone(usage)
     };
     if ( boons ) rollData.boons.special = {label: "Special", number: boons};
     if ( banes ) rollData.banes.special = {label: "Special", number: banes};
@@ -719,6 +740,7 @@ export default class CrucibleActor extends Actor {
    * @param {number} [options.boons=0]      A number of special boons applied to the roll
    * @param {number} [options.dc]           A known target DC
    * @param {string} [options.messageMode]  The roll visibility mode to use, default is the current dropdown choice
+   * @param {object} [options.usage]        Context flags for the use of the check, e.g. {barter: {}}
    * @param {object|boolean} [options.dialog]  Present a configuration dialog with these options; pass true for the
    *                                        default dialog, or omit for none
    * @param {string} [options.dialog.title]               The dialog window title
@@ -727,7 +749,7 @@ export default class CrucibleActor extends Actor {
    * @param {boolean} [options.chatMessage=false]  Post the evaluated roll to chat
    * @returns {Promise<StandardCheck|null>} The evaluated roll, or null if a displayed dialog was cancelled
    */
-  async rollSkill(skillId, {banes=0, boons=0, dc, messageMode, dialog, chatMessage=false}={}) {
+  async rollSkill(skillId, {banes=0, boons=0, dc, messageMode, usage, dialog, chatMessage=false}={}) {
     if ( dialog === true ) dialog = {};
 
     // Resolve the initial skill and DC from a multi-skill choice set
@@ -736,14 +758,14 @@ export default class CrucibleActor extends Actor {
       skillId ??= Object.keys(skills)[0];
       dc ??= skills[skillId].dc;
     }
-    let check = this.getSkillCheck(skillId, {banes, boons, dc, passive: false});
+    let check = this.getSkillCheck(skillId, {banes, boons, dc, usage, passive: false});
     if ( messageMode ) check.data.messageMode = messageMode;
     let flavor = _loc("ACTION.SkillCheck", {skill: SYSTEM.SKILLS[skillId].label});
 
     // Optionally prompt the user with a configuration dialog
     if ( dialog ) {
       const {title, configurable=true} = dialog;
-      const dialogOptions = {flavor, messageMode, title, configurable};
+      const dialogOptions = {flavor, messageMode, title, configurable, usage};
       if ( skills && (Object.keys(skills).length > 1) ) dialogOptions.skills = skills;
       const response = await check.dialog(dialogOptions);
       if ( response === null ) return null;
@@ -2553,6 +2575,9 @@ export default class CrucibleActor extends Actor {
 
       // Include granted items in Actor update
       if ( updateItems.length ) updateData.items = updateItems;
+
+      // A detail item with a trader preset makes the actor willing to trade
+      if ( detail.tradePreset ) updateData["system.trade.enabled"] = true;
       message = _loc("ACTOR.ACTIONS.AppliedDetailItem", {name: detail.name, type, actor: this.name});
     }
     return {updateData, deleteItemIds, message};
@@ -3138,6 +3163,189 @@ export default class CrucibleActor extends Actor {
     const currency = Math.max(priorAmount + delta, 0);
     await this.update({system: {currency}});
     return currency - priorAmount;
+  }
+
+  /* -------------------------------------------- */
+  /*  Merchant Stock                              */
+  /* -------------------------------------------- */
+
+  /**
+   * Generate a merchant's current stock, once per session, restocking first on a Gamemaster's client if due.
+   * Stock is due a restock when it has none, its time has expired, or its seed no longer generates the same items.
+   * @param {object} [options]
+   * @param {boolean} [options.restock=false]     Restock regardless of whether stock is due
+   * @returns {Promise<Collection<string, CrucibleItem>>}   The Actor's trade wares
+   */
+  async generateStock({restock=false}={}) {
+    if ( !this.system.trade?.enabled ) return this.tradeWares;
+    const {seed, untilTime, hash} = this.system.trade.stock;
+    if ( !game.user.isGM ) {
+      await this.#loadStock(seed);
+      return this.tradeWares;
+    }
+    restock ||= (seed === null) || (game.time.worldTime >= untilTime);
+    restock ||= CrucibleActor.#hashStock(await this.#loadStock(seed)) !== hash;
+    if ( restock ) await this.#restock();
+    return this.tradeWares;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * The rules which generate a merchant's stock from a seed, its own or its preset's, scaled by its stock breadth.
+   * @param {number} seed                 The stock seed
+   * @returns {object[]}
+   */
+  #getStockRules(seed) {
+    const twister = new foundry.dice.MersenneTwister(seed + 1); // Independent of the item generation sequence
+    const random = () => twister.random();
+    const {min, max} = SYSTEM.TRADE.stockBreadth;
+    const breadth = min + ((max - min) * random());
+    const {rules, preset} = this.system.trade.stock;
+    let stockRules = rules;
+    if ( !rules.length ) {
+      stockRules = crucible.api.models.CrucibleTradeMessage.getTradePreset(preset)?.rules ?? [];
+      if ( typeof stockRules === "function" ) stockRules = stockRules(this, random);
+    }
+    return stockRules.map(rule => ({...rule, count: Math.floor((rule.count * breadth) + random())}));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Load the stock generated by a seed, generating it if this session has not already.
+   * @param {number|null} seed            The stock seed
+   * @returns {Promise<object[]>}         Generated item data, including entries already purchased
+   */
+  #loadStock(seed) {
+    if ( seed === null ) return Promise.resolve([]);
+    const rules = this.#getStockRules(seed);
+    const key = CrucibleActor.#getStockKey(seed, rules);
+    if ( this.#tradeStock?.key === key ) return this.#tradeStock.promise;
+    const stock = this.#tradeStock = {key, promise: CrucibleActor.#generateStock(seed, rules), sources: null};
+    stock.promise.then(sources => {
+      stock.sources = sources;
+      this.#tradeWares = null;
+    });
+    return stock.promise;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare the items this Actor can give in a trade.
+   * @returns {Collection<string, CrucibleItem>}
+   */
+  #prepareTradeWares() {
+    const wares = new foundry.utils.Collection();
+    for ( const item of this.items ) {
+      if ( item.isTradeable ) wares.set(item.id, new Item.implementation(item.toObject(), {preview: true}));
+    }
+    const trade = this.system.trade;
+    if ( !trade?.enabled || !this.#tradeStock?.sources ) return wares;
+    const {seed, purchased} = trade.stock;
+    if ( (seed === null) || (this.#tradeStock.key !== CrucibleActor.#getStockKey(seed, this.#getStockRules(seed))) ) {
+      return wares;
+    }
+    for ( const data of this.#tradeStock.sources ) {
+      const quantity = data.system.quantity - (purchased[data._id] ?? 0);
+      if ( quantity <= 0 ) continue;
+      wares.set(data._id, new Item.implementation({...data, system: {...data.system, quantity}}, {preview: true}));
+    }
+    return wares;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Replace a merchant's stock with a newly generated one and reset its coin to the rest of its expected net worth,
+   * so a richer stock leaves less coin.
+   * @returns {Promise<void>}
+   */
+  async #restock() {
+    const seed = Math.floor(Math.random() * (2 ** 31));
+    const sources = await this.#loadStock(seed);
+    const wealth = getExpectedWealth(this.system.advancement.threatLevel);
+    const value = sources.reduce((total, data) => total + (new Item.implementation(data, {parent: this}).system.price
+      * data.system.quantity), 0);
+    await this.update({system: {
+      currency: Math.round(Math.max(wealth - value, SYSTEM.TRADE.coinShare * wealth)),
+      trade: {stock: {
+        seed,
+        untilTime: game.time.worldTime + SYSTEM.TRADE.restockSeconds,
+        hash: CrucibleActor.#hashStock(sources),
+        purchased: foundry.data.operators.ForcedReplacement.create({})
+      }}
+    }});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Generate stock item data from a seed and stock rules, stacking identical items and deriving ids from the seed.
+   * @param {number} seed                 The stock seed
+   * @param {object[]} rules              The stock rules
+   * @returns {Promise<object[]>}
+   */
+  static async #generateStock(seed, rules) {
+    const twister = new foundry.dice.MersenneTwister(seed);
+    const random = () => twister.random();
+    const sources = [];
+    for ( const {count, price, identifiers=[], itemTypes=[], craft, quality, rarity, broken, enchanted, stackable,
+      baseUuid} of rules ) {
+      const config = {price, identifiers: [...identifiers], itemTypes: [...itemTypes],
+        craft: craft instanceof Set ? [...craft] : craft,
+        quality: quality instanceof Set ? [...quality] : quality, rarity, broken: broken ?? undefined,
+        enchanted: enchanted ?? undefined, stackable: stackable ?? undefined, baseUuid: baseUuid ?? undefined,
+        random};
+      const items = await Item.implementation.randomizeMany(config, count);
+      for ( const item of items ) sources.push(item.toObject());
+    }
+
+    // Collapse identical items into stacks, whether or not they are stackable
+    const stacks = new Map();
+    for ( const data of sources ) {
+      const key = JSON.stringify({...data, system: {...data.system, quantity: 0}});
+      const stack = stacks.get(key);
+      if ( stack ) stack.system.quantity += data.system.quantity;
+      else stacks.set(key, data);
+    }
+
+    // Assign ids by position
+    const prefix = `stock${seed.toString(36)}`;
+    return Array.from(stacks.values(), (data, i) => {
+      data._id = `${prefix}${i.toString(36).padStart(3, "0")}`.padEnd(16, "0");
+      return data;
+    });
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Identify the stock generated by a seed and stock rules.
+   * @param {number} seed                 The stock seed
+   * @param {object[]} rules              The stock rules
+   * @returns {string}
+   */
+  static #getStockKey(seed, rules) {
+    return `${seed}:${JSON.stringify(rules, (_key, value) => (value instanceof Set ? [...value] : value))}`;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Hash the names and prices of generated stock, detecting when the same seed and rules no longer generate it.
+   * @param {object[]} stock              The generated item data
+   * @returns {string}
+   */
+  static #hashStock(stock) {
+    const signature = stock.map(item => `${item.name}:${item.system.price}`).join("|");
+    let hash = 0x811c9dc5; // FNV-1a
+    for ( let i = 0; i < signature.length; i++ ) {
+      hash ^= signature.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return (hash >>> 0).toString(36);
   }
 
   /* -------------------------------------------- */

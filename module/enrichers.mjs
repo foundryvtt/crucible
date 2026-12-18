@@ -191,16 +191,20 @@ function enrichDND5ESkill([match, terms]) {
  */
 function parseAwardTerms(terms) {
   const pattern = new RegExp(/^(.+?)(\D+)$/);
+  const units = {};
+  for ( const [k, {abbreviation}] of Object.entries(crucible.CONFIG.currency) ) {
+    units[k] = units[abbreviation.toLowerCase()] = k;
+  }
   const currency = {};
   const invalid = [];
   let each = false;
   for ( const part of terms.split(" ") ) {
     if ( !part ) continue;
-    let [, amount, label] = part.match(pattern) ?? [];
-    label = label?.toLowerCase();
+    const [, amount, unit] = part.match(pattern) ?? [];
+    const key = units[unit?.toLowerCase()];
     if ( part === "each" ) each = true;
     else if ( !Roll.validate(amount) ) invalid.push(part);
-    else if ( label in crucible.CONFIG.currency ) currency[label] = amount;
+    else if ( key ) currency[key] = amount;
     else invalid.push(part);
   }
 
@@ -1222,7 +1226,8 @@ async function enrichLoot([match, params, displayName]) {
     // Determine whether the item should be marked with a quality prefix
     const base = await fromUuid(baseUuid);
     const unmarked = base.system.properties?.has("natural") || (quality === base.system.quality);
-    label = crucible.api.models.CruciblePhysicalItem.composeItemName(baseItem.name, affixDocs, unmarked ? "" : quality);
+    label = crucible.api.models.CruciblePhysicalItem.composeItemName(baseItem.name, affixDocs, unmarked ? "" : quality,
+      {broken});
   }
   if ( !label ) label = baseItem.name;
 
@@ -1292,8 +1297,9 @@ async function composeScrollItem(anchor) {
   const total = scroll.runes.length + scroll.gestures.length + scroll.inflections.length;
   let quality;
   let baseUuid;
-  for ( const [q, tier] of Object.entries(SYSTEM.ITEM.QUALITY_TIERS) ) {
-    if ( (tier.bonus === total) && SYSTEM.CONSUMABLE.SCROLLS[q] ) {
+  const model = crucible.api.models.CrucibleConsumableItem;
+  for ( const q of Object.keys(SYSTEM.ITEM.QUALITY_TIERS) ) {
+    if ( (model.getScrollBudget(q) === total) && SYSTEM.CONSUMABLE.SCROLLS[q] ) {
       quality = q;
       baseUuid = SYSTEM.CONSUMABLE.SCROLLS[q];
       break;
@@ -1302,14 +1308,12 @@ async function composeScrollItem(anchor) {
   if ( !baseUuid ) return null;
   const baseItem = await fromUuid(baseUuid);
   if ( !baseItem ) return null;
-  const itemData = baseItem.toObject();
-  itemData.system.scroll = scroll;
+  const itemData = foundry.utils.mergeObject(baseItem.toObject(), model.getInscription(scroll, {name}));
   itemData.system.quality = quality;
-  itemData.name = name || crucible.api.models.CrucibleConsumableItem.getScrollName(scroll) || baseItem.name;
   itemData._stats ??= {};
   itemData._stats.compendiumSource = baseUuid;
   delete itemData._id;
-  return new Item.implementation(itemData);
+  return new Item.implementation(itemData, {preview: true});
 }
 
 /* -------------------------------------------- */

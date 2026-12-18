@@ -5,6 +5,7 @@ img: icons/equipment/chest/vest-cloth-tattered-tan.webp
 system:
   identifier: lightHides
   category: light
+  craft: tailoring
   quantity: 1
   weight: 16
   price: 480

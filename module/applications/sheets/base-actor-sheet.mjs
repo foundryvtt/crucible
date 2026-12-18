@@ -42,6 +42,7 @@ export default class CrucibleBaseActorSheet extends api.HandlebarsApplicationMix
       editSize: CrucibleBaseActorSheet.#onEditSize,
       editStride: CrucibleBaseActorSheet.#onEditStride,
       editDetailsProperty: CrucibleBaseActorSheet.#onEditDetailsProperty,
+      startTrade: CrucibleBaseActorSheet.#onStartTrade,
       syncActor: CrucibleBaseActorSheet.#onSyncActor
     },
     form: {
@@ -54,6 +55,14 @@ export default class CrucibleBaseActorSheet extends api.HandlebarsApplicationMix
           icon: "fa-solid fa-rotate",
           label: "ACTOR.ACTIONS.SyncActor",
           ownership: "OWNER"
+        },
+        {
+          action: "startTrade",
+          icon: "fa-solid fa-scale-balanced",
+          label: "TRADE.ACTIONS.Start",
+          visible() {
+            return !this.actor.isToken && crucible.api.models.CrucibleTradeMessage.canStartTrade(this.actor);
+          }
         }
       ]
     },
@@ -1328,6 +1337,21 @@ export default class CrucibleBaseActorSheet extends api.HandlebarsApplicationMix
     if ( !formData ) return;
     formData[propertyPath] = formData[propertyPath].filter(value => !toDisable.has(value));
     await this.actor.update(formData);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Start a trade with this Actor.
+   * @this {CrucibleBaseActorSheet}
+   * @type {ApplicationClickAction}
+   */
+  static async #onStartTrade() {
+    try {
+      await crucible.api.models.CrucibleTradeMessage.start({target: this.actor});
+    } catch(err) {
+      ui.notifications.warn(err.message);
+    }
   }
 
   /* -------------------------------------------- */

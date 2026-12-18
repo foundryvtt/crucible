@@ -4,6 +4,7 @@ img: icons/equipment/head/helm-norman-simple-leather.webp
 system:
   identifier: helm
   category: clothing
+  craft: smithing
   quantity: 1
   weight: 1
   price: 120

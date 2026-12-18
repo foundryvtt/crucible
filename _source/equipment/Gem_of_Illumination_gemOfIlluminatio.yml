@@ -5,6 +5,7 @@ img: icons/commodities/gems/gem-faceted-octagon-yellow.webp
 system:
   identifier: gemIllumination
   category: trinket
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 200

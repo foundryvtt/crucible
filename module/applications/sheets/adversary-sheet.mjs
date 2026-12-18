@@ -12,10 +12,12 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
       type: "adversary"
     },
     actions: {
+      configureTrader: AdversarySheet.#onConfigureTrader,
       editArchetype: AdversarySheet.#onEditArchetype,
       editTaxonomy: AdversarySheet.#onEditTaxonomy,
       levelDecrease: AdversarySheet.#onLevelDecrease,
       levelIncrease: AdversarySheet.#onLevelIncrease,
+      restockTrader: AdversarySheet.#onRestockTrader,
       splitCurrency: AdversarySheet.#onSplitCurrency,
       toggleImportant: AdversarySheet.#onToggleImportant
     }
@@ -44,7 +46,8 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
       levelDisplay: this.#getLevelDisplay(level),
       canLevelUp: level < 24,
       canLevelDown: level !== 0, // Level zero sits beneath the fractional band, not between it and level one
-      importantTooltip: _loc(a.system.advancement.important ? "ADVANCEMENT.MarkNotImportant" : "ADVANCEMENT.MarkImportant")
+      importantTooltip: _loc(a.system.advancement.important ? "ADVANCEMENT.MarkNotImportant" : "ADVANCEMENT.MarkImportant"),
+      trader: game.user.isGM ? this.#prepareTrader() : null
     });
 
     // Incomplete Tasks
@@ -66,6 +69,34 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
     if ( level > 0 ) return String(level);
     if ( level === 0 ) return "0";
     return `1/${1 - level}`;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Prepare a summary of this Adversary's configuration as a merchant, with its disposition between its rates.
+   * @returns {object}
+   */
+  #prepareTrader() {
+    const {enabled, disposition, personality} = this.actor.system.trade;
+    const {disposition: {min, max}, preferences} = SYSTEM.TRADE;
+    const {CrucibleTradeMessage} = crucible.api.models;
+    const rates = CrucibleTradeMessage.getRates(disposition);
+    const skills = Object.keys(personality);
+    return {
+      enabled,
+      preset: CrucibleTradeMessage.getTradePreset(this.actor.system.trade.stock.preset)?.label,
+      preferences: Object.values(preferences).reverse().map(preference => {
+        const skillId = skills.find(id => personality[id].preference === preference.id);
+        const skill = SYSTEM.SKILLS[skillId];
+        return {label: skill.label, img: skill.icon, preference: preference.label, icon: preference.icon,
+          cssClass: preference.id, unlearned: !personality[skillId].revealed};
+      }),
+      label: _loc("TRADE.DISPOSITION.Meter", {disposition: disposition.signedString()}),
+      pct: Math.round(((disposition - min) / (max - min)) * 100),
+      buy: _loc("TRADE.RATES.Buy", {pct: Math.round(rates.buy * 100)}),
+      sell: _loc("TRADE.RATES.Sell", {pct: Math.round(rates.sell * 100)})
+    };
   }
 
   /* -------------------------------------------- */
@@ -126,6 +157,31 @@ export default class AdversarySheet extends CrucibleBaseActorSheet {
     else if ( l === -1 ) next = 1;
     else next = Math.min(l + 1, 24);
     return this.actor.update({"system.advancement.level": next});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Configure this Adversary as a merchant: its willingness to trade, disposition, and preferred approaches.
+   * @this {AdversarySheet}
+   * @param {PointerEvent} event
+   * @returns {Promise<void>}
+   */
+  static async #onConfigureTrader(event) {
+    await this.actor.system.configureTraderDialog();
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Restock this Adversary's generated merchant stock and coin now, regardless of when its stock expires.
+   * @this {AdversarySheet}
+   * @param {PointerEvent} event
+   * @returns {Promise<void>}
+   */
+  static async #onRestockTrader(event) {
+    await this.actor.generateStock({restock: true});
+    ui.notifications.info(_loc("TRADE.Restocked", {actor: this.actor.name}));
   }
 
   /* -------------------------------------------- */

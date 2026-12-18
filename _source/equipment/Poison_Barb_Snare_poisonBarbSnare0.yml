@@ -5,6 +5,7 @@ img: icons/magic/nature/root-vine-spiral-thorns-teal.webp
 system:
   identifier: poisonBarbSnare
   category: trap
+  craft: cooking
   quantity: 1
   weight: 12
   price: 410

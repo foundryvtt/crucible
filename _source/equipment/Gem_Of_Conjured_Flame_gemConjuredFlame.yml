@@ -5,6 +5,7 @@ img: icons/commodities/gems/gem-rough-cushion-orange-red.webp
 system:
   identifier: gemConjuredFlame
   category: other
+  craft: jewelcraft
   quantity: 1
   weight: 0
   price: 500

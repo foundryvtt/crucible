@@ -14,6 +14,9 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
     return {
       identifier: new crucibleFields.ItemIdentifierField(),
       category: new fields.StringField({required: true, choices: this.ITEM_CATEGORIES, initial: this.DEFAULT_CATEGORY}),
+      craft: new fields.StringField({required: true, blank: true, choices: () => {
+        return Object.fromEntries(Object.entries(SYSTEM.SKILLS).filter(([, skill]) => skill.group === "trade"));
+      }}),
       quantity: new fields.NumberField({required: true, nullable: false, integer: true, initial: 1, min: 0}),
       weight: new fields.NumberField({required: true, nullable: false, integer: true, initial: 0, min: 0}),
       price: new fields.NumberField({required: true, nullable: false, integer: true, initial: 0, min: 0}),
@@ -92,10 +95,16 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
   config;
 
   /**
-   * Item rarity score.
+   * Item rarity score, the sum of its physical rarity from quality and properties and its total affix tier.
    * @type {number}
    */
   rarity;
+
+  /**
+   * The total affix tier of the item, or the equivalent tier of a fixed enchantment, which sets its enchantment value.
+   * @type {number}
+   */
+  affixTiers;
 
   /**
    * The affix capacity for this item, split between prefix and suffix budgets.
@@ -215,10 +224,11 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
         this.config.enchantment = CruciblePhysicalItem.#deriveEnchantmentTier(totalTier);
         this.config.enchantmentDerived = true;
       }
-      this.rarity += totalTier;
+      this.affixTiers = totalTier;
       this.#prepareAffixActions();
     }
-    else this.rarity += this.config.enchantment.rarity;
+    else this.affixTiers = this.config.enchantment.affixTiers;
+    this.rarity += this.affixTiers;
 
     // Compute scaled price
     this.price = this._preparePrice();
@@ -249,12 +259,12 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Compute the price that would be charged for the item based on its base price and rarity.
+   * Compute the price that would be charged for the item based on its base price, rarity, and affix tiers.
    * @returns {number}
    * @protected
    */
   _preparePrice() {
-    return CruciblePhysicalItem.computePrice(this.price, this.rarity);
+    return CruciblePhysicalItem.computePrice(this.price, this.rarity - this.affixTiers, this.affixTiers);
   }
 
   /* -------------------------------------------- */
@@ -277,29 +287,18 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
   /* -------------------------------------------- */
 
   /**
-   * Compute the rarity score for an item given its quality, cumulative affix tier, and broken state.
-   * @param {string} quality          The quality tier id (e.g., "fine", "masterwork")
-   * @param {number} affixTiers       The sum of all affix tier values
-   * @param {object} [options]
-   * @param {boolean} [options.broken]  Whether the item is broken
-   * @returns {number}
-   */
-  static computeRarity(quality, affixTiers, {broken=false}={}) {
-    const qr = SYSTEM.ITEM.QUALITY_TIERS[quality]?.rarity ?? 0;
-    return qr + affixTiers + (broken ? -2 : 0);
-  }
-
-  /* -------------------------------------------- */
-
-  /**
-   * Compute the scaled price for an item given its base price and rarity score.
+   * Compute the scaled price for an item as the sum of its physical value and its enchantment value.
    * @param {number} basePrice        The base price of the item at standard quality
-   * @param {number} rarity           The computed rarity score
+   * @param {number} physicalRarity   The rarity of the physical item from quality and properties alone
+   * @param {number} [affixTiers=0]   The total affix tier of the item's enchantment
    * @returns {number}
    */
-  static computePrice(basePrice, rarity) {
-    if ( rarity < 0 ) return Math.floor(basePrice / Math.abs(rarity - 1));
-    return basePrice * Math.pow(rarity + 1, 3);
+  static computePrice(basePrice, physicalRarity, affixTiers=0) {
+    const physical = physicalRarity < 0
+      ? Math.floor(basePrice / (1 - physicalRarity))
+      : basePrice * Math.pow(physicalRarity + 1, 3);
+    const values = SYSTEM.ITEM.ENCHANTMENT_VALUES;
+    return physical + values[Math.clamp(affixTiers, 0, values.length - 1)];
   }
 
   /* -------------------------------------------- */
@@ -312,9 +311,25 @@ export default class CruciblePhysicalItem extends foundry.abstract.TypeDataModel
    * @param {string} quality            A quality tier id, applied when the item has no prefix affixes.
    *                                    Pass a blank string for items which never display quality, such as
    *                                    natural weapons and armor.
+   * @param {object} [options]
+   * @param {boolean} [options.broken=false]  Is the item broken?
    * @returns {string}                  The composed item name
    */
-  static composeItemName(baseName, affixes, quality) {
+  static composeItemName(baseName, affixes, quality, {broken=false}={}) {
+    const name = CruciblePhysicalItem.#composeUnbrokenName(baseName, affixes, quality);
+    return broken ? _loc("ITEM.COMPOSED_NAME.Broken", {name}) : name;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Compose the name of an item from its base name, affixes, and quality, without regard to its broken state.
+   * @param {string} baseName           The name of the base item being composed
+   * @param {CrucibleItem[]} affixes    Affixes which belong to the item
+   * @param {string} quality            A quality tier id, or a blank string
+   * @returns {string}
+   */
+  static #composeUnbrokenName(baseName, affixes, quality) {
 
     // No affixes, quality only
     const qualityTier = quality === "standard" ? null : SYSTEM.ITEM.QUALITY_TIERS[quality];

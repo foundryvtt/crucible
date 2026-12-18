@@ -2,6 +2,7 @@ import CrucibleBaseActor from "./actor-base.mjs";
 import CrucibleTaxonomyItem from "./item-taxonomy.mjs";
 import CrucibleArchetypeItem from "./item-archetype.mjs";
 import {allocatePoints} from "../advancement.mjs";
+import {CrucibleCurrencyField} from "./fields.mjs";
 
 /**
  * Data schema, attributes, and methods specific to Adversary type Actors.
@@ -49,6 +50,49 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
       }),
       knowledge: new fields.SetField(new fields.StringField({blank: false})),
       languages: new fields.SetField(new fields.StringField({blank: false}))
+    });
+
+    // Trading
+    const personality = {};
+    for ( const [skill, initial] of Object.entries(SYSTEM.TRADE.personality) ) {
+      personality[skill] = new fields.SchemaField({
+        preference: new fields.StringField({required: true, choices: SYSTEM.TRADE.preferences, initial}),
+        revealed: new fields.BooleanField()
+      });
+    }
+    schema.trade = new fields.SchemaField({
+      enabled: new fields.BooleanField(),
+      disposition: new fields.NumberField({...requiredInteger, ...SYSTEM.TRADE.disposition, initial: 0}),
+      personality: new fields.SchemaField(personality, {validate: value => {
+        const preferences = Object.values(value ?? {}).map(p => p.preference);
+        if ( new Set(preferences).size !== preferences.length ) {
+          throw new Error("Each approach must have a different preference.");
+        }
+      }}),
+      volume: new CrucibleCurrencyField(),
+      stock: new fields.SchemaField({
+        preset: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
+        rules: new fields.ArrayField(new fields.SchemaField({
+          count: new fields.NumberField({...requiredInteger, positive: true, initial: 1}),
+          identifiers: new fields.SetField(new fields.StringField({blank: false})),
+          itemTypes: new fields.SetField(new fields.StringField({blank: false})),
+          craft: new fields.SetField(new fields.StringField({blank: false})),
+          price: new fields.SchemaField({min: new CrucibleCurrencyField(), max: new CrucibleCurrencyField()}),
+          quality: new fields.SetField(new fields.StringField({choices: SYSTEM.ITEM.QUALITY_TIERS})),
+          rarity: new fields.SchemaField({
+            min: new fields.NumberField({integer: true, nullable: true, initial: null}),
+            max: new fields.NumberField({integer: true, nullable: true, initial: null})
+          }),
+          broken: new fields.BooleanField({nullable: true, initial: null}),
+          enchanted: new fields.BooleanField({nullable: true, initial: null}),
+          stackable: new fields.BooleanField({nullable: true, initial: null}),
+          baseUuid: new fields.DocumentUUIDField({type: "Item"})
+        })),
+        seed: new fields.NumberField({required: true, integer: true, nullable: true, initial: null}),
+        untilTime: new fields.NumberField({required: true, nullable: true, initial: null}),
+        hash: new fields.StringField({required: true, blank: false, nullable: true, initial: null}),
+        purchased: new fields.TypedObjectField(new fields.NumberField({...requiredInteger, min: 0, initial: 0}))
+      })
     });
 
     // Adversaries do not track ability or training advancement, both being derived from Taxonomy and Archetype
@@ -215,6 +259,9 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
     this.details.archetype ||= CrucibleArchetypeItem.cleanData();
     this.details.taxonomy ||= CrucibleTaxonomyItem.cleanData();
 
+    // Trader preset, or one defined by the Archetype
+    this.trade.stock.preset ??= this.details.archetype.tradePreset;
+
     // Compute threat level
     const adv = this.advancement;
     const threatConfig = SYSTEM.THREAT_RANKS[adv.rank];
@@ -307,6 +354,55 @@ export default class CrucibleAdversaryActor extends CrucibleBaseActor {
    */
   async applyTaxonomy(item) {
     return this.parent._applyDetailItem(item, {type: "taxonomy", canApply: true, canClear: true});
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Configure this Adversary as a merchant: its willingness to trade, stock preset, disposition, and personality.
+   * @returns {Promise<void>}
+   */
+  async configureTraderDialog() {
+    const actor = this.parent;
+    const {fields} = this.schema.fields.trade;
+    const source = actor._source.system.trade;
+    const content = document.createElement("div");
+    const {CrucibleTradeMessage} = crucible.api.models;
+    const archetypePreset = this.details.archetype?.tradePreset;
+    const archetypeLabel = archetypePreset
+      && (CrucibleTradeMessage.getTradePreset(archetypePreset)?.label ?? archetypePreset);
+    content.append(
+      fields.enabled.toFormGroup({}, {name: "enabled", value: source.enabled}),
+      fields.stock.fields.preset.toFormGroup({}, {
+        name: "stock.preset",
+        value: source.stock.preset,
+        options: CrucibleTradeMessage.getTradePresetOptions(source.stock.preset),
+        blank: archetypeLabel ? _loc("TRADE.PRESETS.Archetype", {preset: archetypeLabel}) : _loc("TRADE.PRESETS.NoPreset")
+      }),
+      fields.disposition.toFormGroup({}, {name: "disposition", value: source.disposition})
+    );
+    const personality = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = _loc("TRADE.PERSONALITY.Label");
+    personality.append(legend);
+    for ( const [skill, field] of Object.entries(fields.personality.fields) ) {
+      personality.append(field.fields.preference.toFormGroup({label: _loc(SYSTEM.SKILLS[skill].label)},
+        {name: `personality.${skill}.preference`, value: source.personality[skill].preference, localize: true}));
+    }
+    content.append(personality);
+    const data = await foundry.applications.api.DialogV2.input({
+      window: {title: _loc("TRADE.ACTIONS.ConfigureTrader"), icon: "fa-solid fa-scale-balanced"},
+      position: {width: 400},
+      content,
+      rejectClose: false
+    });
+    if ( !data ) return;
+    data["stock.preset"] ||= null; // The blank option defers to the Archetype's preset
+    try {
+      await actor.update({system: {trade: foundry.utils.expandObject(data)}});
+    } catch(err) {
+      ui.notifications.error(err.message);
+    }
   }
 
   /* -------------------------------------------- */

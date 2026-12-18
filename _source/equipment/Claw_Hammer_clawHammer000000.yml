@@ -6,6 +6,7 @@ folder: 3BDkyJ5nPk8nVa81
 flags: {}
 system:
   category: simple1
+  craft: smithing
   quantity: 1
   weight: 1
   price: 80

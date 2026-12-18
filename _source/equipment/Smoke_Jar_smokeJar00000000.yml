@@ -5,6 +5,7 @@ img: icons/commodities/tech/smoke-bomb-purple.webp
 system:
   identifier: smokeJar
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 125

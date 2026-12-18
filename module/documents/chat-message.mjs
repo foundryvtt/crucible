@@ -22,6 +22,15 @@ export default class CrucibleChatMessage extends ChatMessage {
    */
   _vfxPlayback;
 
+  /**
+   * A trade stays private to its whisper recipients even once barter checks make it a roll message.
+   * @inheritDoc
+   */
+  get visible() {
+    if ( this.type === "trade" ) return this.isAuthor || this.whisper.includes(game.user.id);
+    return super.visible;
+  }
+
   /* -------------------------------------------- */
   /*  Database Operations                         */
   /* -------------------------------------------- */
@@ -140,8 +149,8 @@ export default class CrucibleChatMessage extends ChatMessage {
     if ( this.flags.crucible?.reversed ) return html;
     const content = html.querySelector(".message-content");
 
-    // Group rest cards render their content from system data
-    if ( this.type === "rest" ) {
+    // Group rest and trade cards render their content from system data
+    if ( ["rest", "trade"].includes(this.type) ) {
       if ( content ) content.innerHTML = await this.system.renderCard(); // Replace the core rendering of rolls
       this.system.activateListeners(html); // The renderChatMessageHTML hook fires before the card content exists
       return html;
@@ -191,7 +200,7 @@ export default class CrucibleChatMessage extends ChatMessage {
 
     // Apply a chat message theme based on the value of flags.crucible.theme, otherwise assign the `.crucible` theme
     if ( flags.theme && (flags.theme !== "crucible") ) html.classList.add(flags.theme);
-    else if ( !foundry.utils.isEmpty(flags) || (message.type === "rest")
+    else if ( !foundry.utils.isEmpty(flags) || ["rest", "trade"].includes(message.type)
       || (message.rolls[0] instanceof crucible.api.dice.StandardCheck) ) {
       html.classList.add("crucible");
       html.querySelector(".message-content").classList.add("themed", "theme-dark");
@@ -263,7 +272,7 @@ export default class CrucibleChatMessage extends ChatMessage {
   static #createConfirmButton(message) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "confirm frame-brown";
+    button.className = "confirm card-action frame-brown";
     const icon = document.createElement("i");
     icon.className = "fa-solid fa-hexagon-check";
     if ( message.flags.crucible.action.tags?.includes("irreversible") ) {

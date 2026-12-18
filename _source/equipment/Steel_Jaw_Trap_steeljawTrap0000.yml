@@ -4,6 +4,7 @@ img: icons/environment/traps/trap-jaw-steel.webp
 system:
   identifier: steelJawTrap
   category: trap
+  craft: smithing
   quantity: 1
   weight: 20
   price: 300

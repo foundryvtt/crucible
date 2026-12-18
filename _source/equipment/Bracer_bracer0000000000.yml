@@ -4,6 +4,7 @@ img: icons/equipment/wrist/bracer-belted-leather-steel.webp
 system:
   identifier: bracer
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 1
   price: 100

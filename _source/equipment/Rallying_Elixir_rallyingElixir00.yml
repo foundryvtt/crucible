@@ -4,6 +4,7 @@ img: icons/consumables/potions/bottle-bulb-corked-purple.webp
 system:
   identifier: rallyingElixir
   category: flask
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 400

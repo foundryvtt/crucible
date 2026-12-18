@@ -5,6 +5,7 @@ img: icons/commodities/metal/plating-metal-rod-steel.webp
 system:
   identifier: batteringSnare
   category: trap
+  craft: fletching
   quantity: 1
   weight: 24
   price: 360

@@ -5,6 +5,7 @@ img: icons/consumables/potions/flask-corked-yellow-glow.webp
 system:
   identifier: electrochargeAmpoule
   category: bomb
+  craft: alchemy
   quantity: 1
   weight: 1
   price: 250

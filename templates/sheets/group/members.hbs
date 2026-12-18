@@ -21,6 +21,12 @@
             {{else}}
             <span class="member-quantity"></span>
             {{/if}}
+            {{#if member.canTrade}}
+            <button type="button" class="icon fa-solid fa-scale-balanced member-trade" data-action="memberTrade"
+                    aria-label="{{localize "TRADE.ACTIONS.TradeWith" actor=member.name}}" data-tooltip></button>
+            {{else}}
+            <span class="member-trade"></span>
+            {{/if}}
             <div class="resources flexcol">
                 {{#if member.hasResources}}
                 <div class="resource health flexrow">

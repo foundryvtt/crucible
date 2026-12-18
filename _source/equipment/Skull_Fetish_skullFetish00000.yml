@@ -4,6 +4,7 @@ type: weapon
 img: icons/equipment/neck/necklace-simple-bone-skull.webp
 system:
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 600

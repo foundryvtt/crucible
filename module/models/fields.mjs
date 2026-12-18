@@ -1,6 +1,5 @@
 import CrucibleAction from "./action.mjs";
 import CrucibleCounterspellAction from "./counterspell-action.mjs";
-import {SYSTEM} from "../const/system.mjs";
 const {fields} = foundry.data;
 
 /* -------------------------------------------- */
@@ -74,5 +73,22 @@ export class ItemIdentifierField extends fields.StringField {
     if ( value.length > this.maxLength ) {
       throw new Error(`Identifier "${value}" exceeds the maximum length of ${this.maxLength} characters.`);
     }
+  }
+}
+
+/* -------------------------------------------- */
+
+/**
+ * A NumberField of an amount of currency in base units, rendered as a HTMLCrucibleCurrencyElement.
+ */
+export class CrucibleCurrencyField extends fields.NumberField {
+  /** @inheritDoc */
+  static get _defaults() {
+    return Object.assign(super._defaults, {required: true, nullable: false, integer: true, min: 0, initial: 0});
+  }
+
+  /** @override */
+  _toInput(config) {
+    return crucible.api.applications.elements.HTMLCrucibleCurrencyElement.create(config);
   }
 }

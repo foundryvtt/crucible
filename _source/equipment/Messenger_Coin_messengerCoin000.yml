@@ -4,6 +4,7 @@ img: icons/commodities/currency/coin-engraved-sun-smile-copper.webp
 system:
   identifier: messengerCoin
   category: other
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 10

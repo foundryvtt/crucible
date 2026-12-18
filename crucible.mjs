@@ -28,6 +28,7 @@ import * as chat from "./module/chat.mjs";
 import CrucibleTooltipManager from "./module/tooltip-manager.mjs";
 import CrucibleTalentNode from "./module/const/talent-node.mjs";
 import {statusEffects} from "./module/const/statuses.mjs";
+import {MERCHANT_PRESETS} from "./module/const/trade.mjs";
 import * as methods from "./module/methods.mjs";
 
 /** @import {CrucibleFootfallSound} from "./module/const/footfalls.mjs"; */
@@ -128,6 +129,18 @@ Hooks.once("init", async function() {
      * @type {Record<string, {label: string, category?: string}>}
      */
     languages: foundry.utils.deepClone(SYSTEM.ACTOR.LANGUAGES),
+
+    /**
+     * Configuration of trade and the economy. Its stock presets are those which a merchant may use, keyed by id. An
+     * archetype or actor may name a preset which is not configured, for example one provided by a module which is no
+     * longer active, and such a merchant has no preset. Stock rules are an array, or a function of the merchant and a
+     * seeded random source which returns an array.
+     * @type {{presets: Record<string, {label: string,
+     *   rules?: object[]|function(CrucibleActor, function(): number): object[]}>}}
+     */
+    trade: {
+      presets: foundry.utils.deepClone(MERCHANT_PRESETS)
+    },
 
     /**
      * Visually scale tokens smaller the farther they are away from the 'camera' (viewed level).
@@ -248,6 +261,7 @@ Hooks.once("init", async function() {
   // ChatMessage document configuration
   CONFIG.ChatMessage.documentClass = documents.CrucibleChatMessage;
   CONFIG.ChatMessage.dataModels.rest = models.CrucibleRestMessage;
+  CONFIG.ChatMessage.dataModels.trade = models.CrucibleTradeMessage;
 
   // Other Document Configuration
   CONFIG.Combatant.documentClass = documents.CrucibleCombatant;
@@ -372,6 +386,8 @@ Hooks.once("init", async function() {
   CONFIG.queries.requestGroupCheck = dice.GroupCheck.handle.bind(dice.GroupCheck);
   CONFIG.queries.designateRestAction = models.CrucibleRestMessage.handleDesignation.bind(models.CrucibleRestMessage);
   CONFIG.queries.submitRestAction = models.CrucibleRestMessage.handleSubmission.bind(models.CrucibleRestMessage);
+  CONFIG.queries.modifyTrade = models.CrucibleTradeMessage.handleModifyTrade.bind(models.CrucibleTradeMessage);
+  CONFIG.queries.startTrade = models.CrucibleTradeMessage.handleStartTrade.bind(models.CrucibleTradeMessage);
   CONFIG.queries.requestCounterspell =({actorUuid, ...options}) => {
     return models.CrucibleCounterspellAction.prompt(actorUuid, options);
   };
@@ -716,6 +732,7 @@ function preLocalizeConfig() {
   localizeConfigObject(crucible.CONFIG.knowledge);
   localizeConfigObject(crucible.CONFIG.languageCategories);
   localizeConfigObject(crucible.CONFIG.languages);
+  localizeConfigObject(crucible.CONFIG.trade.presets);
 }
 
 /* -------------------------------------------- */
@@ -844,6 +861,7 @@ async function _initializePrototypeTokenSettings() {
 /*  Rendering Hooks                             */
 /* -------------------------------------------- */
 
+Hooks.on("getActorContextOptions", models.CrucibleTradeMessage.addActorContextOptions.bind(models.CrucibleTradeMessage));
 Hooks.on("getChatMessageContextOptions", chat.addChatMessageContextOptions);
 Hooks.on("renderChatMessageHTML", documents.CrucibleChatMessage.onRenderHTML);
 Hooks.on("targetToken", dice.ActionUseDialog.debounceChangeTarget);

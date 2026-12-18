@@ -4,6 +4,7 @@ img: icons/equipment/neck/pendant-rough-copper-green.webp
 system:
   identifier: talismanPoison1
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 600

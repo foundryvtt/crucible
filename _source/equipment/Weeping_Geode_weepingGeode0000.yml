@@ -4,6 +4,7 @@ img: icons/commodities/stone/geode-raw-green.webp
 system:
   identifier: talismanAcid1
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 2
   price: 630

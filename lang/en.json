@@ -868,6 +868,22 @@
         "hint": "The amount of currency possessed by this Actor.",
         "label": "Currency Amount"
       },
+      "trade": {
+        "disposition": {
+          "hint": "This merchant's opinion of the party, from -20 to +20. Each point lowers its selling rate and raises its buying rate by one percentage point.",
+          "label": "Disposition"
+        },
+        "enabled": {
+          "hint": "Trades with a merchant willing to trade are barter trades at its rates.",
+          "label": "Willing to Trade"
+        },
+        "stock": {
+          "preset": {
+            "hint": "The preset which stocks this merchant's wares, overriding its Archetype's preset.",
+            "label": "Trader Preset"
+          }
+        }
+      },
       "details": {
         "biography": {
           "age.label": "Age",
@@ -1359,6 +1375,10 @@
         "hint": "Configure one or more talents which this Archetype receives automatically.",
         "label": "Granted Talents"
       },
+      "tradePreset": {
+        "hint": "The stock preset of a merchant with this Archetype. Applying an Archetype with a preset makes the adversary willing to trade.",
+        "label": "Trader Preset"
+      },
       "training": {
         "hint": "Training points which this Archetype grants freely, costing no Proficiency Points and not refundable.",
         "label": "Granted Training"
@@ -1760,20 +1780,20 @@
   },
   "CURRENCY_DENOMINATIONS": {
     "CP": {
-      "abbreviation": "CP",
-      "label": "Copper Pieces"
+      "abbreviation": "c",
+      "label": "Copper"
     },
     "GP": {
-      "abbreviation": "GP",
-      "label": "Gold Pieces"
+      "abbreviation": "g",
+      "label": "Gold"
     },
     "PP": {
-      "abbreviation": "PP",
-      "label": "Platinum Pieces"
+      "abbreviation": "p",
+      "label": "Platinum"
     },
     "SP": {
-      "abbreviation": "SP",
-      "label": "Silver Pieces"
+      "abbreviation": "s",
+      "label": "Silver"
     }
   },
   "DAMAGE": {
@@ -2035,6 +2055,7 @@
       "UnEquipDetail": "Un-equip the {item}"
     },
     "COMPOSED_NAME": {
+      "Broken": "Broken {name}",
       "Prefix": "{prefixes} {name}",
       "Suffix": "{name} of {suffixes}"
     },
@@ -2047,6 +2068,10 @@
       },
       "category": {
         "label": "Category"
+      },
+      "craft": {
+        "label": "Craft",
+        "hint": "The Trade Skill which creates this item, if any."
       },
       "description": {
         "private": {
@@ -2788,6 +2813,7 @@
       "GroupEquipment": "Equipment Preparation",
       "GroupPreparation": "Actor Data Preparation",
       "GroupSpellcraft": "Spellcraft Preparation",
+      "GroupTrade": "Trading",
       "Register": "Register Hook Function"
     },
     "KEYWORDS": {
@@ -3059,6 +3085,120 @@
       }
     }
   },
+  "TRADE": {
+    "ACTIONS": {
+      "Balance": "Balance Trade",
+      "BarterMode": "Switch to Barter Trade",
+      "Cancel": "Cancel Trade",
+      "CancelConfirm": "Cancel this trade for every participant? Nothing will be exchanged.",
+      "CancelLoss": "{actor}'s disposition will be permanently reduced by {loss}.",
+      "ConfigureTrader": "Configure Trader",
+      "DirectMode": "Switch to Direct Trade",
+      "EditCurrency": "Edit Currency Given",
+      "Join": "Join Trade",
+      "Remove": "Remove from Trade",
+      "Reset": "Reset Trade",
+      "ResetConfirm": "Clear all goods and checks from this trade?",
+      "Restock": "Restock Now",
+      "RollCheck": "Make a barter check as {actor}",
+      "Start": "Start Trade",
+      "TradeWith": "Trade with {actor}",
+      "Unconfirm": "Withdraw Confirmation"
+    },
+    "BALANCE": {
+      "Overpaid": "{target} Owes",
+      "Underpaid": "Traders Owe"
+    },
+    "DISPOSITION": {
+      "Label": "Disposition",
+      "Meter": "Disposition: {disposition}",
+      "Neutral": "Neutral"
+    },
+    "MODES": {
+      "Barter": "Barter Trade",
+      "Direct": "Direct Trade"
+    },
+    "PERSONALITY": {
+      "Disliked": "Disliked",
+      "Label": "Personality",
+      "Liked": "Liked",
+      "Loathed": "Loathed",
+      "Loved": "Loved",
+      "Unknown": "Unknown",
+      "Unlearned": "Not yet learned by players"
+    },
+    "PRESETS": {
+      "Alchemist": "Alchemist",
+      "Arcanist": "Arcanist",
+      "Archetype": "Archetype Default ({preset})",
+      "Armorer": "Armorer",
+      "Bowyer": "Bowyer",
+      "General": "General Goods",
+      "Jeweler": "Jeweler",
+      "NoPreset": "No Preset",
+      "None": "Not a Trader",
+      "Tailor": "Tailor",
+      "Unknown": "Unknown ({id})",
+      "Weaponsmith": "Weaponsmith"
+    },
+    "RATES": {
+      "Buy": "Buy {pct}%",
+      "Sell": "Sell {pct}%"
+    },
+    "RETENTION": {
+      "Current": "This Trade",
+      "Hint": "The percentage of this trade's disposition gain that becomes permanent. A loss is permanent in full.",
+      "Lasting": "Permanent Change"
+    },
+    "STATUSES": {
+      "Active": "Trade in Progress",
+      "ActiveWith": "Trade in Progress with {target}",
+      "Cancelled": "Trade Cancelled",
+      "Completed": "Trade Completed"
+    },
+    "BarterChecks": "Barter Checks",
+    "Bartering": "Bartering",
+    "CheckTitle": "Barter Check",
+    "CheckTried": "Tried by {actor}",
+    "ConfirmedBy": "Confirmed by {user}",
+    "CurrencyTransfer": "Currency {actor} gives to:",
+    "DropItems": "Drag items here to offer them from {actor}.",
+    "DropTarget": "Drag an actor here to set the trade target.",
+    "DropTraders": "Drag actors here to add traders.",
+    "Funds": "Available Currency",
+    "NoItems": "Nothing to trade.",
+    "NotTrader": "Not a trader.",
+    "Receives": "{actor} Receives",
+    "Restocked": "{actor} has restocked their wares and coin.",
+    "Target": "Target",
+    "Title": "Trade",
+    "Trader": "Trader",
+    "Traders": "Traders",
+    "ERRORS": {
+      "ActiveTrade": "A trade is already in progress.",
+      "CheckBarter": "Only a trade with a merchant allows barter checks.",
+      "CheckSkill": "{skill} has already been tried in this trade.",
+      "CheckTaken": "{actor} has already made a barter check in this trade.",
+      "ConfirmPermission": "You must own {actor} to confirm their side of the trade.",
+      "DirectTrader": "A direct trade is between one trader and one target.",
+      "Empty": "There is nothing to exchange in this trade.",
+      "Inactive": "This trade is no longer in progress.",
+      "InsufficientCurrency": "{actor} cannot contribute {amount}.",
+      "InsufficientQuantity": "{actor} has only {available} of {item} to offer.",
+      "ItemUnavailable": "{item} is not available for trade from {actor}.",
+      "NoGM": "An active Gamemaster user must be present to broker trade.",
+      "NotParticipant": "{actor} is not participating in this trade.",
+      "NotSignatory": "{actor} gives and receives nothing in this trade, so need not confirm it.",
+      "PartyOnly": "You may start a trade only between your assigned character and another member of the party.",
+      "Permission": "You cannot change that part of the trade.",
+      "SameSide": "Items and currency must pass between opposite sides of the trade.",
+      "SelectTrader": "Select which trader receives this item, or drop it onto that trader.",
+      "Stale": "The trade changed before your confirmation arrived. Review it and confirm again.",
+      "TargetExists": "Remove the current trade target before choosing another.",
+      "Unconfirmed": "Every actor who gives or receives something must confirm the trade.",
+      "WorldActor": "Only world actors can take part in a trade."
+    }
+  },
   "TRAVEL_PACES": {
     "Fast": "Hurried",
     "Hidden": "Hidden",
@@ -3076,22 +3216,36 @@
       "hero": "Hero"
     },
     "ChatMessage": {
-      "rest": "Group Rest"
+      "rest": "Group Rest",
+      "trade": "Trade"
     },
     "Item": {
       "accessory": "Accessory",
+      "accessoryPlural": "Accessories",
       "ancestry": "Ancestry",
+      "ancestryPlural": "Ancestries",
       "archetype": "Archetype",
+      "archetypePlural": "Archetypes",
       "armor": "Armor",
+      "armorPlural": "Armor",
       "background": "Background",
+      "backgroundPlural": "Backgrounds",
       "consumable": "Consumable",
+      "consumablePlural": "Consumables",
       "loot": "Loot",
+      "lootPlural": "Loot",
       "schematic": "Crafting Schematic",
+      "schematicPlural": "Crafting Schematics",
       "spell": "Iconic Spell",
+      "spellPlural": "Iconic Spells",
       "talent": "Talent",
+      "talentPlural": "Talents",
       "taxonomy": "Taxonomy",
+      "taxonomyPlural": "Taxonomies",
       "tool": "Tool",
-      "weapon": "Weapon"
+      "toolPlural": "Tools",
+      "weapon": "Weapon",
+      "weaponPlural": "Weapons"
     },
     "JournalEntryPage": {
       "skill": "Crucible Skill"

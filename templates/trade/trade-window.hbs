@@ -1,0 +1,202 @@
+{{#*inline "header"}}
+<header class="line-item actor-header" data-actor-id="{{id}}">
+    <img class="icon" src="{{img}}" alt="{{name}}" {{#if (and canView (or (not recipient) (not @root.isBarter)))}}data-action="viewActor"{{/if}}>
+    <div class="title">
+        <h4 {{#if (and canView (or (not recipient) (not @root.isBarter)))}}data-action="viewActor"{{/if}}>{{name}}</h4>
+        {{#if recipient}}
+        <button type="button" class="currency-given" data-action="editCurrency" {{disabled (not isOwner)}}
+                aria-label="{{localize "TRADE.ACTIONS.EditCurrency"}}" data-tooltip>
+            {{formInput @root.currencyField value=given readonly=true}}
+        </button>
+        {{else if (ne funds null)}}
+        <crucible-currency class="funds" value="{{funds}}" readonly aria-label="{{localize "TRADE.Funds"}}"
+                           data-tooltip></crucible-currency>
+        {{/if}}
+    </div>
+    {{#if (or signatory removable configurable restockable)}}
+    <div class="controls">
+        {{#if configurable}}
+        <button type="button" class="icon fa-solid fa-gear" data-action="configureTrader"
+                aria-label="{{localize "TRADE.ACTIONS.ConfigureTrader"}}" data-tooltip></button>
+        {{/if}}
+        {{#if restockable}}
+        <button type="button" class="icon fa-solid fa-rotate" data-action="restock"
+                aria-label="{{localize "TRADE.ACTIONS.Restock"}}" data-tooltip></button>
+        {{/if}}
+        {{#if signatory}}
+        <button type="button" class="icon fa-solid {{#if confirmed}}fa-rotate-left{{else}}fa-check{{/if}} confirm"
+                data-action="confirm" aria-pressed="{{confirmed}}"
+                aria-label="{{confirmTooltip}}" data-tooltip {{disabled (not isOwner)}}></button>
+        {{/if}}
+        {{#if removable}}
+        <button type="button" class="icon fa-solid fa-xmark" data-action="removeActor"
+                aria-label="{{localize "TRADE.ACTIONS.Remove"}}" data-tooltip></button>
+        {{/if}}
+    </div>
+    {{/if}}
+</header>
+{{/inline}}
+
+{{#*inline "recipient"}}
+<section class="recipient flexcol {{#if droppable}}fill{{/if}} {{#if confirmed}}confirmed{{/if}} {{#if selected}}selected{{/if}}"
+         data-recipient="{{id}}" {{#if selectable}}data-action="selectTrader"{{/if}}>
+    {{> header recipient=true}}
+    {{#if (or items.length droppable)}}
+    <ol class="items-list {{#if droppable}}droppable{{/if}}">
+        {{#each items}}
+        <li class="line-item" data-line="{{id}}" data-crucible-tooltip="tradeWare" data-actor-id="{{actorId}}"
+            data-item-id="{{itemId}}">
+            <img class="icon" src="{{img}}" alt="{{name}}">
+            <div class="title">
+                <h4>{{name}}</h4>
+                {{#if recipient}}<span class="hint">{{recipient}}</span>{{/if}}
+            </div>
+            {{#if quantityField}}
+            {{formInput quantityField name=(concat "items." id ".quantity") value=quantity type="number"}}
+            {{/if}}
+            {{formInput @root.currencyField value=value readonly=true}}
+            {{#if editable}}
+            <button type="button" class="icon fa-solid fa-xmark" data-action="removeLine"
+                    aria-label="{{localize "TRADE.ACTIONS.Remove"}}" data-tooltip></button>
+            {{/if}}
+        </li>
+        {{else}}
+        <li class="hint">{{dropHint}}</li>
+        {{/each}}
+    </ol>
+    {{/if}}
+</section>
+{{/inline}}
+
+{{#*inline "balance"}}
+<div class="trade-balance">
+    <span>{{@root.balance.label}}</span>
+    {{formInput @root.currencyField value=@root.balance.amount readonly=true}}
+</div>
+{{/inline}}
+
+<div class="trade-columns {{#if isBarter}}barter{{/if}} {{#if loading}}loading{{/if}}">
+    {{#if loading}}
+    <div class="trade-loading"><i class="fa-solid fa-spinner fa-spin"></i></div>
+    {{/if}}
+
+    {{#if isBarter}}
+    <aside class="flexcol" data-side="trader">
+        {{#each summaries}}
+        <div class="trader {{#if selected}}selected{{/if}}" data-trader="{{id}}"
+             {{#if isOwner}}data-action="selectTrader"{{/if}}>
+            {{> header}}
+        </div>
+        {{else if @root.isGM}}
+        <p class="droppable hint">{{localize "TRADE.DropTraders"}}</p>
+        {{/each}}
+        {{#if checks}}
+        <section class="trade-checks flexcol">
+            <h2 class="divider">{{localize "TRADE.BarterChecks"}}</h2>
+            <div class="dice-rolls flexcol">{{{checks}}}</div>
+        </section>
+        {{/if}}
+        {{#if isGM}}
+        <footer class="trade-footer">
+            <button type="button" class="frame-brown icon fa-solid fa-users" data-action="addParty"
+                    aria-label="{{localize "DICE.REQUESTS.AddParty"}}" data-tooltip></button>
+        </footer>
+        {{/if}}
+    </aside>
+    {{/if}}
+
+    <section class="flexcol">
+        <div class="trade-ledger flexcol">
+            <div class="trade-side flexcol {{#if fills.trader}}fill{{/if}}" data-side="trader">
+                {{#each traders}}{{> recipient}}{{else}}{{#if (and @root.isGM (not @root.isBarter))}}
+                <p class="droppable hint">{{localize "TRADE.DropTraders"}}</p>
+                {{/if}}{{/each}}
+            </div>
+            {{#if balance.underpaid}}{{> balance}}{{/if}}
+            <div class="trade-divider {{#unless canCancel}}empty{{/unless}}">
+                {{#if isGM}}
+                <button type="button" class="frame-brown icon fa-solid fa-scale-balanced" data-action="balance"
+                        aria-label="{{localize "TRADE.ACTIONS.Balance"}}" data-tooltip></button>
+                <button type="button" class="frame-brown icon fa-solid {{mode.icon}}" data-action="toggleMode"
+                        aria-label="{{mode.label}}" data-tooltip {{disabled mode.disabled}}></button>
+                {{/if}}
+                {{#if canCancel}}
+                <button type="button" class="frame-brown icon fa-solid fa-ban" data-action="cancelTrade"
+                        aria-label="{{localize "TRADE.ACTIONS.Cancel"}}" data-tooltip></button>
+                {{/if}}
+            </div>
+            {{#if (and balance (not balance.underpaid))}}{{> balance}}{{/if}}
+            <div class="trade-side flexcol {{#if fills.target}}fill{{/if}}" data-side="target">
+                {{#if target}}{{> recipient target}}{{else if (and isGM (not isBarter))}}
+                <p class="droppable hint">{{localize "TRADE.DropTarget"}}</p>
+                {{/if}}
+            </div>
+        </div>
+    </section>
+
+    {{#if isBarter}}
+    <aside class="flexcol" data-side="target">
+        {{#if wares}}
+        {{> header wares}}
+        <div class="wares-list flexcol">
+            {{#each wares.groups as |group|}}
+            <details class="wares-group" data-type="{{group.type}}" {{#if group.expanded}}open{{/if}}>
+                <summary><h2 class="divider">{{group.label}} <i class="fa-solid fa-chevron-down"></i></h2></summary>
+                <ol class="items-list">
+                    {{#each group.items}}
+                    <li class="line-item {{cssClass}}" data-item-id="{{id}}" data-crucible-tooltip="tradeWare" data-tooltip-direction="LEFT" data-actor-id="{{@root.wares.id}}">
+                        <img class="icon" src="{{img}}" alt="{{name}}" data-action="viewWare">
+                        <div class="title">
+                            <h4 {{#if (and available @root.wares.canPurchase)}}data-action="purchase"{{/if}}>{{#if showStack}}<span class="stack">({{available}}) </span>{{/if}}{{name}}</h4>
+                        </div>
+                        {{formInput @root.currencyField value=price readonly=true}}
+                    </li>
+                    {{/each}}
+                </ol>
+            </details>
+            {{else}}
+            <p class="hint">{{localize "TRADE.NoItems"}}</p>
+            {{/each}}
+        </div>
+
+        <section class="trade-personality flexcol">
+            <h2 class="divider">{{localize "TRADE.Bartering"}}</h2>
+            <div class="disposition">
+                {{#if personality.rates}}<span class="hint">{{personality.rates.buy}}</span>{{/if}}
+                <div class="meter" aria-label="{{personality.disposition.label}}">
+                    {{#with personality.disposition.shift}}
+                    <span class="shift {{cssClass}}" style="left: {{left}}%; width: {{width}}%"></span>
+                    <span class="marker start" style="left: {{@root.personality.disposition.startPct}}%"></span>
+                    {{/with}}
+                    <span class="marker" style="left: {{personality.disposition.pct}}%"></span>
+                </div>
+                {{#if personality.rates}}<span class="hint">{{personality.rates.sell}}</span>{{/if}}
+            </div>
+            <div class="retention">
+                <span class="hint" data-tooltip="{{localize "TRADE.RETENTION.Current"}}">{{personality.retention.current}}</span>
+                <div class="retention-meter" data-tooltip="{{localize "TRADE.RETENTION.Hint"}}">
+                    <span class="retention-bar" style="width: {{personality.retention.pct}}%"></span>
+                    <span class="retention-label">{{personality.retention.label}}</span>
+                </div>
+                <span class="hint" data-tooltip="{{localize "TRADE.RETENTION.Lasting"}}">{{personality.retention.lasting}}</span>
+            </div>
+            <ol class="preferences">
+                {{#each personality.skills}}
+                <li class="preference {{cssClass}} {{#if rollable}}rollable{{/if}} {{#if tried}}tried{{/if}}"
+                    {{#if rollable}}data-action="rollCheck" data-skill="{{id}}"{{/if}}
+                    {{#if tooltip}}data-tooltip="{{tooltip}}"{{/if}}>
+                    <img class="icon" src="{{img}}" alt="{{label}}">
+                    <span>{{label}}</span>
+                    <span class="attitude"><i class="fa-solid {{icon}}"></i> {{preference}}</span>
+                    {{#if unlearned}}<i class="unlearned fa-solid fa-eye-slash"
+                       data-tooltip="{{localize "TRADE.PERSONALITY.Unlearned"}}"></i>{{/if}}
+                </li>
+                {{/each}}
+            </ol>
+        </section>
+        {{else if isGM}}
+        <p class="droppable hint">{{localize "TRADE.DropTarget"}}</p>
+        {{/if}}
+    </aside>
+    {{/if}}
+</div>

@@ -10,7 +10,7 @@ system:
     - defense.block
     - action.reaction
   nodes:
-    - tou4c
+    - tou4a
   description: >-
     <p>You can channel explosive force into a counter-bash which can disarm your
     opponent when blocking with your shield.</p>

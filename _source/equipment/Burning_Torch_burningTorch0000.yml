@@ -7,7 +7,7 @@ system:
   category: simple1
   quantity: 1
   weight: 1
-  price: 3
+  price: 0
   quality: standard
   broken: false
   enchantment: mundane
@@ -16,6 +16,7 @@ system:
   properties:
     - engaging
     - intuitive
+    - unique
   description:
     public: >-
       <p>A lit torch of oil-soaked rags wrapped around a rod of bone or another

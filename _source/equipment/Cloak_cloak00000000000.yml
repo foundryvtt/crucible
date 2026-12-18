@@ -4,6 +4,7 @@ img: icons/equipment/back/cloak-brown-collared-fur-white-tied.webp
 system:
   identifier: cloak
   category: clothing
+  craft: tailoring
   quantity: 1
   weight: 1
   price: 110

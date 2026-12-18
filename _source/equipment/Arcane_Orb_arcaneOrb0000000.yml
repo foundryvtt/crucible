@@ -4,6 +4,7 @@ type: weapon
 img: icons/commodities/materials/glass-orb-blue-gold.webp
 system:
   category: talisman1
+  craft: jewelcraft
   quantity: 1
   weight: 2
   price: 780

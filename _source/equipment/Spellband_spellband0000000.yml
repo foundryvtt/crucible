@@ -4,6 +4,7 @@ img: icons/equipment/finger/ring-stone-leaves-grey.webp
 system:
   identifier: ringFocusing
   category: jewelry
+  craft: jewelcraft
   quantity: 1
   weight: 1
   price: 90

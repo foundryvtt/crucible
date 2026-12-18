@@ -90,6 +90,12 @@ export default class CrucibleBaseItemSheet extends api.HandlebarsApplicationMixi
    */
   #expandedHooks = new Set();
 
+  /** @inheritDoc */
+  get isEditable() {
+    if ( this.document.isPreview ) return false;
+    return super.isEditable;
+  }
+
   /* -------------------------------------------- */
 
   /**

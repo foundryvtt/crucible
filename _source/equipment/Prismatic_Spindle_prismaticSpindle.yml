@@ -4,6 +4,7 @@ img: icons/weapons/staves/staff-orante-gold.webp
 system:
   identifier: talismanRadiant2
   category: talisman2
+  craft: jewelcraft
   quantity: 1
   weight: 4
   price: 1200
