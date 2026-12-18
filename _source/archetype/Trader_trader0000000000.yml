@@ -4,8 +4,8 @@ img: icons/skills/trades/academics-merchant-scribe.webp
 system:
   description: >-
     <p>Your expertise is in traveling the world and facilitating the exchange of
-    goods. Merchants, peddlers, and caravan factors live by their wits, and would
-    sooner talk their way out of a fight than win one.</p>
+    goods. Merchants, peddlers, and caravan factors live by their wits, and
+    would sooner talk their way out of a fight than win one.</p>
   abilities:
     wisdom: 2
     presence: 4

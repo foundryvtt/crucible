@@ -289,11 +289,12 @@ pages:
         item relative to its most common form. An item's Rarity is the sum of
         the rarity modifiers of its quality tier and of any special properties
         it possesses, plus one for every tier of each affix it bears. An item
-        whose enchantment is fixed rather than built from affixes counts a
-        Minor enchantment as 2 tiers, a Major enchantment as 4, and a Legendary
+        whose enchantment is fixed rather than built from affixes counts a Minor
+        enchantment as 2 tiers, a Major enchantment as 4, and a Legendary
         enchantment as 6.</p><section class="gameplay"><p>A Masterwork blade,
         the work of a lifetime, can have a Rarity up to 14: 8 from its base
-        quality and 6 from its affixes.</p></section><dl><dt><p>Investment</p></dt><dd
+        quality and 6 from its
+        affixes.</p></section><dl><dt><p>Investment</p></dt><dd
         data-rule="item.investment"><p>Some items, particularly accessories,
         require the bearer to <strong>invest</strong> in them before their
         magical affixes become active. An item which requires Investment must be
@@ -343,27 +344,27 @@ pages:
         quality, unenchanted form. The physical value of an item depends on its
         quality tier, and affixes do not change it. Higher quality items are
         made from better materials by more skilled crafters, so value climbs
-        quickly
-        with each tier, and a Masterwork item is worth hundreds of times its
-        base cost. A Shoddy item is worth half its base cost.</p><section class="formula"><p
-        class="value">Physical Item Value</p><p class="equals">=</p><p
-        class="equation">Quality Multiplier x Base Cost</p></section><section
-        class="formula"><p class="value">Quality Multiplier</p><p
-        class="equals">=</p><p class="equation">(1 + Quality Rarity
-        Modifier)^3</p></section><table><thead><tr><th><p>Quality
+        quickly with each tier, and a Masterwork item is worth hundreds of times
+        its base cost. A Shoddy item is worth half its base cost.</p><section
+        class="formula"><p class="value">Physical Item Value</p><p
+        class="equals">=</p><p class="equation">Quality Multiplier x Base
+        Cost</p></section><section class="formula"><p class="value">Quality
+        Multiplier</p><p class="equals">=</p><p class="equation">(1 + Quality
+        Rarity Modifier)^3</p></section><table><thead><tr><th><p>Quality
         Tier</p></th><th><p>Quality
-        Multiplier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>1/2</p></td></tr><tr><td><p>Standard</p></td><td><p>1</p></td></tr><tr><td><p>Fine</p></td><td><p>27</p></td></tr><tr><td><p>Superior</p></td><td><p>125</p></td></tr><tr><td><p>Masterwork</p></td><td><p>729</p></td></tr></tbody></table><h4>Magical Enchantment
-        Value</h4><p>The value of an item's enchantment depends only on the
-        combined tiers of its @UUID[.Affixes000000000]{Affixes}, and not on the
-        type of item or its quality. Each additional tier is more costly to
-        imbue than the last, so an enchantment of six tiers is worth dozens of
-        times more than an enchantment of one.</p><section
+        Multiplier</p></th></tr></thead><tbody><tr><td><p>Shoddy</p></td><td><p>1/2</p></td></tr><tr><td><p>Standard</p></td><td><p>1</p></td></tr><tr><td><p>Fine</p></td><td><p>27</p></td></tr><tr><td><p>Superior</p></td><td><p>125</p></td></tr><tr><td><p>Masterwork</p></td><td><p>729</p></td></tr></tbody></table><h4>Magical
+        Enchantment Value</h4><p>The value of an item's enchantment depends only
+        on the combined tiers of its @UUID[.Affixes000000000]{Affixes}, and not
+        on the type of item or its quality. Each additional tier is more costly
+        to imbue than the last, so an enchantment of six tiers is worth dozens
+        of times more than an enchantment of one.</p><section
         class="gameplay"><p>Suppose a <strong>Standard</strong> quality,
         unenchanted longsword has a base cost of 5g. The same sword crafted at
-        <strong>Fine</strong> quality is worth 27 x 5 = 135g.</p><p>If this sword is enchanted with both a tier
-        1 prefix and a tier 1 suffix, its value rises to 405g. The physical
-        item is worth 135g, the first affix adds 90g, and the second affix
-        adds a further 180g. Its Rarity rises from 2 to 4.</p></section>
+        <strong>Fine</strong> quality is worth 27 x 5 = 135g.</p><p>If this
+        sword is enchanted with both a tier 1 prefix and a tier 1 suffix, its
+        value rises to 405g. The physical item is worth 135g, the first affix
+        adds 90g, and the second affix adds a further 180g. Its Rarity rises
+        from 2 to 4.</p></section>
     video:
       controls: true
       volume: 0.5
@@ -857,27 +858,26 @@ pages:
         1.</p><p>When this page refers to <strong>Expected Wealth</strong>, it
         means an average taken across many characters and campaigns. Some
         parties save carefully while others spend freely, and a fortune can be
-        lost to theft or misadventure. No character
-        is guaranteed to hold their expected wealth at any particular
-        level.</p><h2 class="divider">Treasure and Milestones</h2><p>Adventurers
-        gain wealth by earning or discovering treasure, whether coin and
-        valuables, arms and armor, payment for their services, or the gifts of
-        grateful patrons. The treasure a party gathers tends to grow along with
-        the dangers it faces, so it is measured by
+        lost to theft or misadventure. No character is guaranteed to hold their
+        expected wealth at any particular level.</p><h2 class="divider">Treasure
+        and Milestones</h2><p>Adventurers gain wealth by earning or discovering
+        treasure, whether coin and valuables, arms and armor, payment for their
+        services, or the gifts of grateful patrons. The treasure a party gathers
+        tends to grow along with the dangers it faces, so it is measured by
         @UUID[Compendium.crucible.rules.JournalEntry.gszlBVQ5fGh3y0I6.JournalEntryPage.9p9MYP9Y0MEWEpSv]{Milestones}.
         On average, the treasure found on the way to each milestone grows
         steadily as the party advances, so later milestones are far more
         lucrative than early ones.</p><section class="formula"><p
         class="value">Wealth Gained</p><p class="equals">=</p><p
-        class="equation">10g x Milestone Number</p></section><p>Gamemasters
-        need not tally each reward against this figure. A single adventure might
+        class="equation">10g x Milestone Number</p></section><p>Gamemasters need
+        not tally each reward against this figure. A single adventure might
         yield a dragon's hoard or nothing at all, so long as the party's
         fortunes keep roughly to this pace over many sessions of
         play.</p><p>Each level requires more milestones than the last, and the
         treasure gathered toward each milestone is greater than the one before,
         so a character's wealth grows quickly as they advance. A new character
-        begins play with 25g of starting equipment. Adding the treasure of
-        every milestone achieved since then gives that character's expected
+        begins play with 25g of starting equipment. Adding the treasure of every
+        milestone achieved since then gives that character's expected
         wealth:</p><section class="formula"><p class="value">Expected
         Wealth</p><p class="equals">=</p><p class="equation">25g + 5g x
         Milestones x (Milestones + 1)</p></section><h2 class="divider">Spending
@@ -892,13 +892,14 @@ pages:
         The same pattern repeats at Superior quality and finally at Masterwork
         quality, where the forging of the item itself becomes the greatest
         expense.</p><section class="gameplay"><p>A character who begins play at
-        level 7 has an expected wealth of about 2,785g. About 2,200g of that
-        is enough to provide Fine armor, weapons, and accessories with two
-        affixes each, and the remainder can be spent on consumables and
+        level 7 has an expected wealth of about 2,785g. About 2,200g of that is
+        enough to provide Fine armor, weapons, and accessories with two affixes
+        each, and the remainder can be spent on consumables and
         supplies.</p></section><h2 class="divider">Expected Wealth by
         Level</h2><p>The following table lists the expected wealth of a
         character at the start of each level, along with an example of the
-        equipment a typical character acquires during that level.</p><table><thead><tr><th><p>Level</p></th><th><p>Wealth
+        equipment a typical character acquires during that
+        level.</p><table><thead><tr><th><p>Level</p></th><th><p>Wealth
         (Gold)</p></th><th><p>Example Equipment
         Milestone</p></th></tr></thead><tbody><tr><td><p>1</p></td><td><p>25</p></td><td><p>Standard
         quality starting
