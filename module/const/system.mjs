@@ -105,6 +105,7 @@ export const THREAT_RANKS = defineEnum({
     actionMax: 4,
     heroismMax: 0,
     label: "ACTOR.ADVERSARY.THREAT_RANKS.Minion",
+    tooltip: "ACTOR.ADVERSARY.THREAT_RANKS.MinionTooltip",
     scaling: 0.5,
     icon: "fa-solid fa-chevron-down"
   },
@@ -112,6 +113,7 @@ export const THREAT_RANKS = defineEnum({
     actionMax: 6,
     heroismMax: 1,
     label: "ACTOR.ADVERSARY.THREAT_RANKS.Normal",
+    tooltip: "ACTOR.ADVERSARY.THREAT_RANKS.NormalTooltip",
     scaling: 1.0,
     icon: "fa-solid fa-chevron-up"
   },
@@ -119,6 +121,7 @@ export const THREAT_RANKS = defineEnum({
     actionMax: 8,
     heroismMax: 2,
     label: "ACTOR.ADVERSARY.THREAT_RANKS.Elite",
+    tooltip: "ACTOR.ADVERSARY.THREAT_RANKS.EliteTooltip",
     scaling: 1.5,
     icon: "fa-solid fa-chevrons-up"
   },
@@ -126,6 +129,7 @@ export const THREAT_RANKS = defineEnum({
     actionMax: 10,
     heroismMax: 3,
     label: "ACTOR.ADVERSARY.THREAT_RANKS.Boss",
+    tooltip: "ACTOR.ADVERSARY.THREAT_RANKS.BossTooltip",
     scaling: 2.0,
     icon: "fa-solid fa-skull"
   }
@@ -329,6 +333,7 @@ export const RULES = {
   accessory: preparePropertyRules(ACCESSORY.PROPERTIES, `${EQUIPMENT_PAGE}.Accessories00000`),
   action: ACTION.TAGS, // Tags which pertain to an action; `reload`, `rest`, and `strike` also exist under `actions`
   actions: Object.fromEntries(ACTION.DEFAULT_ACTIONS.map(a => [a.id, a])),
+  adversary: THREAT_RANKS,
   affix: prepareRules(ITEM.AFFIX_PROPERTIES, `${EQUIPMENT_PAGE}.Affixes000000000`),
   armor: {
     ...preparePropertyRules(ARMOR.PROPERTIES, `${EQUIPMENT_PAGE}.JTsl6ENdxSDW765Q`),
