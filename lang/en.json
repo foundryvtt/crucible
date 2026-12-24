@@ -827,9 +827,13 @@
       },
       "THREAT_RANKS": {
         "Boss": "Boss",
+        "BossTooltip": "An especially dangerous enemy which represents the ultimate degree of challenge at a certain level. Most encounters do not contain a boss.",
         "Elite": "Elite",
+        "EliteTooltip": "A creature stronger than average foe at a given level, it is more dangerous and more difficult to dispatch. Elites are more rarely encountered.",
         "Minion": "Minion",
-        "Normal": "Normal"
+        "MinionTooltip": "A creature weaker than average foe at a given level, it is less dangerous and more easily dispatched - but may be part of a large group.",
+        "Normal": "Normal",
+        "NormalTooltip": "A creature of the standard level of strength for a certain level."
       },
       "NoArchetype": "No Archetype",
       "NoTaxonomy": "No Taxonomy",
