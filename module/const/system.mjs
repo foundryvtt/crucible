@@ -329,6 +329,7 @@ export const RULES = {
   accessory: preparePropertyRules(ACCESSORY.PROPERTIES, `${EQUIPMENT_PAGE}.Accessories00000`),
   action: ACTION.TAGS, // Tags which pertain to an action; `reload`, `rest`, and `strike` also exist under `actions`
   actions: Object.fromEntries(ACTION.DEFAULT_ACTIONS.map(a => [a.id, a])),
+  adversary: prepareRules(THREAT_RANKS, "Compendium.crucible.rules.JournalEntry.v1dqTT3NI35lFNxM.JournalEntryPage.WH0YSVcYo09aHNZ2"),
   affix: prepareRules(ITEM.AFFIX_PROPERTIES, `${EQUIPMENT_PAGE}.Affixes000000000`),
   armor: {
     ...preparePropertyRules(ARMOR.PROPERTIES, `${EQUIPMENT_PAGE}.JTsl6ENdxSDW765Q`),
