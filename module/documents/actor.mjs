@@ -3987,8 +3987,7 @@ export default class CrucibleActor extends Actor {
     const abilities = () => Object.fromEntries(Object.keys(SYSTEM.ABILITIES).map(k => [k, 2]));
     const system = {details: {taxonomy: {name: actorName, abilities: abilities()},
       archetype: {name: actorName, abilities: abilities()}}};
-    // Use a half-level adversary for danger 0, since a level 0 adversary has no health.
-    if ( level !== undefined ) system.advancement = {level: level === 0 ? -1 : level};
+    if ( level !== undefined ) system.advancement = {level: level || -1};
     return new this({name: actorName, type: "adversary", system, items: [talent], effects: [effect]});
   }
 }
