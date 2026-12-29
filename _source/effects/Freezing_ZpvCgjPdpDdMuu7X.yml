@@ -27,7 +27,8 @@ duration:
   expired: false
 description: >-
   <p>A @Condition[freezing] creature suffers additional <strong>Cold</strong>
-  damage to @Rule[resource.health] at the start of its subsequent turns.</p>
+  damage to @Rule[resource.health] at the start of its subsequent turns, and is
+  @Condition[slowed].</p>
 origin: null
 tint: '#ffffff'
 transfer: false
@@ -38,12 +39,12 @@ showIcon: 1
 sort: 0
 flags: {}
 _stats:
-  coreVersion: '14.368'
+  coreVersion: '14.371'
   systemId: crucible
   systemVersion: 0.11.0
   createdTime: 1790365371751
-  modifiedTime: 1790367041418
-  lastModifiedBy: M1BSmH2nkSHNPBss
+  modifiedTime: 1796833604514
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: null
   duplicateSource: null
   exportSource: null

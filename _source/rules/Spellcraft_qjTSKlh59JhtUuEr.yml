@@ -57,7 +57,7 @@ pages:
         these components, Zarajah has access to 18 different combinations which
         form Spells.</p><p>Zarajah's favorite spell is <strong>Quickened Arrow
         of Flame</strong> which allows her to hurl a projectile of arcane fire
-        at a single target up to 10 spaces distant at the cost of <strong>1
+        at a single target up to 10 spaces distant at the cost of <strong>2
         Action</strong> and <strong>2 Focus</strong> points. The Flame rune
         targets <strong>Reflex</strong> defense and deals <strong>Fire
         Damage</strong> to <strong>Health</strong>. Arrow and Flame both scale
@@ -66,9 +66,9 @@ pages:
         Zarajah casts a <strong>Quickened Arrow of Flame</strong> towards a
         swooping Manticore, she rolls a <strong>28</strong> on her spell attack
         roll, beating the Manticore's Reflex defense of <strong>21</strong>.
-        This <strong>7 Overflow Damage</strong> is increased by the <strong>10
+        This <strong>7 Overflow Damage</strong> is increased by the <strong>8
         Base Damage</strong> of the Arrow gesture, resulting in a total of
-        <strong>17 Fire Damage</strong> dealt to the foe.</p><p>Since this
+        <strong>15 Fire Damage</strong> dealt to the foe.</p><p>Since this
         attack is also a Critical Hit, the Manticore bursts into flame due to
         Zarajah's <strong>Pyromancer</strong> talent which inflicts the
         <strong>Burning</strong> condition causing additional
@@ -95,10 +95,10 @@ pages:
     _stats:
       systemId: crucible
       systemVersion: 0.9.0
-      coreVersion: '13.351'
+      coreVersion: '14.371'
       createdTime: 1684374993517
-      modifiedTime: 1765820445717
-      lastModifiedBy: QvBFYpRRXHRBcOfP
+      modifiedTime: 1796833985035
+      lastModifiedBy: 5O4iz1IgnLgdEuFt
       compendiumSource: null
       duplicateSource: null
       exportSource: null
@@ -128,7 +128,7 @@ pages:
         system.</p><table><tbody><tr><th><p>Intellect
         Runes</p></th><th><p>Axiom</p></th><th><p>Damage
         Type</p></th><th><p>Target
-        Defense</p></th><th><p>Opposition</p></th><th><p>Proficiency</p></th></tr><tr><td><p>Flame</p></td><td><p>Chaotic</p></td><td><p>Fire</p></td><td><p>Reflex</p></td><td><p>Frost</p></td><td><p>Elemental</p></td></tr><tr><td><p>Illusion</p></td><td><p>Chaotic</p></td><td><p>Psychic</p></td><td><p>Willpower</p></td><td><p>Illumination</p></td><td><p>Spiritual</p></td></tr><tr><td><p>Storm</p></td><td><p>Chaotic</p></td><td><p>Electricity</p></td><td><p>Fortitude</p></td><td><p>Earth</p></td><td><p>Elemental</p></td></tr><tr><td><p>Oblivion</p></td><td><p>Chaotic</p></td><td><p>Void</p></td><td><p>Willpower</p></td><td><p>Soul</p></td><td><p>Spiritual</p></td></tr><tr><th><p>Presence
+        Defense</p></th><th><p>Opposition</p></th><th><p>Proficiency</p></th></tr><tr><td><p>Flame</p></td><td><p>Chaotic</p></td><td><p>Fire</p></td><td><p>Reflex</p></td><td><p>Frost</p></td><td><p>Elemental</p></td></tr><tr><td><p>Illusion</p></td><td><p>Chaotic</p></td><td><p>Psychic</p></td><td><p>Willpower</p></td><td><p>Illumination</p></td><td><p>Spiritual</p></td></tr><tr><td><p>Storm</p></td><td><p>Chaotic</p></td><td><p>Electricity</p></td><td><p>Reflex</p></td><td><p>Earth</p></td><td><p>Elemental</p></td></tr><tr><td><p>Oblivion</p></td><td><p>Chaotic</p></td><td><p>Void</p></td><td><p>Willpower</p></td><td><p>Soul</p></td><td><p>Spiritual</p></td></tr><tr><th><p>Presence
         Runes</p></th><th><p>Axiom</p></th><th><p>Damage
         Type</p></th><th><p>Target
         Defense</p></th><th><p>Opposition</p></th><th><p>Proficiency</p></th></tr><tr><td><p>Death</p></td><td><p>Orderly</p></td><td><p>Corruption</p></td><td><p>Fortitude</p></td><td><p>Life</p></td><td><p>Kinematic</p></td></tr><tr><td><p>Illumination</p></td><td><p>Orderly</p></td><td><p>Radiant</p></td><td><p>Reflex</p></td><td><p>Illusion</p></td><td><p>Spiritual</p></td></tr><tr><td><p>Kinesis</p></td><td><p>Chaotic</p></td><td><p>Physical</p></td><td><p>Physical</p></td><td><p>Control</p></td><td><p>Kinematic</p></td></tr><tr><td><p>Soul</p></td><td><p>Orderly</p></td><td><p>Void*</p></td><td><p>Willpower</p></td><td><p>Oblivion</p></td><td><p>Spiritual</p></td></tr><tr><th><p>Wisdom
@@ -190,10 +190,10 @@ pages:
     _stats:
       systemId: crucible
       systemVersion: 0.9.0
-      coreVersion: '14.369'
+      coreVersion: '14.371'
       createdTime: 1684375014492
-      modifiedTime: 1791816027692
-      lastModifiedBy: ZXJsFnFZuf21WDAk
+      modifiedTime: 1796833794110
+      lastModifiedBy: 5O4iz1IgnLgdEuFt
       compendiumSource: null
       duplicateSource: null
       exportSource: null

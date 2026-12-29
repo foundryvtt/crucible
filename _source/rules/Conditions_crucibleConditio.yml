@@ -1096,7 +1096,8 @@ pages:
       format: 1
       content: >-
         <p>A <strong>Freezing</strong> creature suffers additional Cold damage
-        to <strong>Health</strong> at the start of its subsequent turns.</p>
+        to <strong>Health</strong> at the start of its subsequent turns, and is
+        also treated as @Condition[slowed].</p>
     video:
       controls: true
       volume: 0.5

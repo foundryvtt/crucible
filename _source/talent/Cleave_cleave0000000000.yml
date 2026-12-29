@@ -13,7 +13,7 @@ system:
   actions:
     - id: cleave
       description: >-
-        <p>A ferocious two-handed swing cleaves through foes in a 120 degree
+        <p>A ferocious two-handed swing cleaves through foes in a 210 degree
         arc.</p>
       tags:
         - melee
@@ -37,9 +37,9 @@ system:
         maximum: 1
         weapon: true
         minimum: null
-      summon:
-        actorUuid: null
-        permanent: true
+      summon: null
+      persistRegion: false
+      regionBehavior: null
   keywords:
     - playstyle.melee
     - weapons.twohand
@@ -49,11 +49,11 @@ system:
   training: heavy
 _stats:
   systemId: crucible
-  systemVersion: 0.9.5
-  coreVersion: '14.363'
+  systemVersion: 0.12.0
+  coreVersion: '14.371'
   createdTime: 1772307160128
-  modifiedTime: 1780938129127
-  lastModifiedBy: QvBFYpRRXHRBcOfP
+  modifiedTime: 1796830703748
+  lastModifiedBy: 5O4iz1IgnLgdEuFt
   compendiumSource: Item.pHRUZ8Zfv5E0TcH2
   duplicateSource: null
   exportSource: null
