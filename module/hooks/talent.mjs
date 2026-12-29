@@ -565,28 +565,31 @@ HOOKS.champion00000000 = {
     const origin = actor.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
     return origin ? fromUuidSync(origin) : null;
   },
-  prepareAction(item, action) {
-    if ( action.id !== "reactiveStrike" ) return;
-    const rivalUuid = this.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
-    if ( !rivalUuid ) return;
-    const {overrun, flanked} = action.usage.requireActorStatus;
-    overrun[item.id] = flanked[item.id] = null; // Optimistically waive until targets are final
-
-    // Discount the cost against a rival who is already targeted
-    const target = game.user.targets.first()?.actor;
-    if ( (target?.uuid === rivalUuid) && (this.resources.focus.value >= 1) ) {
-      action.cost.action = 0;
-      action.cost.focus = 1;
+  _configureReactiveStrike(actor, item, action, isRival) {
+    const {cost, usage} = action;
+    for ( const id of ["flanked", "overrun"] ) {
+      if ( isRival ) usage.requireActorStatus[id][item.id] = null;
+      else delete usage.requireActorStatus[id][item.id];
     }
+    usage.championStandardCost ??= {action: cost.action, focus: cost.focus};
+    Object.assign(cost, usage.championStandardCost);
+    const canSpendFocus = (actor.resources.focus.value >= 1) && !action._focusBlockReason();
+    if ( isRival && canSpendFocus && (cost.action > 0) ) Object.assign(cost, {action: 0, focus: 1});
   },
-  preActivateAction(item, action) {
+  prepareAction(_item, action) {
+    if ( action.id === "reactiveStrike" ) delete action.usage.championStandardCost; // Cost was just prepared anew
+  },
+  prepareActions(item, actions) {
+    const action = actions.reactiveStrike;
+    if ( !action ) return;
+    const hasRival = !!this.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
+    HOOKS.champion00000000._configureReactiveStrike(this, item, action, hasRival); // Assume the rival until targeted
+  },
+  acquireTargets(item, action, targets) {
     if ( action.id !== "reactiveStrike" ) return;
     const rivalUuid = this.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
-    const [target] = action.targets.keys();
-    if ( rivalUuid && (target?.uuid === rivalUuid) ) return;
-    const {overrun, flanked} = action.usage.requireActorStatus;
-    delete overrun[item.id];
-    delete flanked[item.id];
+    const isRival = !!rivalUuid && (targets[0]?.actor?.uuid === rivalUuid);
+    HOOKS.champion00000000._configureReactiveStrike(this, item, action, isRival);
   },
   prepareAttack(item, action, target, rollData) {
     if ( !action.target.isAttack || (action.range.category !== "melee") ) return;
@@ -1234,12 +1237,10 @@ HOOKS.infiltrator00000 = {
 /* -------------------------------------------- */
 
 HOOKS.inquisitor000000 = {
-  // The Inquisitor's Reactive Strike always trades an extra Action for 1 Focus
-  prepareActions(_item, actions) {
-    const rs = actions.reactiveStrike;
-    if ( !rs ) return;
-    rs.cost.action -= 1;
-    rs.cost.focus = 1;
+  prepareAction(_item, action) {
+    if ( action.id !== "reactiveStrike" ) return;
+    action.cost.action = Math.max(action.cost.action - 1, 0);
+    action.cost.focus = 1;
   },
   // Steal a Focus point from a caster struck in reaction to their spell, refunding this strike's own Focus
   finalizeAction(_item, action) {

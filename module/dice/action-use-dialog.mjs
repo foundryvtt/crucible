@@ -119,8 +119,8 @@ export default class ActionUseDialog extends StandardCheckDialog {
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
+    const targets = this.#prepareTargets(); // Before tags, since targets may change the action cost
     const tags = this._getTags();
-    const targets = this.#prepareTargets();
 
     // Identify requirements for configuration
     const {disabled: submitDisabled, tooltip: submitTooltip} = this._canSubmit({targets});
