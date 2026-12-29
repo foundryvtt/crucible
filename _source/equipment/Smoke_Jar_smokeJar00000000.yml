@@ -32,7 +32,7 @@ system:
       description: >-
         <p>When thrown, the @ref[name] shatters on impact and erupts into a
         billowing cloud of smoke filling a <strong>10 foot</strong> radius
-        <strong>Blast</strong>. The smoke is non-magical and
+        @Rule[targetType.blast]. The smoke is non-magical and
         @Rule[action.harmless], but still heavily obscures sight: creatures
         cannot see through or within the cloud of smoke using light-based
         vision. The smoke disperses on its own after <strong>3

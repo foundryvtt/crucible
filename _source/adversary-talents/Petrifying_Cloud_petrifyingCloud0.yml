@@ -91,9 +91,9 @@ system:
       name: Petrifying Cloud
       description: >-
         <p>The @ref[actor.name]{creature} opens its jaws and emits a dense cloud
-        of petrifying gas in the shape of a 6 foot <strong>Blast</strong>, which
-        remains in the area for <strong>6 Rounds</strong>.</p><p>When a creature
-        first enters or begins its turn within the cloud, its
+        of petrifying gas in the shape of a 6 foot @Rule[targetType.blast],
+        which remains in the area for <strong>6 Rounds</strong>.</p><p>When a
+        creature first enters or begins its turn within the cloud, its
         @Rule[defense.fortitude] is attacked. On a @Rule[dice.failure], nothing
         happens. On a @Rule[dice.success], their stage of petrification
         increases:</p><p><strong>Stage 1</strong>: The creature is

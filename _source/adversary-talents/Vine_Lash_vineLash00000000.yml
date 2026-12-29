@@ -14,7 +14,7 @@ system:
       condition: ''
       description: >-
         <p>The @ref[actor.name]{creature} lashes out with its thorned vines in a
-        sweeping 20 foot <strong>Fan</strong>, striking all creatures within
+        sweeping 20 foot @Rule[targetType.fan], striking all creatures within
         range. On a @Rule[dice.criticalSuccess], affected targets become
         @Condition[staggered] until the end of their next turn.</p>
       cost:

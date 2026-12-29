@@ -349,6 +349,7 @@ export const RULES = {
   quality: prepareRules(ITEM.QUALITY_TIERS, `${EQUIPMENT_PAGE}.6QxbcLoOhUkXTbAj`),
   resource: prepareRules(ATTRIBUTES.RESOURCES, "Compendium.crucible.rules.JournalEntry.characterMechani.JournalEntryPage.Resources0000000"),
   skill: prepareRules(PROFICIENCY.SKILLS, "Compendium.crucible.rules.JournalEntry.characterMechani.JournalEntryPage.skills0000000000"),
+  targetType: prepareRules(ACTION.TARGET_TYPES, "Compendium.crucible.rules.JournalEntry.QhZgmBrdLAGwYy5c.JournalEntryPage.2U2k8WcnB1gbPLfd"),
   weapon: {
     ...preparePropertyRules(WEAPON.PROPERTIES, `${EQUIPMENT_PAGE}.LYj7sghAMoQj9FFR`),
     ...prepareCategoryRules(WEAPON.CATEGORIES, `${EQUIPMENT_PAGE}.LYj7sghAMoQj9FFR`)

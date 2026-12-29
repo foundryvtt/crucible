@@ -621,53 +621,70 @@ pages:
         they affect. Any effects applied by the Action will be listed on its
         card with a stated duration in combat Rounds. Some effects last until
         otherwise removed, having unlimited duration.</p><h2
-        class="divider">Target Types</h2><h4>Blast</h4><p>This action affects
-        creatures within a circular area of effect centered on a grid space
-        chosen by the character performing the action. The Blast action also
-        specifies a <strong>Size</strong> which describes the radius of effect
-        and a <strong>Distance</strong> which describes the maximum range
-        between the originating character and the chosen center-point of the
-        blast.</p><h4>Cone</h4><p>This action affects creatures within a narrow
-        cone of effect. The Cone originates at the center of the grid space of
-        the character performing the action. The Cone has an angle of 60 degrees
-        and a specified <strong>Distance</strong> which describes the range of
-        the ability in grid spaces. Cone templates may be rotated in 15-degree
-        increments.</p><h4>Fan</h4><p>This action affects creatures within a
-        broad cone of effect. The Fan originates at the center of the grid space
-        of the character performing the action. The Fan has an angle of 210
-        degrees and a specified <strong>Distance</strong> which describes the
-        range of the ability in grid spaces. Fan templates may be rotated in
-        15-degree increments.</p><h4>Pulse</h4><p>This action affects creatures
-        in a circular area of effect centered on the character performing the
-        action. The Pulse has a specified <strong>Distance</strong> which
-        describes the radius of the ability in grid
-        spaces.</p><h4>Ray</h4><p>This action affects creatures in a straight
-        line originating from the character performing the action. The Ray has a
-        specified <strong>Distance</strong> which describes the length of its
-        effect in grid spaces.</p><h4>Self</h4><p>This action only involves or
-        affects the character or creature which performs it. Self-target
-        abilities affect no other creatures and have no range
-        requirement.</p><h4>Single</h4><p>This action targets some number of
+        class="divider">Target Types</h2><h4>Aura</h4><div
+        data-rule="targetType.aura"><p>This action affects creatures in a
+        circular area of effect centered on the character performing the action,
+        which persists and moves along with them. The Aura has a specified
+        <strong>Distance</strong> which describes how far it
+        extends.</p></div><h4>Blast</h4><div
+        data-rule="targetType.blast"><p>This action affects creatures within a
+        circular area of effect centered on a grid space chosen by the character
+        performing the action. The Blast action also specifies a
+        <strong>Size</strong> which describes the radius of effect and a
+        <strong>Distance</strong> which describes the maximum range between the
+        originating character and the chosen center-point of the
+        blast.</p></div><h4>Cone</h4><div data-rule="targetType.cone"><p>This
+        action affects creatures within a narrow cone of effect. The Cone
+        originates at the center of the grid space of the character performing
+        the action. The Cone has an angle of 60 degrees and a specified
+        <strong>Distance</strong> which describes the range of the ability in
+        grid spaces. Cone templates may be rotated in 15-degree
+        increments.</p></div><h4>Fan</h4><div data-rule="targetType.fan"><p>This
+        action affects creatures within a broad cone of effect. The Fan
+        originates at the center of the grid space of the character performing
+        the action. The Fan has an angle of 210 degrees and a specified
+        <strong>Distance</strong> which describes the range of the ability in
+        grid spaces. Fan templates may be rotated in 15-degree
+        increments.</p></div><h4>Party</h4><div
+        data-rule="targetType.party"><p>This action affects the members of the
+        adventuring party.</p></div><h4>Pulse</h4><div
+        data-rule="targetType.pulse"><p>This action affects creatures in a
+        circular area of effect centered on the character performing the action.
+        The Pulse has a specified <strong>Distance</strong> which describes the
+        radius of the ability in grid spaces.</p></div><h4>Ray</h4><div
+        data-rule="targetType.ray"><p>This action affects creatures in a
+        straight line originating from the character performing the action. The
+        Ray has a specified <strong>Distance</strong> which describes the length
+        of its effect in grid spaces.</p></div><h4>Self</h4><div
+        data-rule="targetType.self"><p>This action only involves or affects the
+        character or creature which performs it. Self-target abilities affect no
+        other creatures and have no range
+        requirement.</p></div><h4>Single</h4><div
+        data-rule="targetType.single"><p>This action targets some number of
         individual creatures other than the creature which performs it. Single
         target actions also specify a <strong>Number</strong> which describes
         the number of creatures targeted and a <strong>Distance</strong> which
         describes the range of the ability in grid
-        spaces.</p><h4>Wall</h4><p>This action targets creatures in a straight
-        line perpendicular to the character performing the action. Actions of
-        the Wall type also specify a <strong>Size</strong> which describes the
-        breadth of the wall and a <strong>Distance</strong> which describes the
-        maximum range at which the center of the wall may be
-        placed.</p><h4>Summon</h4><p>This action summons one or more creatures
-        to the battlefield. The summoned creatures are placed within a
+        spaces.</p></div><h4>Wall</h4><div data-rule="targetType.wall"><p>This
+        action affects creatures in a straight line originating from a point
+        chosen by the character performing the action and extending in a
+        direction of their choice. The Wall also specifies a
+        <strong>Size</strong> which describes the length of the line and a
+        <strong>Distance</strong> which describes the maximum range at which its
+        point of origin may be placed.</p></div><h4>Summon</h4><div
+        data-rule="targetType.summon"><p>This action summons one or more
+        creatures to the battlefield. The summoned creatures are placed within a
         rectangular area near the character performing the
-        action.</p><h4>Movement</h4><p>This action involves movement across the
-        battlefield. The character plans a movement path and the action resolves
-        based on the distance traveled.</p><h4>None</h4><p>This action has no
-        specific target. It may cause certain effects to occur but those effects
-        are not specific to any particular creature.</p><h2
-        class="divider">Action Tags</h2><p>The functionality of Actions relies
-        on a set of tags organized into the following
-        categories.</p><h3>Equipment Requirements</h3><table><thead><tr><th
+        action.</p></div><h4>Movement</h4><div
+        data-rule="targetType.movement"><p>This action involves movement across
+        the battlefield. The character plans a movement path and the action
+        resolves based on the distance traveled.</p></div><h4>None</h4><div
+        data-rule="targetType.none"><p>This action has no specific target. It
+        may cause certain effects to occur but those effects are not specific to
+        any particular creature.</p></div><h2 class="divider">Action
+        Tags</h2><p>The functionality of Actions relies on a set of tags
+        organized into the following categories.</p><h3>Equipment
+        Requirements</h3><table><thead><tr><th
         style="width:30%"><p>Tag</p></th><th><p>Rules
         Effect</p></th></tr></thead><tbody><tr><td><p>Dual
         Wield</p></td><td><p>Requires one-handed or unarmed weapons equipped in

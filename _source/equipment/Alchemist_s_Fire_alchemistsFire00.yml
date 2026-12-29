@@ -29,7 +29,7 @@ system:
       description: >-
         <p>You hurl the @ref[item.name], dealing @Rule[action.slight] immediate
         @Rule[damageType.fire] damage but causing the @Condition[burning]
-        condition to all enemies in a 4 foot radius <strong>Blast</strong> who
+        condition to all enemies in a 4 foot radius @Rule[targetType.blast] who
         fail to avoid the attack.</p><p>The amount of burning damage and its
         duration is dependent on the quality of the
         @ref[item.name]:</p><ul><li><p>@Rule[quality.shoddy] - 2 damage for 2

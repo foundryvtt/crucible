@@ -35,7 +35,7 @@ system:
         <p>You throw the @ref[item.name], dealing @Rule[action.slight]
         @Rule[damageType.cold] damage to all enemies in the radius of the
         explosion who fail to avoid the attack and causing them to be
-        @Condition[slowed] briefly. The radius of the <strong>Blast</strong>
+        @Condition[slowed] briefly. The radius of the @Rule[targetType.blast]
         depends on the quality of the bomb:</p><ul><li><p>@Rule[quality.shoddy]
         - 3 feet</p></li><li><p>@Rule[quality.standard] - 4
         feet</p></li><li><p>@Rule[quality.fine] - 6

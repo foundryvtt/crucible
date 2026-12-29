@@ -169,8 +169,7 @@ export const TARGET_TYPES = defineEnum({
     region: {
       shape: "line",
       width: 2,
-      anchor: "vertex",
-      ephemeral: false
+      anchor: "vertex"
     },
     scope: TARGET_SCOPES.ALL
   },

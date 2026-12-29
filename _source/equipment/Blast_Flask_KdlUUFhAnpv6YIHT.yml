@@ -33,8 +33,8 @@ system:
       description: >-
         <p>You light and throw the @ref[item.name], dealing <strong>Fire
         </strong>damage to all enemies in the radius of the explosion who fail
-        to avoid the attack. The radius of the <strong>Blast</strong> depends on
-        the quality of the bomb:</p><ul><li><p><strong>Shoddy</strong> - 3
+        to avoid the attack. The radius of the @Rule[targetType.blast] depends
+        on the quality of the bomb:</p><ul><li><p><strong>Shoddy</strong> - 3
         feet</p></li><li><p><strong>Standard</strong> - 4
         feet</p></li><li><p><strong>Fine</strong> - 6
         feet</p></li><li><p><strong>Superior</strong> - 8

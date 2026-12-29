@@ -678,6 +678,7 @@ export default class ActionUseDialog extends StandardCheckDialog {
         if ( target.size ) shape.width = target.size * d;
         break;
       case "wall":
+        shape.length = baseRange * d;
         elevation.top = elevation.bottom = null; // Span the full level
         break;
     }
