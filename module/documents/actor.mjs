@@ -879,6 +879,37 @@ export default class CrucibleActor extends Actor {
   /* -------------------------------------------- */
 
   /**
+   * Get this Actor's statuses along with those, like Flanked, which are derived from a point of view.
+   * @param {CrucibleToken} [token]       This Actor's token, without which only imposed flanking applies
+   * @param {CrucibleToken} [observer]    The observing token, by default this Actor's own
+   * @returns {Set<string>}               A new Set, separate from Actor#statuses
+   */
+  getEffectiveStatuses(token, observer=token) {
+    const statuses = new Set(this.statuses);
+    if ( this.#isFlanked(token?.object, observer?.object) ) statuses.add("flanked");
+    return statuses;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Is this Actor flanked, whether by imposition or by the positions of creatures which an observer perceives?
+   * @param {CrucibleTokenObject} [token]       This Actor's token
+   * @param {CrucibleTokenObject} [observer]    The observing token
+   * @returns {boolean}
+   */
+  #isFlanked(token, observer) {
+    if ( this.imposedFlanking ) return true;
+    if ( !token?.engagement.enemies.size || !observer ) return false;
+    const {flanked} = (observer === token)
+      ? token.constructor.computeFlanking(token.engagement, {observer})
+      : observer.getFlankingAgainst(token);
+    return flanked > 0;
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Use an available Action.
    * @param {string} actionId     The action to use
    * @param {object} [options]    Options which configure action usage

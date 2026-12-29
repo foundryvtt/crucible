@@ -2419,44 +2419,12 @@ HOOKS.rallyingTonic = {
 /* -------------------------------------------- */
 
 HOOKS.reactiveStrike = {
-  canUse() {
-    const actor = this.actor;
-    if ( actor.statuses.has("unaware") ) throw new Error(HOOKS.reactiveStrike._rejection.call(this, "unaware"));
-    if ( actor.statuses.has("overrun") && !HOOKS.reactiveStrike._championBypass(actor) ) {
-      throw new Error(HOOKS.reactiveStrike._rejection.call(this, "overrun"));
-    }
-  },
-  acquireTargets(targets) {
-    if ( HOOKS.reactiveStrike._championBypass(this.actor) ) return;
-    const token = this.token?.object;
-    if ( !token ) return;
-    const {flanked} = crucible.api.canvas.CrucibleTokenObject.computeFlanking(token.engagement, {observer: token});
-    if ( !flanked ) return;
-    const error = HOOKS.reactiveStrike._rejection.call(this, "flanked");
-    for ( const target of targets ) target.error ??= error;
-  },
-  // FIXME figure out a way for champion to affect this without needing to be hardcoded into reactiveStrike
-  _championBypass(actor) {
-    if ( !actor.talentIds.has("champion00000000") ) return false;
-    const rival = [...game.user.targets][0]?.actor;
-    const dominanceId = crucible.api.hooks.talent.champion00000000._DOMINANCE_ID;
-    return actor.effects.get(dominanceId)?.origin === rival?.uuid;
-  },
-  _rejection(condition) {
-    const status = _loc(SYSTEM.RULES.condition[condition]?.name ?? condition);
-    return _loc("ACTION.WARNINGS.BadStatus", {action: this.name, status});
-  },
-  // FIXME figure out a way for champion to affect this without needing to be hardcoded into reactiveStrike
   prepare() {
-    const actor = this.actor;
-    if ( !actor.talentIds.has("champion00000000") ) return;
-    const target = [...game.user.targets][0]?.actor;
-    const dominanceId = crucible.api.hooks.talent.champion00000000._DOMINANCE_ID;
-    const isRival = actor.effects.get(dominanceId)?.origin === target?.uuid;
-    if ( isRival && (actor.resources.focus.value >= 1) ) {
-      this.cost.action = 0;
-      this.cost.focus = 1;
-    }
+    Object.assign(this.usage.requireActorStatus, {
+      unaware: {reactiveStrike: false},
+      overrun: {reactiveStrike: false},
+      flanked: {reactiveStrike: false}
+    });
   }
 };
 

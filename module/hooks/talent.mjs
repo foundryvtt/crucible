@@ -565,6 +565,29 @@ HOOKS.champion00000000 = {
     const origin = actor.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
     return origin ? fromUuidSync(origin) : null;
   },
+  prepareAction(item, action) {
+    if ( action.id !== "reactiveStrike" ) return;
+    const rivalUuid = this.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
+    if ( !rivalUuid ) return;
+    const {overrun, flanked} = action.usage.requireActorStatus;
+    overrun[item.id] = flanked[item.id] = null; // Optimistically waive until targets are final
+
+    // Discount the cost against a rival who is already targeted
+    const target = game.user.targets.first()?.actor;
+    if ( (target?.uuid === rivalUuid) && (this.resources.focus.value >= 1) ) {
+      action.cost.action = 0;
+      action.cost.focus = 1;
+    }
+  },
+  preActivateAction(item, action) {
+    if ( action.id !== "reactiveStrike" ) return;
+    const rivalUuid = this.effects.get(HOOKS.champion00000000._DOMINANCE_ID)?.origin;
+    const [target] = action.targets.keys();
+    if ( rivalUuid && (target?.uuid === rivalUuid) ) return;
+    const {overrun, flanked} = action.usage.requireActorStatus;
+    delete overrun[item.id];
+    delete flanked[item.id];
+  },
   prepareAttack(item, action, target, rollData) {
     if ( !action.target.isAttack || (action.range.category !== "melee") ) return;
     const dominance = this.effects.get(HOOKS.champion00000000._DOMINANCE_ID);
@@ -1491,6 +1514,14 @@ HOOKS.operator00000000 = {
     } else if ( health.value < Math.ceil(health.max * 0.5) ) {
       rollData.boons.operator = {label: item.name, number: 1};
     }
+  }
+};
+
+/* -------------------------------------------- */
+
+HOOKS.opportunist00000 = {
+  prepareAction(item, action) {
+    if ( action.id === "reactiveStrike" ) action.usage.requireActorStatus.flanked[item.id] = null;
   }
 };
 

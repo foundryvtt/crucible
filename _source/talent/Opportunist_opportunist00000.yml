@@ -6,7 +6,7 @@ system:
   description: >-
     <p>You seize any opportunity you can to capitalize on an enemy who turns
     their back on you. You may make a @Action[default reactiveStrike] even if
-    you are otherwise @Rule[movement.fullyEngaged].</p>
+    you are otherwise @Rule[movement.fullyEngaged] or @Condition[flanked].</p>
   actions: []
   keywords:
     - playstyle.melee

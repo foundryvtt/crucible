@@ -11,9 +11,9 @@ system:
     damage to attacks against it.</p><p>So intense is your focus that no rival
     may flee your grasp. You may make a @Action[default reactiveStrike] against
     your <strong>Challenged</strong> rival even while you are
-    @Condition[flanked], and so long as you have @Rule[resource.focus] to spend
-    it costs only @Rule[resource.focus]{1 Focus} instead of an
-    @Rule[resource.action].</p>
+    @Condition[flanked] or @Condition[overrun], and so long as you have
+    @Rule[resource.focus] to spend it costs only @Rule[resource.focus]{1 Focus}
+    instead of an @Rule[resource.action].</p>
   actions:
     - id: challenge
       name: Challenge

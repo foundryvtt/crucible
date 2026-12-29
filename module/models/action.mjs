@@ -62,6 +62,8 @@ import {resolveReferences} from "../enrichers.mjs";
  * @property {boolean} hasDice              Does this action involve the rolling a dice check?
  * @property {ActionMovementUsage} movement  Movement planning constraints configured by this action
  * @property {ActionRegionUsage} region     Overrides applied to a RegionDocument placed by this action
+ * @property {Record<string, Record<string, boolean|null>>} requireActorStatus  Rules for each status id, keyed by
+ *   source. The actor must (true) or must not (false) have the status, unless any source waives the rule (null).
  * @property {ActionRestUsage} rest         Configuration for an action used as part of a Rest
  * @property {boolean} restoration          Default {@link AttackRollData#restoration} seeding this action's rolls
  * @property {ActionChoice[]} [additionalChoices] Additional choices selectable via dropdown in the action use dialog
@@ -1165,6 +1167,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       hasDice: false,
       movement: {},
       region: {},
+      requireActorStatus: {},
       rest: {},
       restoration: false
     }, {inplace: true, overwrite: false})});
@@ -2972,6 +2975,9 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       throw new Error(_loc("ACTION.WARNINGS.Incapacitated", {name: this.actor.name}));
     }
 
+    // Cannot act with a forbidden status or without a required one
+    this._testActorStatus();
+
     // Cannot spend focus
     if ( this.cost.focus ) {
       const blockReason = this._focusBlockReason();
@@ -3081,12 +3087,35 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
   /* -------------------------------------------- */
 
   /**
+   * Test whether the acting creature satisfies the status requirements of this action.
+   * @throws {Error}                          An error if a status requirement is unmet
+   * @protected
+   */
+  _testActorStatus() {
+    const rules = Object.entries(this.usage.requireActorStatus);
+    if ( !rules.length ) return;
+    const statuses = this.actor.getEffectiveStatuses(this.token);
+    for ( const [id, sources] of rules ) {
+      const requirements = Object.values(sources);
+      if ( requirements.includes(null) ) continue; // Any source may waive the rule
+      const hasStatus = statuses.has(id);
+      if ( !requirements.includes(!hasStatus) ) continue;
+      const warning = hasStatus ? "ACTION.WARNINGS.BadStatus" : "ACTION.WARNINGS.RequiresActorStatus";
+      const status = _loc(SYSTEM.RULES.condition[id]?.name ?? id);
+      throw new Error(_loc(warning, {action: this.name, status}));
+    }
+  }
+
+  /* -------------------------------------------- */
+
+  /**
    * Should this Action be displayed on a character sheet as available for use?
    * @returns {boolean}                 Should the action be displayed?
    * @internal
    */
   _displayOnSheet() {
     try {
+      this._testActorStatus();
       for ( const test of this._tests() ) {
         if ( !(test.canUse instanceof Function) ) continue;
         if ( test.canUse.call(this) === false ) return false;
