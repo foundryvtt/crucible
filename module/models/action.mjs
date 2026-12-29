@@ -64,6 +64,8 @@ import {resolveReferences} from "../enrichers.mjs";
  * @property {ActionRegionUsage} region     Overrides applied to a RegionDocument placed by this action
  * @property {Record<string, Record<string, boolean|null>>} requireActorStatus  Rules for each status id, keyed by
  *   source. The actor must (true) or must not (false) have the status, unless any source waives the rule (null).
+ * @property {Record<string, Record<string, boolean|null>>} requireTargetStatus  The equivalent rules for each target,
+ *   as the acting creature perceives it.
  * @property {ActionRestUsage} rest         Configuration for an action used as part of a Rest
  * @property {boolean} restoration          Default {@link AttackRollData#restoration} seeding this action's rolls
  * @property {ActionChoice[]} [additionalChoices] Additional choices selectable via dropdown in the action use dialog
@@ -559,6 +561,7 @@ class CrucibleActionTags extends Set {
  * - Actor hooks called: `useAction`
  * - {@linkcode CrucibleAction#acquireTargets} - Populate `this.targets`
  *    - Action hook called: `acquireTargets`
+ *    - Actor hook called: `acquireTargets`
  * - Action hooks called: `configure`
  * - {@linkcode CrucibleAction#configureDialog} - Present the user with an {@link ActionUseDialog} (skippable).
  *    - Targets are re-acquired strictly after the dialog closes.
@@ -1168,6 +1171,7 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       movement: {},
       region: {},
       requireActorStatus: {},
+      requireTargetStatus: {},
       rest: {},
       restoration: false
     }, {inplace: true, overwrite: false})});
@@ -1683,8 +1687,8 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
       }
     }
 
-    // Call acquireTargets action hook
-    this._callActionHooks("acquireTargets", targets);
+    // Finalize the acquired targets
+    this.#finalizeTargets(targets);
 
     // Throw an error if any target had an error
     for ( const target of targets ) {
@@ -1692,6 +1696,18 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
     }
 
     return this.#assignTargets(targets);
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Finalize candidate targets, allowing hooks to change them before testing target status requirements.
+   * @param {ActionUseTarget[]} targets   The candidate targets, which may be mutated
+   */
+  #finalizeTargets(targets) {
+    this._callActionHooks("acquireTargets", targets);
+    this.actor.callActorHooks("acquireTargets", this, targets);
+    this._testTargetStatus(targets);
   }
 
   /* -------------------------------------------- */
@@ -1997,8 +2013,9 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
     const token = actor.getActiveTokens?.(true, true)[0] ?? null;
     if ( !token ) return false;
     const targets = [{token, actor, name: actor.name, uuid: actor.uuid}];
-    this._callActionHooks("acquireTargets", targets);
-    if ( targets[0].error ) return false;
+    this.#finalizeTargets(targets);
+    const target = targets.find(t => t.actor === actor); // Hooks may remove or replace the candidate
+    if ( !target || target.error ) return false;
     return this.#getTargetDispositions().includes(token.disposition);
   }
 
@@ -3092,18 +3109,50 @@ export default class CrucibleAction extends foundry.abstract.DataModel {
    * @protected
    */
   _testActorStatus() {
-    const rules = Object.entries(this.usage.requireActorStatus);
-    if ( !rules.length ) return;
-    const statuses = this.actor.getEffectiveStatuses(this.token);
-    for ( const [id, sources] of rules ) {
+    const rules = this.usage.requireActorStatus;
+    if ( foundry.utils.isEmpty(rules) ) return;
+    const unmet = CrucibleAction.#findUnmetStatus(rules, this.actor.getEffectiveStatuses(this.token));
+    if ( !unmet ) return;
+    const warning = unmet.hasStatus ? "ACTION.WARNINGS.BadStatus" : "ACTION.WARNINGS.RequiresActorStatus";
+    throw new Error(_loc(warning, {action: this.name, status: unmet.label}));
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Test whether each target satisfies the status requirements of this action, recording an error on any which do not.
+   * @param {ActionUseTarget[]} targets       The candidate targets
+   * @protected
+   */
+  _testTargetStatus(targets) {
+    const rules = this.usage.requireTargetStatus;
+    if ( foundry.utils.isEmpty(rules) ) return;
+    for ( const target of targets ) {
+      if ( !target.actor || target.error ) continue;
+      const statuses = target.actor.getEffectiveStatuses(target.token, this.token);
+      const unmet = CrucibleAction.#findUnmetStatus(rules, statuses);
+      if ( !unmet ) continue;
+      const warning = unmet.hasStatus ? "ACTION.WARNINGS.BadTargetStatus" : "ACTION.WARNINGS.RequiresStatus";
+      target.error = _loc(warning, {action: this.name, status: unmet.label});
+    }
+  }
+
+  /* -------------------------------------------- */
+
+  /**
+   * Find the first status rule which a set of statuses does not satisfy.
+   * @param {Record<string, Record<string, boolean|null>>} rules  Rules for each status id, keyed by source
+   * @param {Set<string>} statuses                                The effective statuses to test
+   * @returns {{label: string, hasStatus: boolean}|null}          The unmet status, or null if every rule is satisfied
+   */
+  static #findUnmetStatus(rules, statuses) {
+    for ( const [id, sources] of Object.entries(rules) ) {
       const requirements = Object.values(sources);
       if ( requirements.includes(null) ) continue; // Any source may waive the rule
       const hasStatus = statuses.has(id);
-      if ( !requirements.includes(!hasStatus) ) continue;
-      const warning = hasStatus ? "ACTION.WARNINGS.BadStatus" : "ACTION.WARNINGS.RequiresActorStatus";
-      const status = _loc(SYSTEM.RULES.condition[id]?.name ?? id);
-      throw new Error(_loc(warning, {action: this.name, status}));
+      if ( requirements.includes(!hasStatus) ) return {label: _loc(SYSTEM.RULES.condition[id]?.name ?? id), hasStatus};
     }
+    return null;
   }
 
   /* -------------------------------------------- */

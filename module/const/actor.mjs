@@ -450,6 +450,11 @@ export const HOOKS = Object.freeze({
     argLabels: ["item: CrucibleItem", "action: CrucibleAction"],
     throws: true
   },
+  acquireTargets: {
+    group: "TALENT.HOOKS.GroupAction",
+    argNames: ["action", "targets"],
+    argLabels: ["item: CrucibleItem", "action: CrucibleAction", "targets: ActionUseTarget[]"]
+  },
   preActivateAction: {
     group: "TALENT.HOOKS.GroupAction",
     argNames: ["action"],

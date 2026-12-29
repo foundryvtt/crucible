@@ -1548,12 +1548,7 @@ HOOKS.intuitWeakness = {
 HOOKS.knockoutBlow = {
   prepare() {
     this.usage.boons.knockoutBlow = {label: this.name, number: SYSTEM.DICE.MAX_BOONS};
-  },
-  acquireTargets(targets) {
-    for ( const target of targets ) {
-      if ( target.actor?.statuses.has("unaware") ) continue;
-      target.error ??= _loc("ACTION.WARNINGS.InvalidTargetScope", {action: this.name});
-    }
+    this.usage.requireTargetStatus.unaware = {knockoutBlow: true};
   },
   roll(target) {
     const {value, max} = target.system.resources.health;
@@ -3285,10 +3280,8 @@ HOOKS.ensnare = {
 /* -------------------------------------------- */
 
 HOOKS.thrash = {
-  acquireTargets(targets) {
-    for ( const target of targets ) {
-      if ( !target.actor.statuses.has("restrained") ) target.error ??= `You can only perform ${this.name} against a target that you have Restrained.`;
-    }
+  prepare() {
+    this.usage.requireTargetStatus.restrained = {thrash: true};
   }
 };
 

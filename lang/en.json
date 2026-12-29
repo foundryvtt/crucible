@@ -487,6 +487,7 @@
       "AlreadyConfirmed": "The action against you has already been confirmed and can no longer be reacted to.",
       "AuraNoToken": "You cannot use a self-emanating action without having a token on the scene!",
       "BadStatus": "You may not perform {action} while {status}.",
+      "BadTargetStatus": "{action} cannot target a creature which is {status}.",
       "CannotAffordCost": "{name} has insufficient {resource} to use {action}!",
       "CannotAffordHands": {
         "zero": "{name} must have {hands} free hands to use {action}!",
