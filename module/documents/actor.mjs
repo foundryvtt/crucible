@@ -3630,6 +3630,11 @@ export default class CrucibleActor extends Actor {
   _cleanItemData(item) {
     const itemData = game.items.fromCompendium(item, {clearFolder: true, clearOwnership: true, keepId: true});
     delete itemData.ownership;
+
+    // Assign talents without a node to the origin node of a hero
+    if ( (this.type === "hero") && (item.type === "talent") && !itemData.system.nodes?.length ) {
+      itemData.system.nodes = ["origin"];
+    }
     return itemData;
   }
 

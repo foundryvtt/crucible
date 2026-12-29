@@ -153,11 +153,8 @@ export default class CrucibleToken extends foundry.documents.TokenDocument {
       return;
     }
 
-    // Otherwise narrow refresh of bar resources
-    const resources = update?.system?.resources;
-    if ( this.rendered && (resources?.action || resources?.focus) ) {
-      this.object.renderFlags.set({refreshBars: true});
-    }
+    // Always refresh resource pips, which effects can change without a resource update
+    if ( this.rendered ) this.object.renderFlags.set({refreshBars: true});
   }
 
   /* -------------------------------------------- */

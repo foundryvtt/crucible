@@ -461,7 +461,7 @@ export default class CrucibleBaseActor extends foundry.abstract.TypeDataModel {
         this.talentNodes[node.id].add(t.id);
         if ( node.type === "signature" ) signatureNames.add(t.name);
       }
-      if ( !nodes.size ) this.permanentTalentIds.add(t.id); // Manual talents
+      if ( !nodes.size || t.system.isOrigin ) this.permanentTalentIds.add(t.id); // Manual talents
 
       // Every owned talent naming a training contributes one point to it, however it was acquired
       if ( training && details.progression.talentTraining ) {

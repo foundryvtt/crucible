@@ -201,10 +201,16 @@ export default class HeroSheet extends CrucibleBaseActorSheet {
         }
         break;
       case "talent":
-        if ( !crucible.developmentMode ) {
+        const canGrant = game.user.isGM && (!item.system.nodes.size || item.system.isOrigin);
+        if ( !canGrant && !crucible.developmentMode ) {
           ui.notifications.error(_loc("ACTOR.WARNINGS.NoDragTalent"));
           return;
         }
+        if ( this.actor.items.has(item.id) ) {
+          ui.notifications.warn(_loc("TALENT.WARNINGS.AlreadyOwned", {name: item.name}));
+          return;
+        }
+        break;
     }
     return super._onDropItem(event, item);
   }
